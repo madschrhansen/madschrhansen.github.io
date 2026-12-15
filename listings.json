@@ -18,17 +18,9 @@
     ]
   },
   {
-    "listing": "/da/publications.html",
-    "items": []
-  },
-  {
     "listing": "/da/index.html",
     "items": [
       "/blog/posts/eight-schools/index.html"
     ]
-  },
-  {
-    "listing": "/publications.html",
-    "items": []
   }
 ]

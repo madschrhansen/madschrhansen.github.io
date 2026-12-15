@@ -30,15 +30,12 @@ ul.task-list li input[type="checkbox"] {
 
 
 <script src="site_libs/quarto-nav/quarto-nav.js"></script>
-<script src="site_libs/quarto-nav/headroom.min.js"></script>
 <script src="site_libs/clipboard/clipboard.min.js"></script>
 <script src="site_libs/quarto-search/autocomplete.umd.js"></script>
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
 <link href="./assets/logo.svg" rel="icon" type="image/svg+xml">
-<script src="site_libs/quarto-listing/list.min.js"></script>
-<script src="site_libs/quarto-listing/quarto-listing.js"></script>
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -46,20 +43,16 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-9a3858c2df4329f0ae725c3158754c63.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-9a3858c2df4329f0ae725c3158754c63.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-9a3858c2df4329f0ae725c3158754c63.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-9a3858c2df4329f0ae725c3158754c63.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-383de5584d982e85007d65f03069eafa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-4221c81b0b5c46e1e4b5cfa5375b106e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-383de5584d982e85007d65f03069eafa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-8345d0392aff8b470eee1cedcab7680e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
-  "location": "navbar",
+  "location": "sidebar",
   "copy-button": false,
   "collapse-after": 3,
-  "panel-placement": "end",
-  "type": "overlay",
+  "panel-placement": "start",
+  "type": "textbox",
   "limit": 50,
   "keyboard-shortcut": [
     "f",
@@ -81,590 +74,182 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
-<script>
-
-  window.document.addEventListener("DOMContentLoaded", function (_event) {
-    const listingTargetEl = window.document.querySelector('#listing-listing .list');
-    if (!listingTargetEl) {
-      // No listing discovered, do not attach.
-      return; 
-    }
-
-    const options = {
-      valueNames: ['listing-title','listing-authors','listing-venue','listing-year','listing-categories','listing-arxiv','listing-doi','listing-journal','listing-pdf',{ data: ['index'] },{ data: ['categories'] }],
-      
-      searchColumns: ["listing-title","listing-authors","listing-venue","listing-year","listing-categories","listing-arxiv","listing-doi","listing-journal","listing-pdf"],
-    };
-
-    window['quarto-listings'] = window['quarto-listings'] || {};
-    window['quarto-listings']['listing-listing'] = new List('listing-listing', options);
-
-    if (window['quarto-listing-loaded']) {
-      window['quarto-listing-loaded']();
-    }
-  });
-  </script>
 <style>html{ scroll-behavior: smooth; }</style>
-
-  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
-  <script>document.addEventListener("DOMContentLoaded", function () {
- var mathElements = document.getElementsByClassName("math");
- var macros = [];
- for (var i = 0; i < mathElements.length; i++) {
-  var texText = mathElements[i].firstChild;
-  if (mathElements[i].tagName == "SPAN") {
-   katex.render(texText.data, mathElements[i], {
-    displayMode: mathElements[i].classList.contains('display'),
-    throwOnError: false,
-    macros: macros,
-    fleqn: false
-   });
-}}});
-  </script>
-  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
-
-<script type="text/javascript">
-const typesetMath = (el) => {
-  if (window.MathJax) {
-    // MathJax Typeset
-    window.MathJax.typeset([el]);
-  } else if (window.katex) {
-    // KaTeX Render
-    var mathElements = el.getElementsByClassName("math");
-    var macros = [];
-    for (var i = 0; i < mathElements.length; i++) {
-      var texText = mathElements[i].firstChild;
-      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
-        window.katex.render(texText.data, mathElements[i], {
-          displayMode: mathElements[i].classList.contains('display'),
-          throwOnError: false,
-          macros: macros,
-          fleqn: false
-        });
-      }
-    }
-  }
-}
-window.Quarto = {
-  typesetMath
-};
+<script>
+(function(){try{var t=localStorage.getItem('site-theme');}catch(e){}
+document.documentElement.setAttribute('data-theme', t==='dark'?'dark':'light');})();
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+
 
 <link rel="stylesheet" href="styles.css">
 </head>
 
-<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
-    const toggleBodyColorMode = (bsSheetEl) => {
-      const mode = bsSheetEl.getAttribute("data-mode");
-      const bodyEl = window.document.querySelector("body");
-      if (mode === "dark") {
-        bodyEl.classList.add("quarto-dark");
-        bodyEl.classList.remove("quarto-light");
-      } else {
-        bodyEl.classList.add("quarto-light");
-        bodyEl.classList.remove("quarto-dark");
-      }
-    }
-    const toggleBodyColorPrimary = () => {
-      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
-      if (bsSheetEl) {
-        toggleBodyColorMode(bsSheetEl);
-      }
-    }
-    const setColorSchemeToggle = (alternate) => {
-      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
-      for (let i=0; i < toggles.length; i++) {
-        const toggle = toggles[i];
-        if (toggle) {
-          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
-          if (alternate) {
-            toggle.classList.add("alternate");
-          } else {
-            toggle.classList.remove("alternate");
-          }
-        }
-      }
-    };
-    const toggleColorMode = (alternate) => {
-      // Switch the stylesheets
-      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
-      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
-      manageTransitions('#quarto-margin-sidebar .nav-link', false);
-      if (alternate) {
-        // note: dark is layered on light, we don't disable primary!
-        enableStylesheet(alternateStylesheets);
-        for (const sheetNode of alternateStylesheets) {
-          if (sheetNode.id === "quarto-bootstrap") {
-            toggleBodyColorMode(sheetNode);
-          }
-        }
-      } else {
-        disableStylesheet(alternateStylesheets);
-        enableStylesheet(primaryStylesheets)
-        toggleBodyColorPrimary();
-      }
-      manageTransitions('#quarto-margin-sidebar .nav-link', true);
-      // Switch the toggles
-      setColorSchemeToggle(alternate)
-    }
-    // Hack to workaround the fact that safari doesn't
-    // properly recolor the scrollbar when toggling (#1455).
-    // Not run on load: stylesheets are set before first paint there, and
-    // scrolling would undo the scroll to a URL fragment (#14973).
-    // The one pixel nudge keeps the reader where they were.
-    const refreshSafariScrollbar = () => {
-      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
-        manageTransitions("body", false);
-        const scrollY = window.scrollY;
-        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
-        setTimeout(() => {
-          window.scrollTo(0, scrollY);
-          manageTransitions("body", true);
-        }, 40);
-      }
-    }
-    const disableStylesheet = (stylesheets) => {
-      for (let i=0; i < stylesheets.length; i++) {
-        const stylesheet = stylesheets[i];
-        stylesheet.rel = 'disabled-stylesheet';
-      }
-    }
-    const enableStylesheet = (stylesheets) => {
-      for (let i=0; i < stylesheets.length; i++) {
-        const stylesheet = stylesheets[i];
-        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
-          stylesheet.rel = 'stylesheet';
-        }
-      }
-    }
-    const manageTransitions = (selector, allowTransitions) => {
-      const els = window.document.querySelectorAll(selector);
-      for (let i=0; i < els.length; i++) {
-        const el = els[i];
-        if (allowTransitions) {
-          el.classList.remove('notransition');
-        } else {
-          el.classList.add('notransition');
-        }
-      }
-    }
-    const isFileUrl = () => {
-      return window.location.protocol === 'file:';
-    }
-    const hasAlternateSentinel = () => {
-      let styleSentinel = getColorSchemeSentinel();
-      if (styleSentinel !== null) {
-        return styleSentinel === "alternate";
-      } else {
-        return false;
-      }
-    }
-    const setStyleSentinel = (alternate) => {
-      const value = alternate ? "alternate" : "default";
-      if (!isFileUrl()) {
-        window.localStorage.setItem("quarto-color-scheme", value);
-      } else {
-        localAlternateSentinel = value;
-      }
-    }
-    const getColorSchemeSentinel = () => {
-      if (!isFileUrl()) {
-        const storageValue = window.localStorage.getItem("quarto-color-scheme");
-        return storageValue != null ? storageValue : localAlternateSentinel;
-      } else {
-        return localAlternateSentinel;
-      }
-    }
-    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
-      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
-      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
-      let newTheme = '';
-      if(authorPrefersDark) {
-        newTheme = isAlternate ? baseTheme : alternateTheme;
-      } else {
-        newTheme = isAlternate ? alternateTheme : baseTheme;
-      }
-      const changeGiscusTheme = () => {
-        // From: https://github.com/giscus/giscus/issues/336
-        const sendMessage = (message) => {
-          const iframe = document.querySelector('iframe.giscus-frame');
-          if (!iframe) return;
-          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
-        }
-        sendMessage({
-          setConfig: {
-            theme: newTheme
-          }
-        });
-      }
-      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
-      if (isGiscussLoaded) {
-        changeGiscusTheme();
-      }
-    };
-    const authorPrefersDark = false;
-    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
-    const darkModeDefault = queryPrefersDark.matches;
-      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
-      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
-    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
-    // Dark / light mode switch
-    window.quartoToggleColorScheme = () => {
-      // Read the current dark / light value
-      let toAlternate = !hasAlternateSentinel();
-      toggleColorMode(toAlternate);
-      refreshSafariScrollbar();
-      setStyleSentinel(toAlternate);
-      toggleGiscusIfUsed(toAlternate, darkModeDefault);
-      window.dispatchEvent(new Event('resize'));
-    };
-    queryPrefersDark.addEventListener("change", e => {
-      if(window.localStorage.getItem("quarto-color-scheme") !== null)
-        return;
-      const alternate = e.matches
-      toggleColorMode(alternate);
-      refreshSafariScrollbar();
-      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
-      toggleGiscusIfUsed(alternate, darkModeDefault);
-    });
-    // Switch to dark mode if need be
-    if (hasAlternateSentinel()) {
-      toggleColorMode(true);
-    } else {
-      toggleColorMode(false);
-    }
-  </script>
+<body class="mock-body fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
-      <div class="navbar-container container-fluid">
-      <div class="navbar-brand-container mx-auto">
-    <a href="./index.html" class="navbar-brand navbar-brand-logo">
-    <img src="./assets/logo.svg" alt="" class="navbar-logo light-content">
-    <img src="./assets/logo.svg" alt="" class="navbar-logo dark-content">
-    </a>
-    <a class="navbar-brand" href="./index.html">
-    <span class="navbar-title">Mads Christian Hansen</span>
-    </a>
-  </div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
-  <span class="navbar-toggler-icon"></span>
-</button>
-          <div class="collapse navbar-collapse" id="navbarCollapse">
-            <ul class="navbar-nav navbar-nav-scroll me-auto">
-  <li class="nav-item">
-    <a class="nav-link" href="./index.html"> 
-<span class="menu-text">Home</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./about.html"> 
-<span class="menu-text">About</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link active" href="./publications.html" aria-current="page"> 
-<span class="menu-text">Publications</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./blog/index.html"> 
-<span class="menu-text">Blog</span></a>
-  </li>  
-</ul>
-            <ul class="navbar-nav navbar-nav-scroll ms-auto">
-  <li class="nav-item">
-    <a class="nav-link" href="./assets/cv.pdf"> 
-<span class="menu-text">CV</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./da/index.html"> 
-<span class="menu-text">DA</span></a>
-  </li>  
-  <li class="nav-item compact">
-    <a class="nav-link" href="https://github.com/madschrhansen"> <i class="bi bi-github" role="img" aria-label="GitHub">
-</i> 
-<span class="menu-text"></span></a>
-  </li>  
-</ul>
-          </div> <!-- /navcollapse -->
-            <div class="quarto-navbar-tools">
-  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
-</div>
-            <div id="quarto-search" class="" title="Search"></div>
-      </div> <!-- /container-fluid -->
-    </nav>
-</header>
 <!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<div id="quarto-content" class="quarto-container page-layout-custom" tabindex="-1">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(8)</span></div><div class="category" data-category="Sm91cm5hbA==">Journal <span class="quarto-category-count">(5)</span></div><div class="category" data-category="UHJlcHJpbnQ=">Preprint <span class="quarto-category-count">(1)</span></div><div class="category" data-category="VGhlc2lz">Thesis <span class="quarto-category-count">(2)</span></div></div></div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1">
-
-
-<header id="title-block-header" class="quarto-title-block default">
-<div class="quarto-title">
-<h1 class="title">Publications</h1>
-<p class="subtitle lead">Peer-reviewed papers, conference work and preprints. Full list on <a href="https://scholar.google.com">Google Scholar</a>.</p>
+<header class="site-header" style="border-bottom: 1px solid var(--rule); background: var(--surface)">
+<nav style="max-width: 1120px; margin: 0 auto; padding: 18px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="./" data-brand="" style="font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 600; display: flex; align-items: center; gap: 10px">
+<svg aria-hidden="true" height="20" viewbox="0 0 28 20" width="28"><path d="M1 19 C8 19 9 2 14 2 C19 2 20 19 27 19" fill="none" stroke-width="2" style="stroke: var(--post)"></path></svg>
+<span>Mads Chr. Hansen<br></span>
+</a>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 28px; font-size: 15px; font-weight: 500">
+<a href="#" data-nav="home">Home</a>
+<a href="#" data-nav="about">About</a>
+<a href="#" data-nav="pubs">Publications</a>
+<a href="#" data-nav="blog">Blog</a>
+<a href="./assets/cv.pdf" rel="noopener" target="_blank">CV</a>
+<a id="lang-switch" href="./da/" aria-label="Skift til dansk" title="Skift til dansk" style="height: 44px; min-width: 44px; display: flex; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; padding: 0 12px; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.04em">DA</a>
+<button aria-label="Switch to dark mode" id="theme-toggle" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; padding: 0" title="Switch to dark mode" type="button">
+<svg class="icon-moon" aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><svg class="icon-sun" width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+</button>
 </div>
+</nav>
+</header>
+<script>(function(h){document.body.insertBefore(h,document.body.firstChild);})(document.currentScript.previousElementSibling);</script>
 
-
-
-<div class="quarto-title-meta">
-
-    
-  
-    
-  </div>
-  
-
+<header id="title-block-header">
+<h1 class="title display-7">Publications</h1>
 
 </header>
 
 
-
-
-
-
-<div class="quarto-listing quarto-listing-container-custom" id="listing-listing">
-<div class="listing-actions-group">
-    <div class="input-group input-group-sm quarto-listing-filter">
-      <span class="input-group-text"><i class="bi bi-search"></i></span>
-      <input type="text" class="search form-control" placeholder="Filter">
-    </div>
+<div class="mock">
+<section style="max-width: 920px; margin: 0 auto; padding: 72px 32px; display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase">Research</p>
+<h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 52px; line-height: 1.1">Publications</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: var(--body)">Peer-reviewed papers, conference work and preprints. Full list on <a href="https://scholar.google.com/citations?user=tW1IiNUAAAAJ" style="color: var(--post)">Google Scholar</a>.</p>
 </div>
-<div class="list">
-
-<div class="pub" data-index="0" data-categories="UHJlcHJpbnQ=">
-  <span class="year">2026</span>
-  <div>
-    <span class="kind">Preprint</span>
-    <h3 class="listing-title anchored">Quasi-stationary distributions on ℕ</h3>
-    <div class="meta">C. Wiuf, C. Xu, M. C. Hansen · <em>arXiv preprint</em></div>
-    <div class="links" style="margin-top:.5rem">
-      
-      
-      
-      <a href="https://arxiv.org/abs/2612.12956">arXiv</a>
-      
-    </div>
-  </div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button class="chip" data-filter="All" style="font: 500 14px Inter, sans-serif; padding: 10px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; background: var(--ink); color: var(--on-ink); border: 1px solid var(--ink)" type="button">All</button>
+<button class="chip" data-filter="Journal" style="font: 500 14px Inter, sans-serif; padding: 10px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; background: var(--surface); color: var(--ink); border: 1px solid var(--line)" type="button">Journal</button>
+<button class="chip" data-filter="Preprint" style="font: 500 14px Inter, sans-serif; padding: 10px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; background: var(--surface); color: var(--ink); border: 1px solid var(--line)" type="button">Preprint</button>
+<button class="chip" data-filter="Thesis" style="font: 500 14px Inter, sans-serif; padding: 10px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; background: var(--surface); color: var(--ink); border: 1px solid var(--line)" type="button">Thesis</button>
 </div>
-
-<div class="pub" data-index="1" data-categories="Sm91cm5hbA==">
-  <span class="year">2025</span>
-  <div>
-    <span class="kind">Journal</span>
-    <h3 class="listing-title anchored">Stationary measures of continuous-time Markov chains with applications to stochastic reaction networks</h3>
-    <div class="meta">M. C. Hansen, C. Wiuf, C. Xu · <em>Advances in Applied Probability 57(3), 1031–1067</em></div>
-    <div class="links" style="margin-top:.5rem">
-      <a href="https://doi.org/10.1017/apr.2024.70">Journal</a>
-      <a href="https://doi.org/10.1017/apr.2024.70">DOI</a>
-      
-      <a href="https://arxiv.org/abs/2312.06186">arXiv</a>
-      
-    </div>
-  </div>
+<div style="display: flex; flex-direction: column">
+<article data-kind="Preprint" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--muted); padding-top: 4px">2026</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--prior)">Preprint</span>
+<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.3">Quasi-stationary distributions on ℕ</h2>
+<span style="font-size: 15px; color: var(--muted)">C. Wiuf, C. Xu, M. C. Hansen · <em>arXiv preprint</em></span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
+<a href="https://arxiv.org/abs/2612.12956" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">arXiv</a>
 </div>
-
-<div class="pub" data-index="2" data-categories="Sm91cm5hbA==">
-  <span class="year">2024</span>
-  <div>
-    <span class="kind">Journal</span>
-    <h3 class="listing-title anchored">The asymptotic tails of limit distributions of continuous-time Markov chains</h3>
-    <div class="meta">C. Xu, M. C. Hansen, C. Wiuf · <em>Advances in Applied Probability 56(2), 693–734</em></div>
-    <div class="links" style="margin-top:.5rem">
-      <a href="https://www.cambridge.org/core/journals/advances-in-applied-probability/article/abs/asymptotic-tails-of-limit-distributions-of-continuoustime-markov-chains/A2126D5E4A476E5DFF1E94DE0D65ADAB">Journal</a>
-      <a href="https://doi.org/10.1017/apr.2023.42">DOI</a>
-      
-      <a href="https://arxiv.org/abs/2007.11390">arXiv</a>
-      
-    </div>
-  </div>
 </div>
-
-<div class="pub" data-index="3" data-categories="Sm91cm5hbA==">
-  <span class="year">2023</span>
-  <div>
-    <span class="kind">Journal</span>
-    <h3 class="listing-title anchored">Full classification of dynamics for one-dimensional continuous-time Markov chains with polynomial transition rates</h3>
-    <div class="meta">C. Xu, M. C. Hansen, C. Wiuf · <em>Advances in Applied Probability 55(1), 321–355</em></div>
-    <div class="links" style="margin-top:.5rem">
-      <a href="https://resolve.cambridge.org/core/journals/advances-in-applied-probability/article/full-classification-of-dynamics-for-onedimensional-continuoustime-markov-chains-with-polynomial-transition-rates/E94F590AA003981FDED8AA5CD22CDD1A">Journal</a>
-      <a href="https://doi.org/10.1017/apr.2022.20">DOI</a>
-      
-      <a href="https://arxiv.org/abs/2006.10548">arXiv</a>
-      
-    </div>
-  </div>
+</article>
+<article data-kind="Journal" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--muted); padding-top: 4px">2025</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--prior)">Journal</span>
+<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.3">Stationary measures of continuous-time Markov chains with applications to stochastic reaction networks</h2>
+<span style="font-size: 15px; color: var(--muted)">M. C. Hansen, C. Wiuf, C. Xu · <em>Advances in Applied Probability 57(3), 1031–1067</em></span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
+<a href="https://doi.org/10.1017/apr.2024.70" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">Journal</a>
+<a href="https://doi.org/10.1017/apr.2024.70" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">DOI</a>
+<a href="https://arxiv.org/abs/2312.06186" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">arXiv</a>
 </div>
-
-<div class="pub" data-index="4" data-categories="Sm91cm5hbA==">
-  <span class="year">2022</span>
-  <div>
-    <span class="kind">Journal</span>
-    <h3 class="listing-title anchored">Structural classification of continuous-time Markov chains with applications</h3>
-    <div class="meta">C. Xu, M. C. Hansen, C. Wiuf · <em>Stochastics 94(7), 1003–1030</em></div>
-    <div class="links" style="margin-top:.5rem">
-      <a href="https://doi.org/10.1080/17442508.2021.2017937">Journal</a>
-      <a href="https://doi.org/10.1080/17442508.2021.2017937">DOI</a>
-      
-      <a href="https://arxiv.org/abs/2006.09802">arXiv</a>
-      
-    </div>
-  </div>
 </div>
-
-<div class="pub" data-index="5" data-categories="Sm91cm5hbA==">
-  <span class="year">2020</span>
-  <div>
-    <span class="kind">Journal</span>
-    <h3 class="listing-title anchored">Existence of a unique quasi-stationary distribution in stochastic reaction networks</h3>
-    <div class="meta">M. C. Hansen, C. Wiuf · <em>Electronic Journal of Probability 25, 1–30</em></div>
-    <div class="links" style="margin-top:.5rem">
-      <a href="https://doi.org/10.1214/20-EJP445">Journal</a>
-      <a href="https://doi.org/10.1214/20-EJP445">DOI</a>
-      
-      <a href="https://arxiv.org/abs/1808.06833">arXiv</a>
-      
-    </div>
-  </div>
+</article>
+<article data-kind="Journal" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--muted); padding-top: 4px">2024</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--prior)">Journal</span>
+<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.3">The asymptotic tails of limit distributions of continuous-time Markov chains</h2>
+<span style="font-size: 15px; color: var(--muted)">C. Xu, M. C. Hansen, C. Wiuf · <em>Advances in Applied Probability 56(2), 693–734</em></span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
+<a href="https://www.cambridge.org/core/journals/advances-in-applied-probability/article/abs/asymptotic-tails-of-limit-distributions-of-continuoustime-markov-chains/A2126D5E4A476E5DFF1E94DE0D65ADAB" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">Journal</a>
+<a href="https://doi.org/10.1017/apr.2023.42" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">DOI</a>
+<a href="https://arxiv.org/abs/2007.11390" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">arXiv</a>
 </div>
-
-<div class="pub" data-index="6" data-categories="VGhlc2lz">
-  <span class="year">2018</span>
-  <div>
-    <span class="kind">Thesis</span>
-    <h3 class="listing-title anchored">Quasi-stationary distributions in stochastic reaction networks</h3>
-    <div class="meta">M. C. Hansen · <em>PhD thesis, Department of Mathematical Sciences, University of Copenhagen</em></div>
-    <div class="links" style="margin-top:.5rem">
-      
-      
-      <a href="https://www.math.ku.dk/bibliotek/arkivet/phd-theses/omslag/phd18mch.pdf">PDF</a>
-      
-      
-    </div>
-  </div>
+</div>
+</article>
+<article data-kind="Journal" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--muted); padding-top: 4px">2023</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--prior)">Journal</span>
+<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.3">Full classification of dynamics for one-dimensional continuous-time Markov chains with polynomial transition rates</h2>
+<span style="font-size: 15px; color: var(--muted)">C. Xu, M. C. Hansen, C. Wiuf · <em>Advances in Applied Probability 55(1), 321–355</em></span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
+<a href="https://resolve.cambridge.org/core/journals/advances-in-applied-probability/article/full-classification-of-dynamics-for-onedimensional-continuoustime-markov-chains-with-polynomial-transition-rates/E94F590AA003981FDED8AA5CD22CDD1A" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">Journal</a>
+<a href="https://doi.org/10.1017/apr.2022.20" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">DOI</a>
+<a href="https://arxiv.org/abs/2006.10548" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">arXiv</a>
+</div>
+</div>
+</article>
+<article data-kind="Journal" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--muted); padding-top: 4px">2022</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--prior)">Journal</span>
+<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.3">Structural classification of continuous-time Markov chains with applications</h2>
+<span style="font-size: 15px; color: var(--muted)">C. Xu, M. C. Hansen, C. Wiuf · <em>Stochastics 94(7), 1003–1030</em></span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
+<a href="https://doi.org/10.1080/17442508.2021.2017937" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">Journal</a>
+<a href="https://doi.org/10.1080/17442508.2021.2017937" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">DOI</a>
+<a href="https://arxiv.org/abs/2006.09802" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">arXiv</a>
+</div>
+</div>
+</article>
+<article data-kind="Journal" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--muted); padding-top: 4px">2020</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--prior)">Journal</span>
+<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.3">Existence of a unique quasi-stationary distribution in stochastic reaction networks</h2>
+<span style="font-size: 15px; color: var(--muted)">M. C. Hansen, C. Wiuf · <em>Electronic Journal of Probability 25, 1–30</em></span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
+<a href="https://doi.org/10.1214/20-EJP445" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">Journal</a>
+<a href="https://doi.org/10.1214/20-EJP445" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">DOI</a>
+<a href="https://arxiv.org/abs/1808.06833" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">arXiv</a>
+</div>
+</div>
+</article>
+<article data-kind="Thesis" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--muted); padding-top: 4px">2018</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--prior)">Thesis</span>
+<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.3">Quasi-stationary distributions in stochastic reaction networks</h2>
+<span style="font-size: 15px; color: var(--muted)">M. C. Hansen · <em>PhD thesis, Department of Mathematical Sciences, University of Copenhagen</em></span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
+<a href="https://www.math.ku.dk/bibliotek/arkivet/phd-theses/omslag/phd18mch.pdf" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">PDF</a>
+</div>
+</div>
+</article>
+<article data-kind="Thesis" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--muted); padding-top: 4px">2012</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--prior)">Thesis</span>
+<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.3">Morse theory on complex Grassmannians</h2>
+<span style="font-size: 15px; color: var(--muted)">M. C. Hansen · <em>Master's thesis, University of Copenhagen</em></span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
+</div>
+</div>
+</article>
+</div>
+</section>
 </div>
 
-<div class="pub" data-index="7" data-categories="VGhlc2lz">
-  <span class="year">2012</span>
-  <div>
-    <span class="kind">Thesis</span>
-    <h3 class="listing-title anchored">Morse theory on complex Grassmannians</h3>
-    <div class="meta">M. C. Hansen · <em>Master's thesis, University of Copenhagen</em></div>
-    <div class="links" style="margin-top:.5rem">
-      
-      
-      
-      
-      
-    </div>
-  </div>
-</div>
 
+
+
+<footer class="site-footer" style="border-top: 1px solid var(--rule); background: var(--surface)">
+<div style="max-width: 1120px; margin: 0 auto; padding: 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 14px; color: var(--muted)">
+<span>© 2026 Mads Christian Hansen · <span data-i18n="built">Built with</span> <a href="https://quarto.org">Quarto</a></span>
+<span style="display: flex; gap: 20px"><a href="https://github.com/madschrhansen">GitHub</a><a href="https://scholar.google.com/citations?user=tW1IiNUAAAAJ">Google Scholar</a><a href="mailto:madschrhansen@proton.me"><span data-i18n="email">Email</span></a></span>
 </div>
-<div class="listing-no-matching d-none">No matching items</div>
-</div></main> <!-- /main -->
-<script>
-// English/Danish switch: points the navbar "DA"/"EN" link at the matching page
-// in the other language, and translates the navbar on Danish pages.
-(function () {
-  var meta = document.querySelector('meta[name="quarto:offset"]');
-  var root = new URL(meta ? meta.content : './', window.location.href);
-  var rel = window.location.href.slice(root.href.length).split('#')[0].split('?')[0];
-  if (rel === '' || rel.endsWith('/')) rel += 'index.html';
-  var isDa = rel.indexOf('da/') === 0;
-  var paired = ['index.html', 'about.html', 'publications.html', 'blog/index.html'];
-  var target;
-  if (isDa) {
-    target = rel.slice(3);
-  } else if (paired.indexOf(rel) >= 0) {
-    target = 'da/' + rel;
-  } else if (rel.indexOf('blog/') === 0) {
-    target = 'da/blog/index.html';
-  } else {
-    target = 'da/index.html';
-  }
-  var link = Array.prototype.find.call(document.querySelectorAll('#navbarCollapse a.nav-link'), function (a) {
-    var t = a.querySelector('.menu-text');
-    return t && t.textContent.trim() === 'DA';
-  });
-  if (link) {
-    link.href = new URL(target, root).href;
-    var label = link.querySelector('.menu-text') || link;
-    label.textContent = isDa ? 'EN' : 'DA';
-    link.setAttribute('aria-label', isDa ? 'Switch to English' : 'Skift til dansk');
-  }
-  if (isDa) {
-    var names = { 'index.html': 'Forside', 'about.html': 'Om mig', 'publications.html': 'Publikationer', 'blog/index.html': 'Blog' };
-    document.querySelectorAll('#navbarCollapse a.nav-link').forEach(function (a) {
-      if (a === link) return;
-      var r = a.href.slice(root.href.length);
-      if (names[r]) {
-        a.href = new URL('da/' + r, root).href;
-        var t = a.querySelector('.menu-text');
-        if (t) t.textContent = names[r];
-      }
-    });
-    var foot = document.querySelector('.nav-footer-left');
-    if (foot) foot.innerHTML = foot.innerHTML.replace('Built with', 'Bygget med');
-    var brand = document.querySelector('a.navbar-brand');
-    if (brand) brand.href = new URL('da/index.html', root).href;
-  }
-})();
-</script>
+</footer>
+<script>(function(f){document.body.appendChild(f);})(document.currentScript.previousElementSibling);</script>
+<script src="./assets/site.js"></script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
-    // Ensure there is a toggle, if there isn't float one in the top right
-    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
-      const toggle = window.document.createElement('button');
-      toggle.type = "button";
-      toggle.setAttribute("role", "switch");
-      toggle.setAttribute("aria-checked", "false");
-      toggle.classList.add('top-right');
-      toggle.classList.add('quarto-color-scheme-toggle');
-      toggle.setAttribute("aria-label", "Toggle dark mode");
-      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
-      const i = window.document.createElement("i");
-      i.classList.add('bi');
-      toggle.appendChild(i);
-      // Put the toggle in a landmark of its own, so that landmark navigation
-      // can reach it.
-      //
-      // The container is always a fresh direct child of body, and the toggle is
-      // never moved into page furniture that the theme or the author controls.
-      // The toggle is positioned against the page, so any ancestor that
-      // establishes a containing block captures it: a positioned element or a
-      // grid for position: absolute, and transform, filter, will-change or
-      // contain for position: fixed. A direct child of body has none of these
-      // to inherit, and the shift when one appears is silent and visual.
-      //
-      // ARIA says a document should have at most one banner, and axe reports a
-      // duplicate whether or not the banners carry distinct labels. So use a
-      // header when the page has no banner yet, and a named region otherwise.
-      //
-      // A header is a banner wherever it sits, unless it is inside sectioning
-      // content, so this cannot just look at the children of body: a custom
-      // page layout wraps the title block header in a plain div. An explicit
-      // role="banner" always counts.
-      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
-      const hasBanner = Array.from(
-        window.document.querySelectorAll('header:not([role]), [role="banner"]')
-      ).some(function(el) {
-        return el.hasAttribute("role") || el.closest(sectioning) === null;
-      });
-      const container = window.document.createElement(hasBanner ? "div" : "header");
-      if (hasBanner) {
-        container.setAttribute("role", "region");
-        container.setAttribute("aria-label", "Toggle dark mode");
-      }
-      container.classList.add('quarto-color-scheme-toggle-container');
-      container.appendChild(toggle);
-      window.document.body.appendChild(container);
-    }
-    setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
     const anchorJS = new window.AnchorJS();
     anchorJS.options = {
@@ -1140,30 +725,6 @@ window.Quarto = {
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
-<footer class="footer">
-  <div class="nav-footer">
-    <div class="nav-footer-left">
-<p>© 2026 Mads Christian Hansen · Built with <a href="https://quarto.org">Quarto</a></p>
-</div>   
-    <div class="nav-footer-center">
-      &nbsp;
-    </div>
-    <div class="nav-footer-right">
-      <ul class="footer-items list-unstyled">
-    <li class="nav-item">
-    <a class="nav-link" href="https://scholar.google.com/citations?user=tW1IiNUAAAAJ">
-<p>Google Scholar</p>
-</a>
-  </li>  
-    <li class="nav-item">
-    <a class="nav-link" href="mailto:madschrhansen@proton.me">
-<p>Email</p>
-</a>
-  </li>  
-</ul>
-    </div>
-  </div>
-</footer>
 
 
 
