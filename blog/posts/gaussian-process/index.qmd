@@ -1,0 +1,123 @@
+---
+title: "Gaussian processes for small, noisy time series"
+description: "Kernels, length-scale priors and the HSGP approximation in NumPyro."
+date: 2026-12-15
+categories: [Gaussian processes]
+image: /assets/thumbs/gaussian-process.svg
+jupyter: python3
+---
+
+::: {.tldr}
+A Gaussian process puts a prior directly on smooth functions, which suits short, noisy series where a parametric trend would be a guess. The length-scale prior matters most. The Hilbert-space approximation (HSGP) turns the GP into a linear model with a few dozen basis functions, so NUTS fits it in seconds.
+:::
+
+## The data
+
+Forty noisy, irregularly spaced measurements of a slowly varying signal: think of a weekly metric over most of a year, with some weeks missing.
+
+```{python}
+import numpy as np
+
+rng = np.random.default_rng(3)
+x = np.sort(rng.uniform(0, 10, 40))
+f_true = np.sin(1.1 * x) + 0.4 * np.cos(2.7 * x) + 0.1 * x
+y = f_true + rng.normal(0, 0.35, x.size)
+```
+
+## The model
+
+$$
+y_i \sim \mathcal{N}\big(f(x_i), \sigma\big), \qquad
+f \sim \mathcal{GP}\big(0, k\big), \qquad
+k(x, x') = \alpha^2 \exp\!\left(-\frac{(x - x')^2}{2\ell^2}\right).
+$$
+
+The amplitude $\alpha$ sets how far $f$ wanders from zero. The length scale $\ell$ sets how quickly it can change. With only forty points, $\ell$ is weakly identified, so its prior does real work. We use an inverse-gamma prior that puts very little mass below 0.3 (wiggles shorter than the gap between points, which the data cannot inform) or above 10 (longer than the whole series).
+
+## HSGP: a GP as a linear model
+
+An exact GP needs the Cholesky factor of an $n \times n$ covariance matrix at every step. HSGP instead approximates $f$ on an interval $[-L, L]$ with $m$ fixed sine basis functions $\phi_j$, whose weights are scaled by the kernel's spectral density $S$:
+
+$$
+f(x) \approx \sum_{j=1}^{m} \phi_j(x)\, \sqrt{S\!\left(\sqrt{\lambda_j}\right)}\, \beta_j, \qquad \beta_j \sim \mathcal{N}(0, 1).
+$$
+
+The cost is linear in $n$, and the basis functions are computed once, outside the sampler.
+
+```{python}
+import jax
+import jax.numpy as jnp
+import numpyro
+import numpyro.distributions as dist
+from numpyro.infer import MCMC, NUTS
+
+x_c = x.mean()
+L = 1.5 * (x.max() - x.min()) / 2   # boundary: 1.5 × half the data range
+m = 30
+
+def basis(xs):
+    j = np.arange(1, m + 1)
+    phi = np.sqrt(1 / L) * np.sin(np.pi * j * ((xs - x_c)[:, None] + L) / (2 * L))
+    return jnp.asarray(phi), jnp.asarray(np.pi * j / (2 * L))
+
+def spd(alpha, ell, w):  # spectral density of the squared-exponential kernel
+    return alpha**2 * jnp.sqrt(2 * jnp.pi) * ell * jnp.exp(-0.5 * (ell * w) ** 2)
+
+def gp(phi, sqrt_lam, y=None):
+    alpha = numpyro.sample("alpha", dist.HalfNormal(1.5))
+    ell = numpyro.sample("ell", dist.InverseGamma(4.0, 4.0))
+    sigma = numpyro.sample("sigma", dist.HalfNormal(1.0))
+    beta = numpyro.sample("beta", dist.Normal(0, 1).expand([m]))
+    f = numpyro.deterministic("f", phi @ (jnp.sqrt(spd(alpha, ell, sqrt_lam)) * beta))
+    numpyro.sample("y", dist.Normal(f, sigma), obs=y)
+
+phi, sqrt_lam = basis(x)
+mcmc = MCMC(NUTS(gp), num_warmup=1000, num_samples=1000, num_chains=4,
+            chain_method="sequential", progress_bar=False)
+mcmc.run(jax.random.PRNGKey(0), phi=phi, sqrt_lam=sqrt_lam, y=jnp.asarray(y))
+```
+
+## Diagnostics
+
+```{python}
+import arviz as az
+
+idata = az.from_numpyro(mcmc)
+az.summary(idata, var_names=["alpha", "ell", "sigma"], kind="all").round(2)
+```
+
+The length scale settles around 0.9, well above $2L/m \approx 0.5$, so 30 basis functions are enough.
+
+## The posterior function
+
+To predict on a fine grid we only need the basis functions on that grid. The posterior draws of $\beta$, $\alpha$ and $\ell$ carry over unchanged.
+
+```{python}
+import plotly.graph_objects as go
+
+grid = np.linspace(x.min() - 0.5, x.max() + 0.5, 300)
+phi_g, _ = basis(grid)
+s = mcmc.get_samples()
+scale = jnp.sqrt(spd(s["alpha"][:, None], s["ell"][:, None], sqrt_lam[None, :]))
+f_grid = np.asarray((s["beta"] * scale) @ phi_g.T)
+lo, mid, hi = np.quantile(f_grid, [0.03, 0.5, 0.97], axis=0)
+
+fig = go.Figure()
+fig.add_scatter(x=np.r_[grid, grid[::-1]], y=np.r_[hi, lo[::-1]], fill="toself",
+                fillcolor="rgba(30,58,138,0.15)", line=dict(width=0), name="94% interval")
+fig.add_scatter(x=grid, y=mid, line=dict(color="#1E3A8A", width=2.5), name="posterior median")
+fig.add_scatter(x=grid, y=np.sin(1.1 * grid) + 0.4 * np.cos(2.7 * grid) + 0.1 * grid,
+                line=dict(color="#0284C7", dash="dash"), name="true function")
+fig.add_scatter(x=x, y=y, mode="markers", marker=dict(color="#6B7280", size=6), name="data")
+fig.update_layout(template="simple_white", height=380, margin=dict(l=10, r=10, t=10, b=10),
+                  font_family="Inter", xaxis_title="time", legend=dict(orientation="h", y=1.1))
+fig
+```
+
+The band widens in the gaps between observations and at the ends, where the GP falls back towards its prior. That is the behaviour you want from a forecast model with little data.
+
+## Takeaways
+
+- With short series, the length-scale prior matters more than the kernel choice. Rule out wiggles the data cannot inform.
+- HSGP needs two settings: the number of basis functions $m$ and the boundary $L$. Check that the posterior length scale is not much smaller than about $2L/m$; if it is, increase $m$.
+- Because HSGP is a linear model, it can be combined with other regression terms or used inside a hierarchical model.

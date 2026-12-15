@@ -1,0 +1,98 @@
+---
+title: "Beta-binomial from scratch: the conjugate warm-up"
+description: "The simplest update, done analytically and with MCMC, side by side."
+date: 2026-12-15
+categories: [Fundamentals]
+image: /assets/thumbs/beta-binomial.svg
+jupyter: python3
+---
+
+::: {.tldr}
+With a Beta prior and binomial data the posterior is another Beta, so we can write it down by hand. Running the same model through NUTS gives the same answer, which makes this a good way to check that the sampling toolchain works before using it on models with no closed form.
+:::
+
+## The question
+
+A new checkout page is shown to 40 visitors and 11 of them buy something. What is the conversion rate $\theta$, and how sure can we be about it?
+
+## Doing it by hand
+
+Put a $\mathrm{Beta}(a, b)$ prior on $\theta$ and observe $y$ successes in $n$ trials:
+
+$$
+\theta \sim \mathrm{Beta}(a, b), \qquad y \mid \theta \sim \mathrm{Binomial}(n, \theta)
+\quad\Longrightarrow\quad
+\theta \mid y \sim \mathrm{Beta}(a + y,\; b + n - y).
+$$
+
+The prior acts like $a$ earlier successes and $b$ earlier failures. A $\mathrm{Beta}(2, 8)$ prior says "conversion rates around 20% are typical, but I have only about ten visitors' worth of evidence for that".
+
+```{python}
+import numpy as np
+from scipy import stats
+
+a, b = 2.0, 8.0
+n, y = 40, 11
+
+post = stats.beta(a + y, b + n - y)
+print(f"Posterior: Beta({a + y:.0f}, {b + n - y:.0f})")
+print(f"Mean {post.mean():.3f}, 94% interval [{post.ppf(0.03):.3f}, {post.ppf(0.97):.3f}]")
+```
+
+The posterior mean, $(a + y)/(a + b + n) = 13/50 = 0.26$, sits between the prior mean (0.20) and the raw rate (11/40 = 0.275). The data outweigh the prior four to one, so the estimate moves most of the way towards the data.
+
+## The same model in NumPyro
+
+```{python}
+import jax
+import numpyro
+import numpyro.distributions as dist
+from numpyro.infer import MCMC, NUTS
+
+def model(n, y=None):
+    theta = numpyro.sample("theta", dist.Beta(a, b))
+    numpyro.sample("y", dist.Binomial(n, theta), obs=y)
+
+mcmc = MCMC(NUTS(model), num_warmup=1000, num_samples=2000, num_chains=4,
+            chain_method="sequential", progress_bar=False)
+mcmc.run(jax.random.PRNGKey(1), n=n, y=y)
+draws = np.asarray(mcmc.get_samples()["theta"])
+```
+
+## Side by side
+
+```{python}
+import polars as pl
+
+lo, hi = np.quantile(draws, [0.03, 0.97])
+pl.DataFrame({
+    "method": ["analytic", "NUTS"],
+    "mean": [round(post.mean(), 4), round(draws.mean(), 4)],
+    "sd": [round(post.std(), 4), round(draws.std(), 4)],
+    "3%": [round(post.ppf(0.03), 4), round(lo, 4)],
+    "97%": [round(post.ppf(0.97), 4), round(hi, 4)],
+})
+```
+
+```{python}
+import plotly.graph_objects as go
+
+grid = np.linspace(0, 0.7, 400)
+fig = go.Figure()
+fig.add_histogram(x=draws, histnorm="probability density", nbinsx=60, name="NUTS draws",
+                  marker_color="rgba(30,58,138,0.25)", marker_line_width=0)
+fig.add_scatter(x=grid, y=stats.beta(a, b).pdf(grid), name="prior",
+                line=dict(color="#0284C7", dash="dash"))
+fig.add_scatter(x=grid, y=post.pdf(grid), name="analytic posterior",
+                line=dict(color="#1E3A8A", width=2.5))
+fig.update_layout(template="simple_white", height=340, margin=dict(l=10, r=10, t=10, b=10),
+                  xaxis_title="conversion rate θ", font_family="Inter",
+                  legend=dict(orientation="h", y=1.08))
+fig
+```
+
+## Takeaways
+
+- Conjugacy gives the posterior in one line, and it shows what the prior is worth: $a + b$ pseudo-observations.
+- NUTS reproduces the analytic mean, sd and interval to two or three decimals. The small differences are Monte Carlo error.
+- When the sampler matches a model you can solve by hand, you can trust it more on models you can't.

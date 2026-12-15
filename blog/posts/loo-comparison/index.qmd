@@ -1,0 +1,98 @@
+---
+title: "LOO, PSIS and Pareto k: comparing models honestly"
+description: "Approximate leave-one-out cross-validation for comparing and stacking models."
+date: 2026-12-15
+categories: [Model comparison]
+image: /assets/thumbs/loo-comparison.svg
+jupyter: python3
+---
+
+::: {.tldr}
+PSIS-LOO estimates how well a model would predict each observation if that observation had been left out, using a single fit. ArviZ reports the difference in expected log predictive density between models together with its standard error, and the Pareto $\hat k$ values tell you when the approximation itself can't be trusted.
+:::
+
+## Why not just compare fits?
+
+Any model with more flexibility fits the data it was trained on at least as well. What we want is out-of-sample predictive accuracy, measured by the expected log pointwise predictive density:
+
+$$
+\widehat{\text{elpd}}_{\text{loo}} = \sum_{i=1}^{n} \log p(y_i \mid y_{-i}).
+$$
+
+Refitting the model $n$ times is expensive. Pareto-smoothed importance sampling (PSIS) approximates each $p(y_i \mid y_{-i})$ from the full posterior by reweighting the draws, and smooths the largest weights so the estimate stays stable.
+
+## Two models for the same counts
+
+We reuse the overdispersed ticket counts from [the post on posterior predictive checks](../posterior-predictive/index.qmd), and fit a Poisson and a negative binomial model.
+
+```{python}
+import numpy as np
+import jax
+import jax.numpy as jnp
+import numpyro
+import numpyro.distributions as dist
+from numpyro.infer import MCMC, NUTS
+import arviz as az
+
+rng = np.random.default_rng(7)
+n = 60
+y = rng.negative_binomial(n=1.5, p=1.5 / (1.5 + 4.0), size=n)
+
+def poisson(y=None):
+    lam = numpyro.sample("lam", dist.Gamma(2.0, 0.5))
+    with numpyro.plate("obs", n):
+        numpyro.sample("y", dist.Poisson(lam), obs=y)
+
+def negbin(y=None):
+    mu = numpyro.sample("mu", dist.Gamma(2.0, 0.5))
+    phi = numpyro.sample("phi", dist.Exponential(0.5))
+    with numpyro.plate("obs", n):
+        numpyro.sample("y", dist.NegativeBinomial2(mu, phi), obs=y)
+
+def fit(model, seed):
+    mcmc = MCMC(NUTS(model), num_warmup=1000, num_samples=1000, num_chains=4,
+                chain_method="sequential", progress_bar=False)
+    mcmc.run(jax.random.PRNGKey(seed), y=jnp.asarray(y))
+    return az.from_numpyro(mcmc, log_likelihood=True)  # keep the pointwise log likelihood
+
+idata = {"Poisson": fit(poisson, 0), "negative binomial": fit(negbin, 10)}
+```
+
+## Comparing
+
+```{python}
+cmp = az.compare(idata, round_to=None)
+cmp[["rank", "elpd", "se", "p", "elpd_diff", "dse", "weight"]].astype(float).round(1)
+```
+
+How to read the table:
+
+- `elpd` is the estimated out-of-sample log score, with standard error `se`. Higher is better.
+- `elpd_diff` is the difference from the best model, and `dse` is the standard error of that difference. A difference of several standard errors is clear evidence. A difference of one or two is not.
+- `p` is the effective number of parameters. For the negative binomial it is about 2, matching its two parameters. For the Poisson it is about 3, although the model has a single parameter. A `p` larger than the real number of parameters is a sign of misspecification.
+- `weight` gives stacking weights: the mixture of models that predicts best. Here about 90% of the weight goes to the negative binomial.
+
+In this example the negative binomial is ahead by about 23 elpd units with a standard error of about 10, so roughly two standard errors. That favours it, but less decisively than the posterior predictive check did. With only 60 observations, LOO is a noisy judge.
+
+## Can we trust the approximation?
+
+PSIS fits a generalised Pareto distribution to the largest importance weights for each observation. Its shape parameter $\hat k$ is a diagnostic: below 0.7 the estimate is reliable; above 0.7 that observation is too influential, and you should refit without it or use $K$-fold cross-validation.
+
+```{python}
+import polars as pl
+
+rows = []
+for name, d in idata.items():
+    k = np.asarray(az.loo(d, pointwise=True).pareto_k)
+    rows.append({"model": name, "max k̂": round(float(k.max()), 2),
+                 "observations with k̂ > 0.7": int((k > 0.7).sum())})
+pl.DataFrame(rows)
+```
+
+All $\hat k$ values are well below 0.7 for both models, so the comparison above can be trusted. When large values do appear, they often point to the same misfit a posterior predictive check would find: observations the model cannot explain.
+
+## Takeaways
+
+- Compare models on estimated out-of-sample performance, not on how well they fit the data they were trained on.
+- Always read `elpd_diff` together with `dse`, and check the Pareto $\hat k$ values before trusting the numbers.
+- Stacking weights are a good alternative to picking a single winner when models are close.

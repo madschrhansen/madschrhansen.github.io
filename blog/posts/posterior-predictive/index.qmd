@@ -1,0 +1,118 @@
+---
+title: "Posterior predictive checks that actually catch problems"
+description: "Choosing test statistics, reading PPC plots in ArviZ, and when to go back to the model."
+date: 2026-12-15
+categories: [Model checking]
+image: /assets/thumbs/posterior-predictive.svg
+jupyter: python3
+---
+
+::: {.tldr}
+A posterior predictive check only catches a problem if its test statistic measures something the model does not fit directly. A Poisson model reproduces the mean of overdispersed counts perfectly and fails badly on the variance and the share of zeros. Switching to a negative binomial fixes both.
+:::
+
+## The data
+
+Weekly support tickets for 60 small customers. The counts are skewed, with many quiet weeks and a few very busy ones.
+
+```{python}
+import numpy as np
+import jax
+import jax.numpy as jnp
+import numpyro
+import numpyro.distributions as dist
+from numpyro.infer import MCMC, NUTS, Predictive
+
+rng = np.random.default_rng(7)
+n = 60
+y = rng.negative_binomial(n=1.5, p=1.5 / (1.5 + 4.0), size=n)  # mean 4, overdispersed
+print(f"mean {y.mean():.2f}, variance {y.var():.2f}, zeros {np.mean(y == 0):.0%}")
+```
+
+The variance is several times the mean. A Poisson distribution forces the two to be equal, so we can expect trouble. The point of this post is to see whether a check would notice.
+
+## Two models
+
+```{python}
+def poisson(y=None):
+    lam = numpyro.sample("lam", dist.Gamma(2.0, 0.5))
+    with numpyro.plate("obs", n):
+        numpyro.sample("y", dist.Poisson(lam), obs=y)
+
+def negbin(y=None):
+    mu = numpyro.sample("mu", dist.Gamma(2.0, 0.5))
+    phi = numpyro.sample("phi", dist.Exponential(0.5))
+    with numpyro.plate("obs", n):
+        numpyro.sample("y", dist.NegativeBinomial2(mu, phi), obs=y)
+
+def fit_and_replicate(model, seed):
+    mcmc = MCMC(NUTS(model), num_warmup=1000, num_samples=1000, num_chains=4,
+                chain_method="sequential", progress_bar=False)
+    mcmc.run(jax.random.PRNGKey(seed), y=jnp.asarray(y))
+    yrep = Predictive(model, mcmc.get_samples())(jax.random.PRNGKey(seed + 1))["y"]
+    return mcmc, np.asarray(yrep)
+
+mcmc_pois, yrep_pois = fit_and_replicate(poisson, 0)
+mcmc_nb, yrep_nb = fit_and_replicate(negbin, 10)
+```
+
+## Choosing test statistics
+
+For each replicated data set $y^{\text{rep}}$ we compute a statistic $T$ and compare it with $T(y)$. The posterior predictive p-value is $\Pr\big(T(y^{\text{rep}}) \ge T(y)\big)$. Values near 0 or 1 flag a misfit.
+
+The mean is a poor choice here: both models have a parameter for it, so both will reproduce it. Statistics that the models do not fit directly are more useful.
+
+```{python}
+import polars as pl
+
+stats = {
+    "mean": lambda d: d.mean(axis=-1),
+    "variance": lambda d: d.var(axis=-1),
+    "share of zeros": lambda d: (d == 0).mean(axis=-1),
+    "max": lambda d: d.max(axis=-1),
+}
+rows = []
+for name, T in stats.items():
+    obs = float(T(y))
+    rows.append({"statistic": name, "observed": round(obs, 2),
+                 "p (Poisson)": round(float((T(yrep_pois) >= obs).mean()), 3),
+                 "p (neg. binomial)": round(float((T(yrep_nb) >= obs).mean()), 3)})
+pl.DataFrame(rows)
+```
+
+The Poisson model passes on the mean and fails on everything that measures spread. In none of its replicated data sets is the variance as large as the observed one. The negative binomial is unremarkable on all four statistics.
+
+```{python}
+import plotly.graph_objects as go
+
+fig = go.Figure()
+fig.add_histogram(x=yrep_pois.var(axis=-1), name="Poisson", nbinsx=50,
+                  marker_color="rgba(107,114,128,0.5)", marker_line_width=0)
+fig.add_histogram(x=yrep_nb.var(axis=-1), name="negative binomial", nbinsx=50,
+                  marker_color="rgba(30,58,138,0.5)", marker_line_width=0)
+fig.add_vline(x=float(y.var()), line_color="#0284C7", line_width=2,
+              annotation_text="observed", annotation_position="top right")
+fig.update_layout(barmode="overlay", template="simple_white", height=340,
+                  margin=dict(l=10, r=10, t=30, b=10), font_family="Inter",
+                  xaxis_title="variance of replicated data", yaxis_title="draws",
+                  legend=dict(orientation="h", y=1.12))
+fig
+```
+
+## The same check in ArviZ
+
+`az.plot_ppc` overlays the distribution of each replicated data set on the observed one, which shows the misfit at a glance: the Poisson replicates are too narrow and have too few zeros.
+
+```{python}
+#| eval: false
+import arviz as az
+
+idata = az.from_numpyro(mcmc_pois, posterior_predictive={"y": yrep_pois})
+az.plot_ppc(idata, num_pp_samples=100)
+```
+
+## Takeaways
+
+- Choose test statistics the model does not fit directly. Checking the mean of a model with a mean parameter tells you almost nothing.
+- For count data, check the variance, the share of zeros and the extremes.
+- A failed check says what to change: here, a likelihood that allows more spread. Then check the new model the same way.
