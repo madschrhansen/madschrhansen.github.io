@@ -18,7 +18,7 @@ body-classes: mock-body
 <button class="chip" data-filter="All" style="font: 500 14px Inter, sans-serif; padding: 10px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; background: var(--ink); color: var(--on-ink); border: 1px solid var(--ink)" type="button">All</button>
 <button class="chip" data-filter="Journal" style="font: 500 14px Inter, sans-serif; padding: 10px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; background: var(--surface); color: var(--ink); border: 1px solid var(--line)" type="button">Journal</button>
 <button class="chip" data-filter="Preprint" style="font: 500 14px Inter, sans-serif; padding: 10px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; background: var(--surface); color: var(--ink); border: 1px solid var(--line)" type="button">Preprint</button>
-<button class="chip" data-filter="Thesis" style="font: 500 14px Inter, sans-serif; padding: 10px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; background: var(--surface); color: var(--ink); border: 1px solid var(--line)" type="button">Thesis</button>
+<button class="chip" data-filter="Thesis" style="font: 500 14px Inter, sans-serif; padding: 10px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; background: var(--surface); color: var(--ink); border: 1px solid var(--line)" type="button">Thesis</button><button class="chip" data-filter="Project" style="font: 500 14px Inter, sans-serif; padding: 10px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; background: var(--surface); color: var(--ink); border: 1px solid var(--line)" type="button">Project</button>
 </div>
 <div style="display: flex; flex-direction: column">
 <article data-kind="Preprint" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
@@ -108,7 +108,25 @@ body-classes: mock-body
 </div>
 </div>
 </article>
-
+<article data-kind="Project" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--muted); padding-top: 4px">2012</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--prior)">Project</span>
+<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.3">Morse theory on complex Grassmannians</h2>
+<span style="font-size: 15px; color: var(--muted)">M. C. Hansen · <em>MSc project, University of Copenhagen</em></span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
+</div>
+</div>
+</article><article data-kind="Thesis" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--muted); padding-top: 4px">2011</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--prior)">Thesis</span>
+<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.3">Towards Seifert fibrations</h2>
+<span style="font-size: 15px; color: var(--muted)">M. C. Hansen · <em>Bachelor's thesis, University of Copenhagen</em></span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
+<a href="/assets/papers/bsc-towards-seifert-fibrations.pdf" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">PDF</a></div>
+</div>
+</article>
 </div>
 </section>
 ```
