@@ -101,3 +101,8 @@ a[role="doc-biblioref"] { text-decoration: none !important; }
 .mock .only-da { display: none !important; }
 html[lang="da"] .mock .only-da { display: flex !important; }
 html[lang="da"] .mock .only-en { display: none !important; }
+/* Observable JS widgets (beta-binomial post) */
+#quarto-document-content form[class^="oi-"] input[type="range"] { accent-color: var(--post); }
+#quarto-document-content form[class^="oi-"] input[type="number"] { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; }
+.ojs-legend { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14px !important; margin: 0 0 24px; }
+.cell-output-display svg[class^="plot-"] { max-width: 100%; }
