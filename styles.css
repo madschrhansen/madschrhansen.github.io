@@ -1,0 +1,42 @@
+.hero { display: flex; flex-wrap: wrap; gap: 3rem; align-items: center; padding: 3rem 0 2rem; }
+.hero > div { flex: 1 1 380px; min-width: 0; }
+.hero h1 { font-size: 3.4rem; line-height: 1.05; margin: .6rem 0 1rem; }
+.hero figure { flex: 1 1 420px; margin: 0; background: #fff; border: 1px solid #E2E5EB; border-radius: 14px; padding: 1.5rem 1.5rem 1rem; }
+.hero figure img { width: 100%; }
+.btn-dark { background: #14171F; color: #fff !important; border-radius: 8px; padding: .7rem 1.3rem; text-decoration: none; display: inline-block; margin-right: .6rem; }
+.btn-line { background: #fff; color: #14171F !important; border: 1px solid #C9CED8; border-radius: 8px; padding: .65rem 1.3rem; text-decoration: none; display: inline-block; }
+.legend { display: flex; gap: 1.2rem; font-size: .85rem; color: #4A5160; margin-top: .6rem; }
+.legend .prior { border-top: 2px dashed #0284C7; width: 22px; display: inline-block; vertical-align: middle; margin-right: 6px; }
+.legend .like { border-top: 2px solid #6B7280; width: 22px; display: inline-block; vertical-align: middle; margin-right: 6px; }
+.legend .post { background: rgba(30,58,138,.2); border: 1.5px solid #1E3A8A; width: 22px; height: 10px; display: inline-block; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+.chips span { display: inline-block; font-size: .85rem; padding: .35rem .75rem; margin: 0 .35rem .45rem 0; border-radius: 999px; background: #fff; border: 1px solid #D6DAE1; }
+.pub { display: grid; grid-template-columns: 72px minmax(0,1fr); gap: 1.2rem; padding: 1.3rem 0; border-top: 1px solid #E2E5EB; }
+.pub .year { font-family: "JetBrains Mono", monospace; color: #4A5160; }
+.pub .kind { font-family: "JetBrains Mono", monospace; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: #0284C7; }
+.pub h3 { margin: .2rem 0 .3rem; font-size: 1.3rem; }
+.pub .meta { color: #4A5160; font-size: .95rem; }
+.pub .links a { font-size: .8rem; font-weight: 500; padding: .25rem .7rem; border: 1px solid #D6DAE1; border-radius: 6px; background: #fff; color: #14171F; text-decoration: none; margin-right: .4rem; }
+
+/* About page: experience/education rows with organisation badges.
+   Logos live in assets/logos/ (from Wikimedia Commons). */
+.cv-row { display: grid; grid-template-columns: 110px 44px minmax(0,1fr); gap: 1rem; align-items: start; padding: .9rem 0; border-top: 1px solid var(--bs-border-color); }
+.cv-row p { display: contents; }
+.cv-years { font-family: "JetBrains Mono", monospace; font-size: .8rem; color: var(--bs-secondary-color); padding-top: .25rem; }
+.org-badge { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--bs-border-color); background: var(--bs-body-bg); display: inline-flex; align-items: center; justify-content: center; font-family: Newsreader, Georgia, serif; font-weight: 600; color: var(--bs-primary); object-fit: contain; padding: 4px; }
+img.org-badge { background: #fff; box-sizing: border-box; }
+/* Two organisations on one row (e.g. KU + MIT exchange): second logo as a small overlapping tile */
+.org-link { display: block; width: 44px; height: 44px; }
+.org-link:hover .org-badge, .org-link:hover.org-badge { border-color: var(--bs-primary); }
+.org-sub-link { display: inline; }
+.badge-stack { position: relative; width: 44px; height: 44px; }
+.badge-stack .org-badge { display: block; }
+.org-sub { position: absolute; right: -10px; bottom: -8px; width: 28px; height: 20px; box-sizing: border-box; padding: 3px; background: #fff; border: 1px solid var(--bs-border-color); border-radius: 6px; object-fit: contain; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.org-sub-square { width: 24px; height: 24px; padding: 2px; }
+
+/* About page: toolbox chips with small logos */
+.toolbox p { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.tool { display: inline-flex; align-items: center; gap: 8px; font-family: "JetBrains Mono", monospace; font-size: .8rem; padding: 6px 12px; border: 1px solid var(--bs-border-color); border-radius: 6px; background: var(--bs-body-bg); }
+.tool:has(.tool-icon) { padding-left: 8px; }
+a.tool { color: var(--bs-body-color); text-decoration: none; }
+a.tool:hover { border-color: var(--bs-primary); color: var(--bs-primary); }
+.tool-icon { display: inline-block; width: 20px; height: 20px; background-color: var(--bs-primary); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }

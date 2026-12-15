@@ -1,0 +1,156 @@
+[
+  {
+    "objectID": "index.html#latest-from-the-blog",
+    "href": "index.html#latest-from-the-blog",
+    "title": "Home",
+    "section": "Latest from the blog",
+    "text": "Latest from the blog\n\n\n\n\n\n\n\n\n\n\nPartial pooling with NumPyro: eight schools, revisited\n\n2 min\n\n\nHierarchical models\n\n\n\nCentered vs. non-centered parameterisations, divergences, and what the funnel is telling you.\n\n\n\nDec 13, 2026\n\n\n\n\n\n\nNo matching items\n\nAll posts →"
+  },
+  {
+    "objectID": "index.html#interests",
+    "href": "index.html#interests",
+    "title": "Home",
+    "section": "Interests",
+    "text": "Interests\n\nHierarchical models Probabilistic programming MCMC & NUTS Prior elicitation Model checking Gaussian processes Causal inference Decision analysis"
+  },
+  {
+    "objectID": "publications.html",
+    "href": "publications.html",
+    "title": "Publications",
+    "section": "",
+    "text": "2026\n  \n    Preprint\n    Quasi-stationary distributions on ℕ\n    C. Wiuf, C. Xu, M. C. Hansen · arXiv preprint\n    \n      \n      \n      \n      arXiv\n      \n    \n  \n\n\n\n  2025\n  \n    Journal\n    Stationary measures of continuous-time Markov chains with applications to stochastic reaction networks\n    M. C. Hansen, C. Wiuf, C. Xu · Advances in Applied Probability 57(3), 1031–1067\n    \n      Journal\n      DOI\n      \n      arXiv\n      \n    \n  \n\n\n\n  2024\n  \n    Journal\n    The asymptotic tails of limit distributions of continuous-time Markov chains\n    C. Xu, M. C. Hansen, C. Wiuf · Advances in Applied Probability 56(2), 693–734\n    \n      Journal\n      DOI\n      \n      arXiv\n      \n    \n  \n\n\n\n  2023\n  \n    Journal\n    Full classification of dynamics for one-dimensional continuous-time Markov chains with polynomial transition rates\n    C. Xu, M. C. Hansen, C. Wiuf · Advances in Applied Probability 55(1), 321–355\n    \n      Journal\n      DOI\n      \n      arXiv\n      \n    \n  \n\n\n\n  2022\n  \n    Journal\n    Structural classification of continuous-time Markov chains with applications\n    C. Xu, M. C. Hansen, C. Wiuf · Stochastics 94(7), 1003–1030\n    \n      Journal\n      DOI\n      \n      arXiv\n      \n    \n  \n\n\n\n  2020\n  \n    Journal\n    Existence of a unique quasi-stationary distribution in stochastic reaction networks\n    M. C. Hansen, C. Wiuf · Electronic Journal of Probability 25, 1–30\n    \n      Journal\n      DOI\n      \n      arXiv\n      \n    \n  \n\n\n\n  2018\n  \n    Thesis\n    Quasi-stationary distributions in stochastic reaction networks\n    M. C. Hansen · PhD thesis, Department of Mathematical Sciences, University of Copenhagen\n    \n      \n      \n      PDF\n      \n      \n    \n  \n\n\n\n  2012\n  \n    Thesis\n    Morse theory on complex Grassmannians\n    M. C. Hansen · Master's thesis, University of Copenhagen\n    \n      \n      \n      \n      \n      \n    \n  \n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "blog/posts/eight-schools/index.html",
+    "href": "blog/posts/eight-schools/index.html",
+    "title": "Partial pooling with NumPyro: eight schools, revisited",
+    "section": "",
+    "text": "Eight schools ran the same coaching programme. A hierarchical model lets each school’s estimate borrow strength from the others, and the non-centered parameterisation lets NUTS sample it without divergences."
+  },
+  {
+    "objectID": "blog/posts/eight-schools/index.html#the-data",
+    "href": "blog/posts/eight-schools/index.html#the-data",
+    "title": "Partial pooling with NumPyro: eight schools, revisited",
+    "section": "The data",
+    "text": "The data\n\nimport numpy as np\nimport polars as pl\n\ndf = pl.DataFrame({\n    \"school\": list(\"ABCDEFGH\"),\n    \"y\": [28.0, 8.0, -3.0, 7.0, -1.0, 1.0, 18.0, 12.0],\n    \"sigma\": [15.0, 10.0, 16.0, 11.0, 9.0, 11.0, 10.0, 18.0],\n})\ndf\n\n\nshape: (8, 3)\n\n\n\nschool\ny\nsigma\n\n\nstr\nf64\nf64\n\n\n\n\n\"A\"\n28.0\n15.0\n\n\n\"B\"\n8.0\n10.0\n\n\n\"C\"\n-3.0\n16.0\n\n\n\"D\"\n7.0\n11.0\n\n\n\"E\"\n-1.0\n9.0\n\n\n\"F\"\n1.0\n11.0\n\n\n\"G\"\n18.0\n10.0\n\n\n\"H\"\n12.0\n18.0"
+  },
+  {
+    "objectID": "blog/posts/eight-schools/index.html#the-model",
+    "href": "blog/posts/eight-schools/index.html#the-model",
+    "title": "Partial pooling with NumPyro: eight schools, revisited",
+    "section": "The model",
+    "text": "The model\n\ny_j \\sim \\mathcal{N}(\\theta_j, \\sigma_j), \\qquad \\theta_j = \\mu + \\tau\\,\\tilde\\theta_j, \\qquad \\tilde\\theta_j \\sim \\mathcal{N}(0, 1)\n\n\nimport jax\nimport numpyro\nimport numpyro.distributions as dist\nfrom numpyro.infer import MCMC, NUTS\n\ndef eight_schools(sigma, y=None):\n    mu = numpyro.sample(\"mu\", dist.Normal(0, 5))\n    tau = numpyro.sample(\"tau\", dist.HalfCauchy(5))\n    with numpyro.plate(\"J\", len(sigma)):\n        theta_raw = numpyro.sample(\"theta_raw\", dist.Normal(0, 1))\n        theta = numpyro.deterministic(\"theta\", mu + tau * theta_raw)\n        numpyro.sample(\"obs\", dist.Normal(theta, sigma), obs=y)\n\nmcmc = MCMC(NUTS(eight_schools), num_warmup=1000, num_samples=1000, num_chains=4,\n            chain_method=\"sequential\", progress_bar=False)\nmcmc.run(jax.random.PRNGKey(0), sigma=df[\"sigma\"].to_numpy(), y=df[\"y\"].to_numpy())"
+  },
+  {
+    "objectID": "blog/posts/eight-schools/index.html#diagnostics",
+    "href": "blog/posts/eight-schools/index.html#diagnostics",
+    "title": "Partial pooling with NumPyro: eight schools, revisited",
+    "section": "Diagnostics",
+    "text": "Diagnostics\n\nimport arviz as az\n\nidata = az.from_numpyro(mcmc, coords={\"school\": df[\"school\"].to_list()},\n                        dims={\"theta\": [\"school\"], \"theta_raw\": [\"school\"]})\naz.summary(idata, var_names=[\"mu\", \"tau\"], kind=\"all\")\n\n\n\n\n\nmean\nsd\neti89_lb\neti89_ub\ness_bulk\ness_tail\nr_hat\nmcse_mean\nmcse_sd\n\n\n\n\nmu\n4.4\n3.3\n-0.9\n9.6\n3228\n2557\n1.00\n0.058\n0.053\n\n\ntau\n3.5\n3.1\n0.24\n9.2\n2297\n1805\n1.00\n0.058\n0.067"
+  },
+  {
+    "objectID": "blog/posts/eight-schools/index.html#posterior",
+    "href": "blog/posts/eight-schools/index.html#posterior",
+    "title": "Partial pooling with NumPyro: eight schools, revisited",
+    "section": "Posterior",
+    "text": "Posterior\n\nimport plotly.graph_objects as go\n\nhdi = az.hdi(idata, var_names=[\"theta\"])[\"theta\"].values\nmean = idata.posterior[\"theta\"].mean((\"chain\", \"draw\")).values\nfig = go.Figure(go.Scatter(\n    x=mean, y=df[\"school\"].to_list(), mode=\"markers\",\n    marker=dict(color=\"#1E3A8A\", size=9),\n    error_x=dict(type=\"data\", symmetric=False, array=hdi[:, 1] - mean,\n                 arrayminus=mean - hdi[:, 0], color=\"#1E3A8A\"),\n))\nfig.add_vline(x=float(idata.posterior[\"mu\"].mean()), line_dash=\"dash\", line_color=\"#9AA1AE\")\nfig.update_layout(template=\"simple_white\", height=360, margin=dict(l=10, r=10, t=10, b=10),\n                  xaxis_title=\"Treatment effect θ (94% HDI)\", font_family=\"Inter\")\nfig"
+  },
+  {
+    "objectID": "blog/posts/eight-schools/index.html#takeaways",
+    "href": "blog/posts/eight-schools/index.html#takeaways",
+    "title": "Partial pooling with NumPyro: eight schools, revisited",
+    "section": "Takeaways",
+    "text": "Takeaways\n[What the posterior says, and what you’d try next.]"
+  },
+  {
+    "objectID": "da/about.html",
+    "href": "da/about.html",
+    "title": "En kort prior om mig",
+    "section": "",
+    "text": "Jeg er Senior AI/ML Scientist hos A.P. Møller – Mærsk i København, hvor jeg arbejder med forecasting og anvendt maskinlæring. Før Maersk var jeg tre år i Nordea som kvantitativ analytiker og data scientist, hvor jeg forudsagde virksomheders nøgletal med deep learning og tilføjede usikkerhedsestimater til neurale netværk.\nMin baggrund er i matematik og statistik: en ph.d. i matematisk statistik fra Københavns Universitet om kvasistationære fordelinger i stokastiske reaktionsnetværk, efterfulgt af en postdoc, samt en MSc i matematisk modellering og videnskabelig beregning fra University of Oxford. På bloggen skriver jeg bayesianske analyser op i NumPyro, ArviZ og Quarto."
+  },
+  {
+    "objectID": "da/about.html#erfaring",
+    "href": "da/about.html#erfaring",
+    "title": "En kort prior om mig",
+    "section": "Erfaring",
+    "text": "Erfaring\n\n2022–now  Data Scientist → Senior AI/ML Scientist, A.P. Moller – Maersk · forecasting, data & analytics\n\n\n2019–2022  Quantitative Analyst → Data Scientist / Senior Analyst, Nordea · maskinlæring i finans\n\n\n2018–2019  Postdoc, Københavns Universitet · underviser i teoretisk statistik"
+  },
+  {
+    "objectID": "da/about.html#uddannelse",
+    "href": "da/about.html#uddannelse",
+    "title": "En kort prior om mig",
+    "section": "Uddannelse",
+    "text": "Uddannelse\n\n2015–2018   Ph.d. i statistik, Københavns Universitet. Afhandling: Quasi-stationary distributions in stochastic reaction networks\n\n\n2014–2015  MSc i Mathematical Modelling and Scientific Computing, University of Oxford\n\n\n2011–2013   Cand.scient. i matematik, Københavns Universitet, inkl. studieophold på MIT (2012). Speciale: Teichmüller Theory and Dynamics\n\n\n2008–2011  BSc i matematik, Københavns Universitet. Bachelorprojekt: Towards Seifert Fibrations"
+  },
+  {
+    "objectID": "da/about.html#værktøjskasse",
+    "href": "da/about.html#værktøjskasse",
+    "title": "En kort prior om mig",
+    "section": "Værktøjskasse",
+    "text": "Værktøjskasse\n\n NumPyro  JAX  Optax  Flax  ArviZ  Plotly  Quarto  Polars"
+  },
+  {
+    "objectID": "da/blog/index.html",
+    "href": "da/blog/index.html",
+    "title": "Bayesiansk dataanalyse, trin for trin",
+    "section": "",
+    "text": "Partial pooling with NumPyro: eight schools, revisited\n\n2 min\n\n\nHierarchical models\n\n\n\nCentered vs. non-centered parameterisations, divergences, and what the funnel is telling you.\n\n\n\n13 dec. 2026\n\n\n\n\n\n\nIngen resultater"
+  },
+  {
+    "objectID": "da/publications.html",
+    "href": "da/publications.html",
+    "title": "Publikationer",
+    "section": "",
+    "text": "2026\n  \n    Preprint\n    Quasi-stationary distributions on ℕ\n    C. Wiuf, C. Xu, M. C. Hansen · arXiv preprint\n    \n      \n      \n      \n      arXiv\n      \n    \n  \n\n\n\n  2025\n  \n    Journal\n    Stationary measures of continuous-time Markov chains with applications to stochastic reaction networks\n    M. C. Hansen, C. Wiuf, C. Xu · Advances in Applied Probability 57(3), 1031–1067\n    \n      Journal\n      DOI\n      \n      arXiv\n      \n    \n  \n\n\n\n  2024\n  \n    Journal\n    The asymptotic tails of limit distributions of continuous-time Markov chains\n    C. Xu, M. C. Hansen, C. Wiuf · Advances in Applied Probability 56(2), 693–734\n    \n      Journal\n      DOI\n      \n      arXiv\n      \n    \n  \n\n\n\n  2023\n  \n    Journal\n    Full classification of dynamics for one-dimensional continuous-time Markov chains with polynomial transition rates\n    C. Xu, M. C. Hansen, C. Wiuf · Advances in Applied Probability 55(1), 321–355\n    \n      Journal\n      DOI\n      \n      arXiv\n      \n    \n  \n\n\n\n  2022\n  \n    Journal\n    Structural classification of continuous-time Markov chains with applications\n    C. Xu, M. C. Hansen, C. Wiuf · Stochastics 94(7), 1003–1030\n    \n      Journal\n      DOI\n      \n      arXiv\n      \n    \n  \n\n\n\n  2020\n  \n    Journal\n    Existence of a unique quasi-stationary distribution in stochastic reaction networks\n    M. C. Hansen, C. Wiuf · Electronic Journal of Probability 25, 1–30\n    \n      Journal\n      DOI\n      \n      arXiv\n      \n    \n  \n\n\n\n  2018\n  \n    Thesis\n    Quasi-stationary distributions in stochastic reaction networks\n    M. C. Hansen · PhD thesis, Department of Mathematical Sciences, University of Copenhagen\n    \n      \n      \n      PDF\n      \n      \n    \n  \n\n\n\n  2012\n  \n    Thesis\n    Morse theory on complex Grassmannians\n    M. C. Hansen · Master's thesis, University of Copenhagen\n    \n      \n      \n      \n      \n      \n    \n  \n\n\n\nIngen resultater"
+  },
+  {
+    "objectID": "da/index.html#seneste-fra-bloggen",
+    "href": "da/index.html#seneste-fra-bloggen",
+    "title": "Forside",
+    "section": "Seneste fra bloggen",
+    "text": "Seneste fra bloggen\n\n\n\n\n\n\n\n\n\n\nPartial pooling with NumPyro: eight schools, revisited\n\n2 min\n\n\nHierarchical models\n\n\n\nCentered vs. non-centered parameterisations, divergences, and what the funnel is telling you.\n\n\n\n13 dec. 2026\n\n\n\n\n\n\nIngen resultater\n\nAlle indlæg →"
+  },
+  {
+    "objectID": "da/index.html#interesser",
+    "href": "da/index.html#interesser",
+    "title": "Forside",
+    "section": "Interesser",
+    "text": "Interesser\n\nHierarkiske modeller Probabilistisk programmering MCMC & NUTS Prior-elicitering Modelkontrol Gaussiske processer Kausal inferens Beslutningsanalyse"
+  },
+  {
+    "objectID": "blog/index.html",
+    "href": "blog/index.html",
+    "title": "Bayesian data analysis, worked through",
+    "section": "",
+    "text": "Partial pooling with NumPyro: eight schools, revisited\n\n2 min\n\n\nHierarchical models\n\n\n\nCentered vs. non-centered parameterisations, divergences, and what the funnel is telling you.\n\n\n\nDec 13, 2026\n\n\n\n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "A short prior on me",
+    "section": "",
+    "text": "I’m a Senior AI/ML Scientist at A.P. Moller – Maersk in Copenhagen, where I work on forecasting and applied machine learning. Before Maersk I spent three years at Nordea as a quantitative analyst and data scientist, predicting company fundamentals with deep learning and adding uncertainty estimates to neural networks.\nMy background is in mathematics and statistics: a PhD in mathematical statistics from the University of Copenhagen on quasi-stationary distributions in stochastic reaction networks, followed by a postdoc, and an MSc in mathematical modelling and scientific computing from the University of Oxford. This blog is where I write up Bayesian analyses in NumPyro, ArviZ and Quarto."
+  },
+  {
+    "objectID": "about.html#experience",
+    "href": "about.html#experience",
+    "title": "A short prior on me",
+    "section": "Experience",
+    "text": "Experience\n\n2022–now  Data Scientist → Senior AI/ML Scientist, A.P. Moller – Maersk · forecasting, data & analytics\n\n\n2019–2022  Quantitative Analyst → Data Scientist / Senior Analyst, Nordea · machine learning in finance\n\n\n2018–2019  Postdoc, University of Copenhagen · lecturer in theoretical statistics"
+  },
+  {
+    "objectID": "about.html#education",
+    "href": "about.html#education",
+    "title": "A short prior on me",
+    "section": "Education",
+    "text": "Education\n\n2015–2018   PhD in Statistics, University of Copenhagen. Thesis: Quasi-stationary distributions in stochastic reaction networks\n\n\n2014–2015  MSc in Mathematical Modelling and Scientific Computing, University of Oxford\n\n\n2011–2013   Cand.scient. in Mathematics, University of Copenhagen, incl. study period at MIT (2012). Thesis: Teichmüller Theory and Dynamics\n\n\n2008–2011  BSc in Mathematics, University of Copenhagen. Thesis: Towards Seifert Fibrations"
+  },
+  {
+    "objectID": "about.html#toolbox",
+    "href": "about.html#toolbox",
+    "title": "A short prior on me",
+    "section": "Toolbox",
+    "text": "Toolbox\n\n NumPyro  JAX  Optax  Flax  ArviZ  Plotly  Quarto  Polars"
+  }
+]
