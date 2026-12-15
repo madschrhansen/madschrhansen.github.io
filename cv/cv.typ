@@ -6,9 +6,12 @@
 #let rule = rgb("#E2E5EB")
 #set page(paper: "a4", margin: (x: 2cm, y: 1.8cm),
   footer: context [#set text(8pt, fill: muted); Mads Christian Hansen · CV #h(1fr) #counter(page).display() / #counter(page).final().first()])
-#set text(font: ("Inter", "Liberation Sans", "DejaVu Sans"), size: 10pt, fill: ink)
+// Two typefaces, as on the website: Newsreader for the name and section headings, Inter for everything else.
+#set text(font: "Inter", size: 10pt, fill: ink, fallback: false)
+#set strong(delta: 200)
 #set par(leading: 0.62em)
-#let serif = ("Newsreader 16pt", "Libertinus Serif", "Liberation Serif", "DejaVu Serif")
+#let serif = "Newsreader 16pt"
+#let date(it) = text(size: 9pt, fill: muted, number-type: "lining", number-width: "tabular", it)
 
 #let section(title) = {
   v(14pt)
@@ -19,13 +22,13 @@
 }
 #let entry(when, what, where, note: none) = grid(
   columns: (2.8cm, 1fr), column-gutter: 10pt, row-gutter: 4pt,
-  text(font: ("JetBrains Mono", "DejaVu Sans Mono"), size: 8.5pt, fill: muted, when),
-  [*#what* \ #text(fill: muted, where) #if note != none [ \ #text(size: 9pt, note)]],
+  date(when),
+  [*#what* \ #text(fill: muted, where) #if note != none [ \ #text(size: 9.5pt, note)]],
 )
 #let pub(year, kind, title, authors, venue, doi: none) = grid(
   columns: (2.8cm, 1fr), column-gutter: 10pt,
-  text(font: ("JetBrains Mono", "DejaVu Sans Mono"), size: 8.5pt, fill: muted, year),
-  [#text(size: 7.5pt, fill: prior, upper(kind)) \ #text(font: serif, size: 11pt, title) \ #text(size: 9pt, fill: muted)[#authors · _#venue _#if doi != none [ · #link("https://doi.org/" + doi)[doi:#doi]]]],
+  date(year),
+  [#text(size: 7.5pt, weight: "semibold", tracking: 0.06em, fill: prior, upper(kind)) \ #text(weight: "semibold", title) \ #text(size: 9.5pt, fill: muted)[#authors · _#venue _#if doi != none [ · #link("https://doi.org/" + doi)[doi:#doi]]]],
 )
 
 // Header
@@ -86,7 +89,7 @@ Senior AI/ML Scientist at Maersk working on forecasting and applied machine lear
 #v(6pt)
 #pub("2020", "Journal", "Existence of a unique quasi-stationary distribution in stochastic reaction networks", [*M. C. Hansen*, C. Wiuf], "Electronic Journal of Probability 25, 1–30", doi: "10.1214/20-EJP445")
 #v(6pt)
-#pub("2026", "Preprint", "Quasi-stationary distributions on ℕ", [C. Wiuf, C. Xu, *M. C. Hansen*], "arXiv:2612.12956")
+#pub("2026", "Preprint", [Quasi-stationary distributions on #text(font: "DejaVu Sans", weight: "bold")[ℕ]], [C. Wiuf, C. Xu, *M. C. Hansen*], "arXiv:2612.12956")
 
 #section[Skills]
 #grid(columns: (2.8cm, 1fr), column-gutter: 10pt, row-gutter: 6pt,
