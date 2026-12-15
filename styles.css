@@ -1,3 +1,8 @@
+/* ===== Self-hosted fonts (assets/fonts, SIL OFL) ===== */
+@font-face { font-family: "Inter"; src: url("/assets/fonts/Inter.woff2") format("woff2"); font-weight: 400 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("/assets/fonts/Newsreader.woff2") format("woff2"); font-weight: 400 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/assets/fonts/JetBrainsMono.woff2") format("woff2"); font-weight: 400 500; font-style: normal; font-display: swap; }
+
 /* ===== Palette (Midnight & Sky), switched by <html data-theme> ===== */
 :root, :root[data-theme="light"] {
   --bg:#F6F7F9;--surface:#FFFFFF;--ink:#14171F;--on-ink:#FFFFFF;--body:#3A4150;--muted:#4A5160;--rule:#E2E5EB;--line:#C9CED8;--tint:#F1F3F6;--post:#1E3A8A;--prior:#0284C7;--like:#6B7280;--post-tint:#E0E7FF;--post-ink:#1E3A8A;--math:none;
