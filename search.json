@@ -151,7 +151,7 @@
     "href": "da/bayesian.html#tre-ingredienser",
     "title": "Hvad jeg mener med bayesiansk",
     "section": "Tre ingredienser",
-    "text": "Tre ingredienser\n\n\n\n\n\n\n\n\nPrior\nLikelihood\nPosterior\n\n\n\nPrioren (stiplet linje) er det, du tror, før du ser data: her et bredt gæt, fordi vi ikke ved meget endnu.\nLikelihooden (grå linje) er det, data siger alene.\nPosterioren (udfyldt kurve) er den opdaterede forventning. Den ligger mellem de to, tættest på data, og den er smallere end prioren, fordi vi har lært noget.\n\nDagens posterior bliver morgendagens prior. Efterhånden som der kommer flere data, bliver kurven smallere, og startgættet betyder mindre og mindre. Derfor står der på forsiden: opdaterer overbevisninger, ét datasæt ad gangen."
+    "text": "Tre ingredienser\n\n\n\n\n\n\n\n\nPrior (før data)\nLikelihood (data)\nPosterior (efter data)\n\n\n\nPrioren (stiplet linje) er det, du tror, før du ser data: her et bredt gæt, fordi vi ikke ved meget endnu.\nLikelihooden (grå linje) er det, data siger alene.\nPosterioren (udfyldt kurve) er den opdaterede forventning. Den ligger mellem de to, tættest på data, og den er smallere end prioren, fordi vi har lært noget.\n\nDagens posterior bliver morgendagens prior. Efterhånden som der kommer flere data, bliver kurven smallere, og startgættet betyder mindre og mindre. Derfor står der på forsiden: opdaterer overbevisninger, ét datasæt ad gangen."
   },
   {
     "objectID": "da/bayesian.html#hvorfor-jeg-arbejder-sådan",
