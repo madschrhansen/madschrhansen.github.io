@@ -1,0 +1,5 @@
+jupyter
+numpyro
+arviz
+polars
+plotly

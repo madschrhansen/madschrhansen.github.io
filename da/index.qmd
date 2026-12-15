@@ -1,0 +1,45 @@
+---
+title: "Forside"
+lang: da
+title-block-style: none
+page-layout: full
+listing:
+  id: latest
+  contents: "../blog/posts/*/index.qmd"
+  date-format: "D MMM YYYY"
+  sort: "date desc"
+  type: grid
+  max-items: 3
+  categories: false
+  fields: [image, title, description, categories, date, reading-time]
+---
+
+::: {.hero}
+::: {}
+[p(θ | y) ∝ p(y | θ) p(θ)]{.eyebrow}
+
+# Opdaterer overbevisninger, <br>ét datasæt ad gangen.
+
+Jeg hedder Mads og er Senior AI/ML Scientist hos Maersk med en ph.d. i statistik fra Københavns Universitet. Jeg arbejder med bayesiansk modellering og probabilistisk programmering. Her samler jeg min baggrund, mine publikationer og gennemregnede eksempler på bayesiansk dataanalyse i Python.
+
+[Læs bloggen](blog/index.qmd){.btn-dark} [Publikationer](publications.qmd){.btn-line}
+:::
+
+<figure>
+![](../assets/prior-posterior.svg){fig-alt="En bred prior, en likelihood og en smal posterior"}
+<div class="legend"><span><i class="prior"></i>Prior</span><span><i class="like"></i>Likelihood</span><span><i class="post"></i>Posterior</span></div>
+</figure>
+:::
+
+## Seneste fra bloggen
+
+::: {#latest}
+:::
+
+[Alle indlæg →](blog/index.qmd)
+
+## Interesser
+
+::: {.chips}
+[Hierarkiske modeller]{} [Probabilistisk programmering]{} [MCMC & NUTS]{} [Prior-elicitering]{} [Modelkontrol]{} [Gaussiske processer]{} [Kausal inferens]{} [Beslutningsanalyse]{}
+:::

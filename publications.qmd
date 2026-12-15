@@ -1,0 +1,11 @@
+---
+title: "Publications"
+subtitle: "Peer-reviewed papers, conference work and preprints. Full list on [Google Scholar](https://scholar.google.com)."
+listing:
+  contents: publications.yml
+  template: publications.ejs
+  sort: "year desc"
+  filter-ui: true
+  sort-ui: false
+  categories: true
+---

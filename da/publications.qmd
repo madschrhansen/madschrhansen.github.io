@@ -1,0 +1,12 @@
+---
+title: "Publikationer"
+lang: da
+subtitle: "Fagfællebedømte artikler, konferencebidrag og preprints. Fuld liste på [Google Scholar](https://scholar.google.com)."
+listing:
+  contents: ../publications.yml
+  template: ../publications.ejs
+  sort: "year desc"
+  filter-ui: true
+  sort-ui: false
+  categories: true
+---

@@ -1,0 +1,13 @@
+---
+title: "Bayesian data analysis, worked through"
+subtitle: "Each post is a runnable notebook: the model, the code, the diagnostics, and what the posterior says."
+listing:
+  contents: posts
+  sort: "date desc"
+  type: grid
+  categories: true
+  sort-ui: false
+  filter-ui: true
+  fields: [image, title, description, categories, date, reading-time]
+page-layout: full
+---

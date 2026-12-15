@@ -1,0 +1,36 @@
+/*-- scss:defaults --*/
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+$ink: #14171F !default;
+$muted: #4A5160 !default;
+$prior: #0284C7 !default;
+$posterior: #1E3A8A !default;
+$paper: #F6F7F9 !default;
+$rule: #E2E5EB !default;
+
+$body-bg: $paper !default;
+$body-color: $ink !default;
+$link-color: $posterior !default;
+$primary: $posterior !default;
+$font-family-sans-serif: Inter, system-ui, sans-serif !default;
+$font-family-monospace: "JetBrains Mono", ui-monospace, monospace !default;
+$headings-font-family: Newsreader, Georgia, serif !default;
+$headings-font-weight: 500 !default;
+$font-size-root: 17px !default;
+$line-height-base: 1.7 !default;
+$navbar-bg: #FFFFFF !default;
+$navbar-fg: $ink !default;
+$navbar-hl: $posterior !default;
+$footer-bg: #FFFFFF !default;
+$border-color: $rule !default;
+$code-color: $posterior !default;
+
+/*-- scss:rules --*/
+.navbar { border-bottom: 1px solid $rule; }
+.navbar-title { font-family: $headings-font-family; font-weight: 600; font-size: 1.3rem; }
+h1.title, .quarto-title h1 { font-size: 3rem; line-height: 1.1; letter-spacing: -0.01em; }
+.eyebrow { font-family: $font-family-monospace; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: $muted; }
+.quarto-category, .listing-category { font-family: $font-family-monospace; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: $posterior; border-color: $rule; }
+.card { border: 1px solid $rule; border-radius: 12px; }
+.tldr { background: #fff; border: 1px solid $rule; border-radius: 10px; padding: 1rem 1.3rem; }
+.tldr::before { content: "TL;DR"; display: block; font-size: .75rem; font-weight: 600; letter-spacing: .06em; color: $prior; }

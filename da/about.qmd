@@ -1,0 +1,63 @@
+---
+title: "En kort prior om mig"
+lang: da
+about:
+  template: trestles
+  image: ../assets/portrait.jpg
+  image-shape: rounded
+  links:
+    - icon: file-earmark-pdf
+      text: CV
+      href: ../assets/cv.pdf
+    - icon: github
+      text: GitHub
+      href: https://github.com/madschrhansen
+    - icon: mortarboard
+      text: Google Scholar
+      href: https://scholar.google.com/citations?user=tW1IiNUAAAAJ
+    - icon: envelope
+      text: E-mail
+      href: mailto:madschrhansen@proton.me
+---
+
+Jeg er Senior AI/ML Scientist hos A.P. Møller – Mærsk i København, hvor jeg arbejder med forecasting og anvendt maskinlæring. Før Maersk var jeg tre år i Nordea som kvantitativ analytiker og data scientist, hvor jeg forudsagde virksomheders nøgletal med deep learning og tilføjede usikkerhedsestimater til neurale netværk.
+
+Min baggrund er i matematik og statistik: en ph.d. i matematisk statistik fra Københavns Universitet om kvasistationære fordelinger i stokastiske reaktionsnetværk, efterfulgt af en postdoc, samt en MSc i matematisk modellering og videnskabelig beregning fra University of Oxford. På bloggen skriver jeg bayesianske analyser op i NumPyro, ArviZ og Quarto.
+
+## Erfaring
+
+::: {.cv-row}
+[2022–now]{.cv-years} [![Maersk](../assets/logos/maersk.png){.org-badge}](https://www.maersk.com){.org-link target="_blank"} [**Data Scientist → Senior AI/ML Scientist**, A.P. Moller – Maersk · forecasting, data & analytics]{.cv-text}
+:::
+
+::: {.cv-row}
+[2019–2022]{.cv-years} [![Nordea](../assets/logos/nordea.png){.org-badge}](https://www.nordea.com){.org-link target="_blank"} [**Quantitative Analyst → Data Scientist / Senior Analyst**, Nordea · maskinlæring i finans]{.cv-text}
+:::
+
+::: {.cv-row}
+[2018–2019]{.cv-years} [![University of Copenhagen](../assets/logos/ku.png){.org-badge}](https://www.ku.dk/english/){.org-link target="_blank"} [**Postdoc**, Københavns Universitet · underviser i teoretisk statistik]{.cv-text}
+:::
+
+## Uddannelse
+
+::: {.cv-row}
+[2015–2018]{.cv-years} [[![University of Copenhagen](../assets/logos/ku.png){.org-badge}](https://www.ku.dk/english/){.org-link target="_blank"} [![UC Davis](../assets/logos/ucdavis.png){.org-sub .org-sub-square}](https://www.ucdavis.edu){.org-sub-link target="_blank"}]{.badge-stack} [**Ph.d. i statistik**, Københavns Universitet. Afhandling: *Quasi-stationary distributions in stochastic reaction networks*]{.cv-text}
+:::
+
+::: {.cv-row}
+[2014–2015]{.cv-years} [![University of Oxford](../assets/logos/oxford.png){.org-badge}](https://www.ox.ac.uk){.org-link target="_blank"} [**MSc i Mathematical Modelling and Scientific Computing**, University of Oxford]{.cv-text}
+:::
+
+::: {.cv-row}
+[2011–2013]{.cv-years} [[![University of Copenhagen](../assets/logos/ku.png){.org-badge}](https://www.ku.dk/english/){.org-link target="_blank"} [![MIT](../assets/logos/mit.png){.org-sub}](https://www.mit.edu){.org-sub-link target="_blank"}]{.badge-stack} [**Cand.scient. i matematik**, Københavns Universitet, inkl. studieophold på MIT (2012). Speciale: *Teichmüller Theory and Dynamics*]{.cv-text}
+:::
+
+::: {.cv-row}
+[2008–2011]{.cv-years} [![University of Copenhagen](../assets/logos/ku.png){.org-badge}](https://www.ku.dk/english/){.org-link target="_blank"} [**BSc i matematik**, Københavns Universitet. Bachelorprojekt: *Towards Seifert Fibrations*]{.cv-text}
+:::
+
+## Værktøjskasse
+
+::: {.toolbox}
+[[]{.tool-icon style="-webkit-mask-image:url(../assets/tools/numpyro.png);mask-image:url(../assets/tools/numpyro.png)"} NumPyro](https://num.pyro.ai){.tool} [[]{.tool-icon style="-webkit-mask-image:url(../assets/tools/jax.png);mask-image:url(../assets/tools/jax.png)"} JAX](https://docs.jax.dev){.tool} [[]{.tool-icon style="-webkit-mask-image:url(../assets/tools/optax.png);mask-image:url(../assets/tools/optax.png)"} Optax](https://optax.readthedocs.io){.tool} [[]{.tool-icon style="-webkit-mask-image:url(../assets/tools/flax.png);mask-image:url(../assets/tools/flax.png)"} Flax](https://flax.readthedocs.io){.tool} [[]{.tool-icon style="-webkit-mask-image:url(../assets/tools/arviz.png);mask-image:url(../assets/tools/arviz.png)"} ArviZ](https://www.arviz.org){.tool} [[]{.tool-icon style="-webkit-mask-image:url(../assets/tools/plotly.png);mask-image:url(../assets/tools/plotly.png)"} Plotly](https://plotly.com/python/){.tool} [[]{.tool-icon style="-webkit-mask-image:url(../assets/tools/quarto.png);mask-image:url(../assets/tools/quarto.png)"} Quarto](https://quarto.org){.tool} [[]{.tool-icon style="-webkit-mask-image:url(../assets/tools/polars.png);mask-image:url(../assets/tools/polars.png)"} Polars](https://pola.rs){.tool}
+:::

@@ -1,0 +1,15 @@
+---
+title: "Bayesiansk dataanalyse, trin for trin"
+lang: da
+subtitle: "Hvert indlæg er en kørbar notebook: modellen, koden, diagnostikken og hvad posterioren siger. Indlæggene er på engelsk."
+listing:
+  contents: "../../blog/posts/*/index.qmd"
+  date-format: "D MMM YYYY"
+  sort: "date desc"
+  type: grid
+  categories: true
+  sort-ui: false
+  filter-ui: true
+  fields: [image, title, description, categories, date, reading-time]
+page-layout: full
+---

@@ -1,0 +1,43 @@
+---
+title: "Home"
+title-block-style: none
+page-layout: full
+listing:
+  id: latest
+  contents: blog/posts
+  sort: "date desc"
+  type: grid
+  max-items: 3
+  categories: false
+  fields: [image, title, description, categories, date, reading-time]
+---
+
+::: {.hero}
+::: {}
+[p(θ | y) ∝ p(y | θ) p(θ)]{.eyebrow}
+
+# Updating beliefs, <br>one dataset at a time.
+
+I'm Mads, a Senior AI/ML Scientist at Maersk with a PhD in statistics from the University of Copenhagen, working on Bayesian modelling and probabilistic programming. Here I collect my background, my published papers, and worked examples of Bayesian data analysis in Python.
+
+[Read the blog](blog/index.qmd){.btn-dark} [Publications](publications.qmd){.btn-line}
+:::
+
+<figure>
+![](assets/prior-posterior.svg){fig-alt="A wide prior, a likelihood and a narrow posterior"}
+<div class="legend"><span><i class="prior"></i>Prior</span><span><i class="like"></i>Likelihood</span><span><i class="post"></i>Posterior</span></div>
+</figure>
+:::
+
+## Latest from the blog
+
+::: {#latest}
+:::
+
+[All posts →](blog/index.qmd)
+
+## Interests
+
+::: {.chips}
+[Hierarchical models]{} [Probabilistic programming]{} [MCMC & NUTS]{} [Prior elicitation]{} [Model checking]{} [Gaussian processes]{} [Causal inference]{} [Decision analysis]{}
+:::

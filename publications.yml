@@ -1,0 +1,64 @@
+# One entry per paper. Edit this file to update the Publications page.
+# Source: Google Scholar profile, venues checked against the publishers' pages.
+
+- title: "Quasi-stationary distributions on ℕ"
+  authors: "C. Wiuf, C. Xu, M. C. Hansen"
+  venue: "arXiv preprint"
+  year: 2026
+  categories: [Preprint]
+  arxiv: https://arxiv.org/abs/2612.12956
+
+- title: "Stationary measures of continuous-time Markov chains with applications to stochastic reaction networks"
+  authors: "M. C. Hansen, C. Wiuf, C. Xu"
+  venue: "Advances in Applied Probability 57(3), 1031–1067"
+  year: 2025
+  categories: [Journal]
+  doi: https://doi.org/10.1017/apr.2024.70
+  arxiv: https://arxiv.org/abs/2312.06186
+
+- title: "The asymptotic tails of limit distributions of continuous-time Markov chains"
+  authors: "C. Xu, M. C. Hansen, C. Wiuf"
+  venue: "Advances in Applied Probability 56(2), 693–734"
+  year: 2024
+  categories: [Journal]
+  journal: https://www.cambridge.org/core/journals/advances-in-applied-probability/article/abs/asymptotic-tails-of-limit-distributions-of-continuoustime-markov-chains/A2126D5E4A476E5DFF1E94DE0D65ADAB
+  arxiv: https://arxiv.org/abs/2007.11390
+  doi: https://doi.org/10.1017/apr.2023.42
+
+- title: "Full classification of dynamics for one-dimensional continuous-time Markov chains with polynomial transition rates"
+  authors: "C. Xu, M. C. Hansen, C. Wiuf"
+  venue: "Advances in Applied Probability 55(1), 321–355"
+  year: 2023
+  categories: [Journal]
+  journal: https://resolve.cambridge.org/core/journals/advances-in-applied-probability/article/full-classification-of-dynamics-for-onedimensional-continuoustime-markov-chains-with-polynomial-transition-rates/E94F590AA003981FDED8AA5CD22CDD1A
+  arxiv: https://arxiv.org/abs/2006.10548
+  doi: https://doi.org/10.1017/apr.2022.20
+
+- title: "Structural classification of continuous-time Markov chains with applications"
+  authors: "C. Xu, M. C. Hansen, C. Wiuf"
+  venue: "Stochastics 94(7), 1003–1030"
+  year: 2022
+  categories: [Journal]
+  doi: https://doi.org/10.1080/17442508.2021.2017937
+  arxiv: https://arxiv.org/abs/2006.09802
+
+- title: "Existence of a unique quasi-stationary distribution in stochastic reaction networks"
+  authors: "M. C. Hansen, C. Wiuf"
+  venue: "Electronic Journal of Probability 25, 1–30"
+  year: 2020
+  categories: [Journal]
+  doi: https://doi.org/10.1214/20-EJP445
+  arxiv: https://arxiv.org/abs/1808.06833
+
+- title: "Quasi-stationary distributions in stochastic reaction networks"
+  authors: "M. C. Hansen"
+  venue: "PhD thesis, Department of Mathematical Sciences, University of Copenhagen"
+  year: 2018
+  categories: [Thesis]
+  pdf: https://www.math.ku.dk/bibliotek/arkivet/phd-theses/omslag/phd18mch.pdf
+
+- title: "Morse theory on complex Grassmannians"
+  authors: "M. C. Hansen"
+  venue: "Master's thesis, University of Copenhagen"
+  year: 2012
+  categories: [Thesis]

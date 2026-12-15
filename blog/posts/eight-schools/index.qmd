@@ -1,0 +1,84 @@
+---
+title: "Partial pooling with NumPyro: eight schools, revisited"
+description: "Centered vs. non-centered parameterisations, divergences, and what the funnel is telling you."
+date: 2026-12-13
+categories: [Hierarchical models]
+image: /assets/thumbs/hierarchical.svg
+jupyter: python3
+---
+
+::: {.tldr}
+Eight schools ran the same coaching programme. A hierarchical model lets each school's estimate borrow strength from the others, and the non-centered parameterisation lets NUTS sample it without divergences.
+:::
+
+## The data
+
+```{python}
+import numpy as np
+import polars as pl
+
+df = pl.DataFrame({
+    "school": list("ABCDEFGH"),
+    "y": [28.0, 8.0, -3.0, 7.0, -1.0, 1.0, 18.0, 12.0],
+    "sigma": [15.0, 10.0, 16.0, 11.0, 9.0, 11.0, 10.0, 18.0],
+})
+df
+```
+
+## The model
+
+$$
+y_j \sim \mathcal{N}(\theta_j, \sigma_j), \qquad \theta_j = \mu + \tau\,\tilde\theta_j, \qquad \tilde\theta_j \sim \mathcal{N}(0, 1)
+$$
+
+```{python}
+import jax
+import numpyro
+import numpyro.distributions as dist
+from numpyro.infer import MCMC, NUTS
+
+def eight_schools(sigma, y=None):
+    mu = numpyro.sample("mu", dist.Normal(0, 5))
+    tau = numpyro.sample("tau", dist.HalfCauchy(5))
+    with numpyro.plate("J", len(sigma)):
+        theta_raw = numpyro.sample("theta_raw", dist.Normal(0, 1))
+        theta = numpyro.deterministic("theta", mu + tau * theta_raw)
+        numpyro.sample("obs", dist.Normal(theta, sigma), obs=y)
+
+mcmc = MCMC(NUTS(eight_schools), num_warmup=1000, num_samples=1000, num_chains=4,
+            chain_method="sequential", progress_bar=False)
+mcmc.run(jax.random.PRNGKey(0), sigma=df["sigma"].to_numpy(), y=df["y"].to_numpy())
+```
+
+## Diagnostics
+
+```{python}
+import arviz as az
+
+idata = az.from_numpyro(mcmc, coords={"school": df["school"].to_list()},
+                        dims={"theta": ["school"], "theta_raw": ["school"]})
+az.summary(idata, var_names=["mu", "tau"], kind="all")
+```
+
+## Posterior
+
+```{python}
+import plotly.graph_objects as go
+
+hdi = az.hdi(idata, var_names=["theta"])["theta"].values
+mean = idata.posterior["theta"].mean(("chain", "draw")).values
+fig = go.Figure(go.Scatter(
+    x=mean, y=df["school"].to_list(), mode="markers",
+    marker=dict(color="#1E3A8A", size=9),
+    error_x=dict(type="data", symmetric=False, array=hdi[:, 1] - mean,
+                 arrayminus=mean - hdi[:, 0], color="#1E3A8A"),
+))
+fig.add_vline(x=float(idata.posterior["mu"].mean()), line_dash="dash", line_color="#9AA1AE")
+fig.update_layout(template="simple_white", height=360, margin=dict(l=10, r=10, t=10, b=10),
+                  xaxis_title="Treatment effect θ (94% HDI)", font_family="Inter")
+fig
+```
+
+## Takeaways
+
+[What the posterior says, and what you'd try next.]
