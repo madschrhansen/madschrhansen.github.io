@@ -1,0 +1,13 @@
+# Blog series shown as wide cards on the blog page (rendered by tools/build.py).
+# A part without `href` is listed as "coming soon"; add `href: /blog/posts/<slug>/` once it is published.
+- id: forecasting
+  title: "Bayesian forecasting from scratch"
+  title_da: "Bayesiansk prognose fra bunden"
+  description: "A step-by-step series building a probabilistic forecasting model in NumPyro, from a single noisy series to hundreds of related ones, with honest uncertainty all the way."
+  description_da: "En serie i flere trin, hvor vi bygger en probabilistisk prognosemodel i NumPyro, fra en enkelt støjfyldt tidsserie til hundredvis af relaterede, med ærlig usikkerhed hele vejen."
+  parts:
+    - title: "Why a forecast needs a distribution"
+    - title: "A local level model in NumPyro"
+    - title: "Trend and seasonality"
+    - title: "Hierarchical forecasts for many series"
+    - title: "Checking and comparing forecasts"
