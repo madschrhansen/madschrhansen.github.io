@@ -109,3 +109,7 @@ html[lang="da"] .mock .only-en { display: none !important; }
 .cell:has([id^="ojs-cell"]) .code-copy-button { display: none !important; }
 .ojs-legend { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14px !important; margin: 0 0 24px; }
 .cell-output-display svg[class^="plot-"] { max-width: 100%; }
+/* explainer page figure + pinned card on the front page */
+.explainer-fig figcaption { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 12px; font-size: 13px !important; color: var(--muted); line-height: 1.4 !important; }
+.explainer-fig figcaption span { display: inline-flex; align-items: center; gap: 6px; }
+.mock .pin-card:hover { border-color: var(--post) !important; border-left-color: var(--post) !important; }

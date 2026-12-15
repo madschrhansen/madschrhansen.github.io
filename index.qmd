@@ -40,6 +40,16 @@ listing:
 </figcaption>
 </figure>
 </section>
+<section style="max-width: 1120px; margin: 0 auto; padding: 0 32px 72px">
+<a href="/bayesian.html" class="pin-card" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; padding: 26px 30px; border: 1px solid var(--rule); border-left: 4px solid var(--post); border-radius: 12px; background: var(--surface)">
+<span style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 420px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--prior)">New to statistics?</span>
+<span style="font-family: Newsreader, Georgia, serif; font-size: 28px; font-weight: 500; line-height: 1.2">What I mean by Bayesian</span>
+<span style="font-size: 16px; line-height: 1.55; color: var(--muted)">A short explainer with no formulas: how to update what you believe when new data arrive, and why the uncertainty is part of the answer.</span>
+</span>
+<span style="font-weight: 500; font-size: 15px; color: var(--post); white-space: nowrap">Read the explainer (3 min) →</span>
+</a>
+</section>
 <section style="background: var(--surface); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule)">
 <div style="max-width: 1120px; margin: 0 auto; padding: 72px 32px; display: flex; flex-direction: column; gap: 32px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px">

@@ -40,7 +40,7 @@
   // ---- language switch ----
   var ls = document.getElementById('lang-switch');
   if (ls) {
-    var paired = ['/', '/about.html', '/publications.html', '/blog/'];
+    var paired = ['/', '/about.html', '/publications.html', '/blog/', '/bayesian.html'];
     var target;
     if (isDa) target = rel;
     else if (paired.indexOf(rel) >= 0) target = '/da' + rel;
