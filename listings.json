@@ -11,7 +11,7 @@
     ]
   },
   {
-    "listing": "/da/index.html",
+    "listing": "/da/blog/index.html",
     "items": [
       "/blog/posts/beta-binomial/index.html",
       "/blog/posts/gaussian-process/index.html",
@@ -22,7 +22,7 @@
     ]
   },
   {
-    "listing": "/da/blog/index.html",
+    "listing": "/da/index.html",
     "items": [
       "/blog/posts/beta-binomial/index.html",
       "/blog/posts/gaussian-process/index.html",
