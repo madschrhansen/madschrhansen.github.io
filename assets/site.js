@@ -63,7 +63,7 @@
   // ---- chips ----
   var LBL = { 'All': 'Alle', 'Fundamentals': 'Grundlæggende', 'Hierarchical models': 'Hierarkiske modeller',
     'Model checking': 'Modelkontrol', 'Model comparison': 'Modelsammenligning', 'Gaussian processes': 'Gaussiske processer',
-    'Priors': 'Priorer', 'Journal': 'Tidsskrift', 'Preprint': 'Preprint', 'Thesis': 'Afhandling' };
+    'Priors': 'Priorer', 'Forecasting': 'Prognoser', 'Journal': 'Tidsskrift', 'Preprint': 'Preprint', 'Thesis': 'Afhandling' };
   var label = function (s) { return isDa && LBL[s] ? LBL[s] : s; };
   document.querySelectorAll('[data-cat-label]').forEach(function (el) { el.textContent = label(el.getAttribute('data-cat-label')); });
   if (isDa) document.querySelectorAll('[data-reading]').forEach(function (el) { el.textContent = el.textContent.replace('min read', 'min læsning'); });

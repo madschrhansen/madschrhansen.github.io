@@ -113,3 +113,10 @@ html[lang="da"] .mock .only-en { display: none !important; }
 .explainer-fig figcaption { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 12px; font-size: 13px !important; color: var(--muted); line-height: 1.4 !important; }
 .explainer-fig figcaption span { display: inline-flex; align-items: center; gap: 6px; }
 .mock .pin-card:hover { border-color: var(--post) !important; border-left-color: var(--post) !important; }
+/* series navigation box at the top of a series post */
+.series-nav { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--post); border-radius: 12px; padding: 18px 22px; margin: 0 0 28px; font-size: 15px; }
+.series-nav-label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--prior); margin-bottom: 8px; }
+.series-nav ol { margin: 0; padding-left: 1.4em; color: var(--muted); }
+.series-nav li { margin: 2px 0; color: var(--muted) !important; line-height: 1.6; }
+.series-nav li.current { color: var(--ink) !important; font-weight: 600; }
+.series-nav li a { color: var(--post); }
