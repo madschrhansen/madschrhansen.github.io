@@ -102,7 +102,7 @@ div.csl-indent {
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-9a3858c2df4329f0ae725c3158754c63.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-0aa527319a7a600ec79d8df62e4bae6d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-3aabb9e0babd0874f3c03660348ba68c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -190,6 +190,16 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../../../styles.css">
+<meta property="og:title" content="LOO, PSIS and Pareto k: comparing models honestly – Mads Christian Hansen">
+<meta property="og:description" content="Approximate leave-one-out cross-validation for comparing and stacking models.">
+<meta property="og:image" content="https://madschrhansen.github.io/assets/social/loo-comparison.png">
+<meta property="og:site_name" content="Mads Christian Hansen">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="LOO, PSIS and Pareto k: comparing models honestly – Mads Christian Hansen">
+<meta name="twitter:description" content="Approximate leave-one-out cross-validation for comparing and stacking models.">
+<meta name="twitter:image" content="https://madschrhansen.github.io/assets/social/loo-comparison.png">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 
 <body class="quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
@@ -282,7 +292,7 @@ window.Quarto = {
 <section id="two-models-for-the-same-counts" class="level2">
 <h2 class="anchored" data-anchor-id="two-models-for-the-same-counts">Two models for the same counts</h2>
 <p>We reuse the overdispersed ticket counts from <a href="../../../blog/posts/posterior-predictive/index.html">the post on posterior predictive checks</a>, and fit a Poisson and a negative binomial model.</p>
-<div id="afc2870b" class="cell" data-execution_count="1">
+<div id="b5c20669" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> jax</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> jax.numpy <span class="im">as</span> jnp</span>
@@ -317,7 +327,7 @@ window.Quarto = {
 </section>
 <section id="comparing" class="level2">
 <h2 class="anchored" data-anchor-id="comparing">Comparing</h2>
-<div id="0220906e" class="cell" data-execution_count="2">
+<div id="1babc9c8" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cmp</span> <span class="op">=</span> az.compare(idata, round_to<span class="op">=</span><span class="va">None</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cmp</span>[[<span class="st">"rank"</span>, <span class="st">"elpd"</span>, <span class="st">"se"</span>, <span class="st">"p"</span>, <span class="st">"elpd_diff"</span>, <span class="st">"dse"</span>, <span class="st">"weight"</span>]].astype(<span class="bu">float</span>).<span class="bu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="2">
@@ -376,7 +386,7 @@ window.Quarto = {
 <section id="can-we-trust-the-approximation" class="level2">
 <h2 class="anchored" data-anchor-id="can-we-trust-the-approximation">Can we trust the approximation?</h2>
 <p>PSIS fits a generalised Pareto distribution to the largest importance weights for each observation. Its shape parameter <span class="math inline">\hat k</span> is a diagnostic: below 0.7 the estimate is reliable; above 0.7 that observation is too influential, and you should refit without it or use <span class="math inline">K</span>-fold cross-validation.</p>
-<div id="a8f26fd0" class="cell" data-execution_count="3">
+<div id="29526fd4" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>

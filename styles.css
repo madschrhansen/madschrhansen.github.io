@@ -97,3 +97,7 @@ hr { border-color: var(--rule); opacity: 1; }
 a[role="doc-biblioref"] { text-decoration: none !important; }
 /* brand mark: sit the curve on the text baseline so it reads as centred with the name */
 .site-header [data-brand] svg { transform: translateY(-3px); }
+/* 404 page: show the block matching the language of the requested address */
+.mock .only-da { display: none !important; }
+html[lang="da"] .mock .only-da { display: flex !important; }
+html[lang="da"] .mock .only-en { display: none !important; }
