@@ -3,7 +3,7 @@ title: "Gaussian processes for small, noisy time series"
 description: "Kernels, length-scale priors and the HSGP approximation in NumPyro."
 date: 2026-12-15
 categories: [Gaussian processes]
-image: /assets/thumbs/gaussian-process.svg
+image: /assets/social/gaussian-process.png
 jupyter: python3
 ---
 

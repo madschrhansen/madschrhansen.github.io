@@ -3,7 +3,7 @@ title: "Beta-binomial from scratch: the conjugate warm-up"
 description: "The simplest update, done analytically and with MCMC, side by side."
 date: 2026-12-15
 categories: [Fundamentals]
-image: /assets/thumbs/beta-binomial.svg
+image: /assets/social/beta-binomial.png
 jupyter: python3
 ---
 

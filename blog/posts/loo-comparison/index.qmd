@@ -3,7 +3,7 @@ title: "LOO, PSIS and Pareto k: comparing models honestly"
 description: "Approximate leave-one-out cross-validation for comparing and stacking models."
 date: 2026-12-15
 categories: [Model comparison]
-image: /assets/thumbs/loo-comparison.svg
+image: /assets/social/loo-comparison.png
 jupyter: python3
 ---
 

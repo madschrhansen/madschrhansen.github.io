@@ -1,0 +1,38 @@
+---
+title: "Page not found"
+page-layout: custom
+title-block-style: none
+body-classes: mock-body
+---
+
+::: {.mock}
+
+```{=html}
+<section style="max-width: 760px; margin: 0 auto; padding: 120px 32px 140px; display: flex; flex-direction: column; gap: 22px">
+  <svg aria-hidden="true" width="120" height="60" viewBox="0 0 120 60" style="overflow: visible">
+    <line x1="0" x2="120" y1="58" y2="58" style="stroke: var(--line)"></line>
+    <path d="M0 57 C30 57 40 10 60 10 C80 10 90 57 120 57" fill="none" stroke-width="2" stroke-dasharray="5 4" style="stroke: var(--prior)"></path>
+    <line x1="104" x2="104" y1="0" y2="58" stroke-width="2" style="stroke: var(--post)"></line>
+    <circle cx="104" cy="56" r="4" style="fill: var(--post)"></circle>
+  </svg>
+  <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted)">404</span>
+  <div class="only-en" style="display: flex; flex-direction: column; gap: 22px">
+    <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 52px; line-height: 1.08; letter-spacing: -0.01em">This page has zero posterior probability.</h1>
+    <p style="margin: 0; font-size: 18px; line-height: 1.6; color: var(--body)">The address you followed doesn't match anything on this site. It may have moved, or the link may have a typo.</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px">
+      <a href="/" style="background: var(--ink); color: var(--on-ink); padding: 13px 22px; border-radius: 8px; font-weight: 500; font-size: 15px">Go to the front page</a>
+      <a href="/blog/" style="background: var(--surface); color: var(--ink); padding: 12px 22px; border-radius: 8px; font-weight: 500; font-size: 15px; border: 1px solid var(--line)">Read the blog</a>
+    </div>
+  </div>
+  <div class="only-da" style="display: flex; flex-direction: column; gap: 22px">
+    <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 52px; line-height: 1.08; letter-spacing: -0.01em">Denne side har posterior-sandsynlighed nul.</h1>
+    <p style="margin: 0; font-size: 18px; line-height: 1.6; color: var(--body)">Adressen findes ikke på siden. Den kan være flyttet, eller linket kan indeholde en tastefejl.</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px">
+      <a href="/da/" style="background: var(--ink); color: var(--on-ink); padding: 13px 22px; border-radius: 8px; font-weight: 500; font-size: 15px">Gå til forsiden</a>
+      <a href="/da/blog/" style="background: var(--surface); color: var(--ink); padding: 12px 22px; border-radius: 8px; font-weight: 500; font-size: 15px; border: 1px solid var(--line)">Læs bloggen</a>
+    </div>
+  </div>
+</section>
+```
+
+:::

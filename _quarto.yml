@@ -11,6 +11,10 @@ website:
   site-url: "https://madschrhansen.github.io"
   description: "Bayesian data analysis, worked through."
   favicon: assets/logo.svg
+  image: assets/social/site.png
+  open-graph: true
+  twitter-card:
+    card-style: summary_large_image
 
 format:
   html:

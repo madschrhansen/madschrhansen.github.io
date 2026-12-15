@@ -3,7 +3,7 @@ title: "Prior predictive simulation before you see the data"
 description: "Turning domain knowledge into priors, and checking them by simulating fake data."
 date: 2026-12-15
 categories: [Priors]
-image: /assets/thumbs/prior-predictive.svg
+image: /assets/social/prior-predictive.png
 jupyter: python3
 ---
 

@@ -3,7 +3,7 @@ title: "Partial pooling with NumPyro: eight schools, revisited"
 description: "Centered vs. non-centered parameterisations, divergences, and what the funnel is telling you."
 date: 2026-12-13
 categories: [Hierarchical models]
-image: /assets/thumbs/hierarchical.svg
+image: /assets/social/eight-schools.png
 jupyter: python3
 ---
 
