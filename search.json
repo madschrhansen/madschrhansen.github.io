@@ -133,6 +133,76 @@
     "text": "Takeaways\n\nWith short series, the length-scale prior matters more than the kernel choice. Rule out wiggles the data cannot inform.\nHSGP needs two settings: the number of basis functions m and the boundary L. Check that the posterior length scale is not much smaller than about 2L/m; if it is, increase m.\nBecause HSGP is a linear model, it can be combined with other regression terms or used inside a hierarchical model."
   },
   {
+    "objectID": "da/bayesian.html",
+    "href": "da/bayesian.html",
+    "title": "Hvad jeg mener med bayesiansk",
+    "section": "",
+    "text": "Mads Chr. Hansen\n\n\nHome\nAbout\nPublications\nBlog\nCV\nDA"
+  },
+  {
+    "objectID": "da/bayesian.html#et-eksempel-fra-hverdagen",
+    "href": "da/bayesian.html#et-eksempel-fra-hverdagen",
+    "title": "Hvad jeg mener med bayesiansk",
+    "section": "Et eksempel fra hverdagen",
+    "text": "Et eksempel fra hverdagen\nDu skal vælge en restaurant. Den ene har perfekte 5,0 fra 2 anmeldelser. Den anden har 4,6 fra 800 anmeldelser. De fleste vælger den anden, og det med god grund.\nDu ved allerede, at de fleste restauranter ligger et sted mellem okay og god. To begejstrede anmeldelser er ikke nok til at overbevise dig om, at et sted er helt exceptionelt. Otte hundrede er. Uden at tænke over det har du kombineret det, du vidste i forvejen, med beviserne og givet beviserne mere vægt, jo flere der var.\nDet er hele idéen. Bayesiansk statistik gør det samme, bare omhyggeligt og med tal."
+  },
+  {
+    "objectID": "da/bayesian.html#tre-ingredienser",
+    "href": "da/bayesian.html#tre-ingredienser",
+    "title": "Hvad jeg mener med bayesiansk",
+    "section": "Tre ingredienser",
+    "text": "Tre ingredienser\n\n\n\n\n\n\n\n\nPrior\nLikelihood\nPosterior\n\n\n\nPrioren (stiplet linje) er det, du tror, før du ser data: her et bredt gæt, fordi vi ikke ved meget endnu.\nLikelihooden (grå linje) er det, data siger alene.\nPosterioren (udfyldt kurve) er den opdaterede forventning. Den ligger mellem de to, tættest på data, og den er smallere end prioren, fordi vi har lært noget.\n\nDagens posterior bliver morgendagens prior. Efterhånden som der kommer flere data, bliver kurven smallere, og startgættet betyder mindre og mindre. Derfor står der på forsiden: opdaterer overbevisninger, ét datasæt ad gangen."
+  },
+  {
+    "objectID": "da/bayesian.html#hvorfor-jeg-arbejder-sådan",
+    "href": "da/bayesian.html#hvorfor-jeg-arbejder-sådan",
+    "title": "Hvad jeg mener med bayesiansk",
+    "section": "Hvorfor jeg arbejder sådan",
+    "text": "Hvorfor jeg arbejder sådan\nSvaret kommer med sin usikkerhed. En prognose, der siger “120 containere i næste uge”, er mindre brugbar end én, der siger “sandsynligvis mellem 100 og 140, og meget usandsynligt over 160”. Beslutninger om lager, bemanding eller risiko afhænger af det interval, ikke kun af tallet i midten.\nDet virker med få data. Når der kun er en håndfuld observationer, fx et nyt produkt, en sjælden hændelse eller en lille gruppe, kan man læne sig op ad fornuftig baggrundsviden i stedet for at overreagere på støj.\nAntagelserne står skrevet. Hver model siger, hvad den antager, så kolleger kan se antagelserne, stille spørgsmål til dem og teste dem mod data. Det er netop det, de fleste af mine blogindlæg handler om."
+  },
+  {
+    "objectID": "da/bayesian.html#hvad-det-ikke-er",
+    "href": "da/bayesian.html#hvad-det-ikke-er",
+    "title": "Hvad jeg mener med bayesiansk",
+    "section": "Hvad det ikke er",
+    "text": "Hvad det ikke er\nDet er ikke gætteri i matematisk forklædning. Prioren står åbent og bliver testet, og med nok data betyder den næsten ingenting. Det er heller ikke magi. En bayesiansk model er aldrig bedre end sine antagelser, og derfor er modelkontrol halvdelen af arbejdet.\nVil du se, hvordan det ser ud i praksis, så start med indlægget om beta-binomial-modellen (på engelsk). Det har en interaktiv figur, hvor du selv kan flytte prioren og se posterioren opdatere."
+  },
+  {
+    "objectID": "bayesian.html",
+    "href": "bayesian.html",
+    "title": "What I mean by Bayesian",
+    "section": "",
+    "text": "Mads Chr. Hansen\n\n\nHome\nAbout\nPublications\nBlog\nCV\nDA"
+  },
+  {
+    "objectID": "bayesian.html#an-everyday-example",
+    "href": "bayesian.html#an-everyday-example",
+    "title": "What I mean by Bayesian",
+    "section": "An everyday example",
+    "text": "An everyday example\nYou’re choosing a restaurant. One place has a perfect 5.0 rating from 2 reviews. Another has 4.6 from 800 reviews. Most people pick the second, and they’re right to.\nYou already know that most restaurants are somewhere between okay and good. Two glowing reviews aren’t enough to convince you that a place is exceptional. Eight hundred reviews are. Without thinking of it that way, you combined what you knew in advance with the evidence, and gave more weight to the evidence when there was more of it.\nThat is the whole idea. Bayesian statistics does the same thing, just carefully and with numbers."
+  },
+  {
+    "objectID": "bayesian.html#three-ingredients",
+    "href": "bayesian.html#three-ingredients",
+    "title": "What I mean by Bayesian",
+    "section": "Three ingredients",
+    "text": "Three ingredients\n\n\n\n\n\n\n\n\nPrior\nLikelihood\nPosterior\n\n\n\nThe prior (dashed line) is what you believe before seeing the data: here, a broad guess, because we don’t know much yet.\nThe likelihood (grey line) is what the data say on their own.\nThe posterior (filled curve) is the updated belief. It sits between the two, closer to the data, and it’s narrower than the prior because we’ve learned something.\n\nToday’s posterior becomes tomorrow’s prior. As more data arrive, the curve keeps narrowing and the starting guess matters less and less. That is why the front page says updating beliefs, one dataset at a time."
+  },
+  {
+    "objectID": "bayesian.html#why-i-work-this-way",
+    "href": "bayesian.html#why-i-work-this-way",
+    "title": "What I mean by Bayesian",
+    "section": "Why I work this way",
+    "text": "Why I work this way\nThe answer comes with its uncertainty. A forecast that says “120 containers next week” is less useful than one that says “probably between 100 and 140, and very unlikely to be above 160”. Decisions about stock, staffing or risk depend on that range, not just on the middle number.\nIt works with little data. When there are only a handful of observations, such as a new product, a rare event or a small group, it lets us lean on sensible background knowledge instead of over-reacting to noise.\nThe assumptions are written down. Every model states what it assumes, so colleagues can see the assumptions, question them and check them against the data. Most of my blog posts are about exactly that checking."
+  },
+  {
+    "objectID": "bayesian.html#what-it-is-not",
+    "href": "bayesian.html#what-it-is-not",
+    "title": "What I mean by Bayesian",
+    "section": "What it is not",
+    "text": "What it is not\nIt isn’t guesswork dressed up in maths. The prior is stated openly and tested, and with enough data it hardly matters. It also isn’t magic. A Bayesian model is only as good as its assumptions, which is why checking the model is half the work.\nIf you want to see how this looks in practice, start with the beta-binomial post. It has an interactive figure where you can move the prior yourself and watch the posterior update."
+  },
+  {
     "objectID": "blog/posts/posterior-predictive/index.html",
     "href": "blog/posts/posterior-predictive/index.html",
     "title": "Posterior predictive checks that actually catch problems",
