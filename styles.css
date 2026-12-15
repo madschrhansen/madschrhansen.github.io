@@ -95,3 +95,5 @@ hr { border-color: var(--rule); opacity: 1; }
 #quarto-appendix .csl-entry { font-size: 15px; line-height: 1.6; margin-bottom: 10px; padding-left: 1.5em; text-indent: -1.5em; }
 #quarto-appendix a, a[role="doc-biblioref"] { color: var(--post); }
 a[role="doc-biblioref"] { text-decoration: none !important; }
+/* brand mark: sit the curve on the text baseline so it reads as centred with the name */
+.site-header [data-brand] svg { transform: translateY(-3px); }
