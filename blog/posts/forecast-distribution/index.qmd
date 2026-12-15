@@ -1,0 +1,155 @@
+---
+title: "Why a forecast needs a distribution"
+description: "Part 1 of Bayesian forecasting from scratch: a single number hides the risk you actually have to decide on."
+date: 2026-12-15
+categories: [Forecasting]
+image: /assets/social/forecast-distribution.png
+jupyter: python3
+---
+
+```{=html}
+<div class="series-nav">
+  <span class="series-nav-label">Series · Bayesian forecasting from scratch</span>
+  <ol>
+    <li class="current">Why a forecast needs a distribution</li>
+    <li>A local level model in NumPyro</li>
+    <li>Trend and seasonality</li>
+    <li>Hierarchical forecasts for many series</li>
+    <li>Checking and comparing forecasts</li>
+  </ol>
+</div>
+```
+
+::: {.tldr}
+A forecast is used to make a decision, and most decisions are asymmetric: running out costs more than having a little too much. A single best guess can't tell you how much buffer to hold. A predictive distribution can, and in this example acting on it cuts the expected cost by more than a quarter.
+:::
+
+## The setting
+
+A warehouse orders a spare part once a week. Here are the last 52 weeks of demand.
+
+```{python}
+import numpy as np
+import polars as pl
+
+rng = np.random.default_rng(42)
+true_mean, true_phi = 120.0, 12.0          # the process we pretend not to know
+p = true_phi / (true_phi + true_mean)
+demand = rng.negative_binomial(true_phi, p, size=52)
+print(f"mean {demand.mean():.1f}, sd {demand.std(ddof=1):.1f}, min {demand.min()}, max {demand.max()}")
+```
+
+Every Monday someone has to decide how many units to stock for the week. Unsold units cost 1 kr. each to hold. Each unit of unmet demand costs 4 kr. in rush orders and unhappy customers.
+
+## The point forecast
+
+The usual answer is a point forecast: the average demand. Stock that amount and move on. With a symmetric cost, that would be reasonable. With these costs it isn't, because being short is four times worse than being over. We want a buffer, and the point forecast can't say how big it should be. That depends on how uncertain next week is, and a single number has thrown that information away.
+
+## The predictive distribution
+
+Instead, we fit a small Bayesian model and ask for the whole distribution of next week's demand. Weekly counts like these vary more than a Poisson distribution allows, so we use a negative binomial with an unknown mean $\mu$ and dispersion $\phi$:
+
+$$
+y_t \sim \mathrm{NegBinomial}(\mu, \phi), \qquad
+\mu \sim \mathrm{LogNormal}(\log 100,\, 0.5), \qquad
+\phi \sim \mathrm{Exponential}(0.1).
+$$
+
+There is no trend or seasonality yet; that comes later in the series.
+
+```{python}
+import jax
+import jax.numpy as jnp
+import numpyro
+import numpyro.distributions as dist
+from numpyro.infer import MCMC, NUTS, Predictive
+
+def model(y=None):
+    mu = numpyro.sample("mu", dist.LogNormal(jnp.log(100.0), 0.5))
+    phi = numpyro.sample("phi", dist.Exponential(0.1))
+    with numpyro.plate("weeks", 52 if y is None else len(y)):
+        numpyro.sample("y", dist.NegativeBinomial2(mu, phi), obs=y)
+
+def next_week(mu, phi):
+    numpyro.sample("y_next", dist.NegativeBinomial2(mu, phi))
+
+mcmc = MCMC(NUTS(model), num_warmup=1000, num_samples=1000, num_chains=4,
+            chain_method="sequential", progress_bar=False)
+mcmc.run(jax.random.PRNGKey(0), y=jnp.asarray(demand))
+post = mcmc.get_samples()
+
+# posterior predictive for next week: one draw of demand per posterior draw
+y_next = np.asarray(Predictive(next_week, num_samples=1)(
+    jax.random.PRNGKey(1), mu=post["mu"], phi=post["phi"])["y_next"]).ravel()
+```
+
+```{python}
+import arviz as az
+az.summary(az.from_numpyro(mcmc), var_names=["mu", "phi"], kind="all").round(2)
+```
+
+## From distribution to decision
+
+With costs $c_o = 1$ for each unit over and $c_u = 4$ for each unit short, the stock level that minimises expected cost is the quantile of the predictive distribution at the *critical ratio*
+
+$$
+q^\star = \frac{c_u}{c_u + c_o} = \frac{4}{5} = 0.8 .
+$$
+
+This is the classic newsvendor result: stock enough that you run out in only 20% of weeks.
+
+```{python}
+c_over, c_under = 1.0, 4.0
+point = float(np.mean(y_next))                 # the point forecast
+q80 = float(np.quantile(y_next, 0.8))          # the decision from the distribution
+lo, hi = np.quantile(y_next, [0.05, 0.95])
+print(f"point forecast {point:.0f}, 80% quantile {q80:.0f}, 90% interval [{lo:.0f}, {hi:.0f}]")
+```
+
+```{python}
+import plotly.graph_objects as go
+
+fig = go.Figure()
+fig.add_histogram(x=y_next, nbinsx=60, histnorm="probability", name="predictive distribution",
+                  marker_color="rgba(30,58,138,0.30)", marker_line_width=0)
+fig.add_vline(x=point, line_color="#6B7280", line_width=2, line_dash="dash",
+              annotation_text="point forecast", annotation_position="top left")
+fig.add_vline(x=q80, line_color="#1E3A8A", line_width=2.5,
+              annotation_text="stock here (80%)", annotation_position="top right")
+fig.update_layout(template="simple_white", height=340, margin=dict(l=10, r=10, t=30, b=10),
+                  font_family="Inter", xaxis_title="demand next week (units)", yaxis_title="probability",
+                  showlegend=False)
+fig
+```
+
+## What it costs
+
+Because we simulated the data, we know the true demand process and can check what each decision really costs on average.
+
+```{python}
+future = rng.negative_binomial(true_phi, p, size=200_000)   # many possible "next weeks"
+
+def expected_cost(stock):
+    over = np.maximum(stock - future, 0)
+    short = np.maximum(future - stock, 0)
+    return float(np.mean(c_over * over + c_under * short)), float(np.mean(future > stock))
+
+rows = []
+for name, s in [("point forecast", round(point)), ("80% quantile", round(q80))]:
+    cost, p_short = expected_cost(s)
+    rows.append({"decision": name, "stock": s, "expected cost (kr.)": round(cost, 1),
+                 "weeks short": f"{p_short:.0%}"})
+best = min(range(60, 250), key=lambda s: expected_cost(s)[0])
+rows.append({"decision": "best possible (knows the truth)", "stock": best,
+             "expected cost (kr.)": round(expected_cost(best)[0], 1),
+             "weeks short": f"{expected_cost(best)[1]:.0%}"})
+pl.DataFrame(rows)
+```
+
+Stocking the point forecast runs out in roughly every other week, and those shortages are expensive. Stocking the 80% quantile holds a modest buffer, runs out about one week in five, and comes very close to the best decision you could make if you knew the true process.
+
+## Takeaways
+
+- A point forecast answers "what is most likely?". Most decisions need "what could happen, and how likely is each outcome?".
+- When the costs of being over and under differ, the best decision is a quantile of the predictive distribution, not its mean. A Bayesian model gives you that distribution directly, including the uncertainty about the model's own parameters.
+- Next in the series: a local level model, so the forecast can follow demand as it drifts over time.

@@ -1,5 +1,5 @@
 ```{=html}
-<% const FIG = {"Hierarchical models": "hier", "Model checking": "ppc", "Model comparison": "loo", "Priors": "prior", "Gaussian processes": "gp", "Fundamentals": "fund"}; %>
+<% const FIG = {"Hierarchical models": "hier", "Model checking": "ppc", "Model comparison": "loo", "Priors": "prior", "Gaussian processes": "gp", "Fundamentals": "fund", "Forecasting": "fc"}; %>
 <div class="post-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px">
 <% for (const item of items) { const cat = (item.categories && item.categories[0]) || ''; const key = FIG[cat]; %>
   <a href="<%- item.path %>" class="post-card" data-cat="<%= cat %>" <%= metadataAttrs(item) %> style="display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); overflow: hidden">

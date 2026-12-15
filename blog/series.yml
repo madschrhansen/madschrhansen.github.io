@@ -7,6 +7,7 @@
   description_da: "En serie i flere trin, hvor vi bygger en probabilistisk prognosemodel i NumPyro, fra en enkelt støjfyldt tidsserie til hundredvis af relaterede, med ærlig usikkerhed hele vejen."
   parts:
     - title: "Why a forecast needs a distribution"
+      href: /blog/posts/forecast-distribution/
     - title: "A local level model in NumPyro"
     - title: "Trend and seasonality"
     - title: "Hierarchical forecasts for many series"
