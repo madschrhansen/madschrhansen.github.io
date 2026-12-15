@@ -19,7 +19,7 @@ $$
 \widehat{\text{elpd}}_{\text{loo}} = \sum_{i=1}^{n} \log p(y_i \mid y_{-i}).
 $$
 
-Refitting the model $n$ times is expensive. Pareto-smoothed importance sampling (PSIS) approximates each $p(y_i \mid y_{-i})$ from the full posterior by reweighting the draws, and smooths the largest weights so the estimate stays stable.
+Refitting the model $n$ times is expensive. Pareto-smoothed importance sampling (PSIS) [@vehtari2017loo] approximates each $p(y_i \mid y_{-i})$ from the full posterior by reweighting the draws, and smooths the largest weights so the estimate stays stable.
 
 ## Two models for the same counts
 
@@ -70,7 +70,7 @@ How to read the table:
 - `elpd` is the estimated out-of-sample log score, with standard error `se`. Higher is better.
 - `elpd_diff` is the difference from the best model, and `dse` is the standard error of that difference. A difference of several standard errors is clear evidence. A difference of one or two is not.
 - `p` is the effective number of parameters. For the negative binomial it is about 2, matching its two parameters. For the Poisson it is about 3, although the model has a single parameter. A `p` larger than the real number of parameters is a sign of misspecification.
-- `weight` gives stacking weights: the mixture of models that predicts best. Here about 90% of the weight goes to the negative binomial.
+- `weight` gives stacking weights [@yao2018stacking]: the mixture of models that predicts best. Here about 90% of the weight goes to the negative binomial.
 
 In this example the negative binomial is ahead by about 23 elpd units with a standard error of about 10, so roughly two standard errors. That favours it, but less decisively than the posterior predictive check did. With only 60 observations, LOO is a noisy judge.
 

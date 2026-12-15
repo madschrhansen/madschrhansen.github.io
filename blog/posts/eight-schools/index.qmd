@@ -13,6 +13,8 @@ Eight schools ran the same coaching programme. A hierarchical model lets each sc
 
 ## The data
 
+The data come from a study of coaching programmes for the SAT in eight high schools [@rubin1981], and became a standard example through *Bayesian Data Analysis* [@gelman2013bda, sec. 5.5].
+
 ```{python}
 import numpy as np
 import polars as pl
@@ -51,6 +53,8 @@ mcmc.run(jax.random.PRNGKey(0), sigma=df["sigma"].to_numpy(), y=df["y"].to_numpy
 ```
 
 ## Diagnostics
+
+Writing $\theta_j = \mu + \tau\,\tilde\theta_j$ instead of sampling $\theta_j$ directly is the non-centered parameterisation. It removes the funnel-shaped dependence between $\tau$ and the $\theta_j$ that makes the centered version hard for Hamiltonian Monte Carlo [@betancourt2015hmc].
 
 ```{python}
 import arviz as az

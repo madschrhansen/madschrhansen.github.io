@@ -30,3 +30,9 @@ Icons in `assets/tools/` come from each project's own GitHub repository (NumPyro
 
 ## English / Danish
 Danish versions of Home, About, Publications and the blog index live in `da/`. Blog posts stay in English (the Danish blog index says so). The navbar "DA"/"EN" link and the Danish navbar labels are handled by `lang-switch.html`, which maps each page to its counterpart. When you edit an English page, update its `da/` twin too.
+
+## References in blog posts
+
+All posts under `blog/posts/` share `blog/references.bib` (set in `blog/posts/_metadata.yml`).
+Add a BibTeX entry there, then cite it in a post with `[@key]` (in parentheses), `@key` (in the text)
+or `[@key, ch. 2]` (with a locator). A "References" section is added to the end of the post automatically.

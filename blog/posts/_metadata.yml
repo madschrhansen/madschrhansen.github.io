@@ -2,3 +2,5 @@ image: /assets/prior-posterior.svg
 toc: true
 toc-title: "On this page"
 code-fold: false
+bibliography: ../references.bib
+link-citations: true

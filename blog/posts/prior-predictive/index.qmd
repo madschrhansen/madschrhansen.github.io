@@ -87,6 +87,8 @@ fig.update_layout(barmode="overlay", template="simple_white", height=340,
 fig
 ```
 
+@gabry2019visualization show the same effect with a wide-prior model of air pollution and make prior predictive plots a standard step in the Bayesian workflow.
+
 ## Takeaways
 
 - Choose priors on the scale where you have knowledge, which is usually the outcome, and translate them through the link function.

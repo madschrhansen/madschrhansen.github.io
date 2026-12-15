@@ -32,11 +32,11 @@ f \sim \mathcal{GP}\big(0, k\big), \qquad
 k(x, x') = \alpha^2 \exp\!\left(-\frac{(x - x')^2}{2\ell^2}\right).
 $$
 
-The amplitude $\alpha$ sets how far $f$ wanders from zero. The length scale $\ell$ sets how quickly it can change. With only forty points, $\ell$ is weakly identified, so its prior does real work. We use an inverse-gamma prior that puts very little mass below 0.3 (wiggles shorter than the gap between points, which the data cannot inform) or above 10 (longer than the whole series).
+See @rasmussen2006gp for the general theory. The amplitude $\alpha$ sets how far $f$ wanders from zero. The length scale $\ell$ sets how quickly it can change. With only forty points, $\ell$ is weakly identified, so its prior does real work. We use an inverse-gamma prior that puts very little mass below 0.3 (wiggles shorter than the gap between points, which the data cannot inform) or above 10 (longer than the whole series).
 
 ## HSGP: a GP as a linear model
 
-An exact GP needs the Cholesky factor of an $n \times n$ covariance matrix at every step. HSGP instead approximates $f$ on an interval $[-L, L]$ with $m$ fixed sine basis functions $\phi_j$, whose weights are scaled by the kernel's spectral density $S$:
+An exact GP needs the Cholesky factor of an $n \times n$ covariance matrix at every step. HSGP [@solin2020hilbert] instead approximates $f$ on an interval $[-L, L]$ with $m$ fixed sine basis functions $\phi_j$, whose weights are scaled by the kernel's spectral density $S$:
 
 $$
 f(x) \approx \sum_{j=1}^{m} \phi_j(x)\, \sqrt{S\!\left(\sqrt{\lambda_j}\right)}\, \beta_j, \qquad \beta_j \sim \mathcal{N}(0, 1).
@@ -115,6 +115,8 @@ fig
 ```
 
 The band widens in the gaps between observations and at the ends, where the GP falls back towards its prior. That is the behaviour you want from a forecast model with little data.
+
+For practical advice on choosing $m$ and $L$, see @riutort2023hsgp.
 
 ## Takeaways
 

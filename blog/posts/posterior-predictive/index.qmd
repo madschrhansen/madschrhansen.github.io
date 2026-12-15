@@ -60,7 +60,7 @@ mcmc_nb, yrep_nb = fit_and_replicate(negbin, 10)
 
 For each replicated data set $y^{\text{rep}}$ we compute a statistic $T$ and compare it with $T(y)$. The posterior predictive p-value is $\Pr\big(T(y^{\text{rep}}) \ge T(y)\big)$. Values near 0 or 1 flag a misfit.
 
-The mean is a poor choice here: both models have a parameter for it, so both will reproduce it. Statistics that the models do not fit directly are more useful.
+This is the approach of @gelman2013bda [ch. 6]. The mean is a poor choice here: both models have a parameter for it, so both will reproduce it. Statistics that the models do not fit directly are more useful.
 
 ```{python}
 import polars as pl
@@ -100,6 +100,9 @@ fig
 ```
 
 ## The same check in ArviZ
+
+Graphical checks like this are discussed in @gabry2019visualization; ArviZ [@kumar2019arviz] implements them for NumPyro models.
+
 
 `az.plot_ppc` overlays the distribution of each replicated data set on the observed one, which shows the misfit at a glance: the Poisson replicates are too narrow and have too few zeros.
 
