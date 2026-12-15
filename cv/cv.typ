@@ -72,7 +72,7 @@ Senior AI/ML Scientist at Maersk working on forecasting and applied machine lear
 #section[Education]
 #entry("2015–2018", "PhD in Statistics", "University of Copenhagen", note: "Thesis: Quasi-stationary distributions in stochastic reaction networks.")
 #v(6pt)
-#entry("2014–2015", "MSc in Mathematical Modelling and Scientific Computing", "University of Oxford")
+#entry("2014–2015", "MSc in Mathematical Modelling and Scientific Computing", "University of Oxford", note: "Thesis: Diffusive Transport in Complex Geometries.")
 #v(6pt)
 #entry("2011–2013", "Cand.scient. in Mathematics", "University of Copenhagen · study period at MIT, 2012", note: "Thesis: Teichmüller Theory and Dynamics (advisor: Nathalie Wahl).")
 #v(6pt)

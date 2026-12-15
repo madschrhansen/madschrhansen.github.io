@@ -73,7 +73,7 @@ lang: da
 <div style="position: relative; width: 44px; height: 44px"><a href="https://www.ox.ac.uk" rel="noopener" style="display: block; width: 44px; height: 44px" target="_blank"><img alt="University of Oxford" src="/assets/logos/oxford.png" style="width: 44px; height: 44px; box-sizing: border-box; padding: 4px; border-radius: 10px; background: #FFFFFF; border: 1px solid var(--line); object-fit: contain; display: block" title="University of Oxford"/></a></div>
 <div style="display: flex; flex-direction: column; gap: 4px">
 <span style="font-size: 17px; font-weight: 600">MSc i Mathematical Modelling and Scientific Computing</span>
-<span style="font-size: 15px; color: var(--muted)">University of Oxford</span>
+<span style="font-size: 15px; color: var(--muted)">University of Oxford · Speciale: Diffusive Transport in Complex Geometries</span>
 </div>
 </div>
 <div style="display: grid; grid-template-columns: 120px 44px minmax(0, 1fr); gap: 16px; padding: 18px 0; border-top: 1px solid var(--rule); align-items: start">
