@@ -82,7 +82,7 @@ p code:not(.sourceCode), li code:not(.sourceCode) { color: var(--post-ink); back
 #TOC, nav#TOC { font-size: 14px; }
 #toc-title, #TOC h2 { font-family: Inter, sans-serif; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); border: 0; }
 #TOC a.nav-link { color: var(--muted); border-left-color: var(--rule); }
-#TOC a.nav-link.active, #TOC a.nav-link:hover { color: var(--post); border-left-color: var(--post); }
+#TOC a.nav-link.active, #TOC a.nav-link:hover { color: var(--post) !important; border-left-color: var(--post) !important; }
 .callout { background: var(--surface); border-color: var(--rule); }
 hr { border-color: var(--rule); opacity: 1; }
 @media (max-width: 700px) { h1.title { font-size: 36px; } body:not(.mock-body) #quarto-content.page-columns { padding: 32px 20px 64px; } }
