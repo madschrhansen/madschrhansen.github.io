@@ -97,7 +97,9 @@
       var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-filter', k);
       b.textContent = label(k); row.appendChild(b); return b;
     });
-    wire(bchips, row.getAttribute('data-on'), row.getAttribute('data-off'), cards,
+    // series cards only show under "All"
+    var series = Array.prototype.slice.call(document.querySelectorAll('.series-card'));
+    wire(bchips, row.getAttribute('data-on'), row.getAttribute('data-off'), cards.concat(series),
       function (c) { return c.getAttribute('data-cat'); });
   }
 })();

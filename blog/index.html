@@ -210,11 +210,24 @@ window.Quarto = {
 <p style="margin: 0; font-size: 17px; line-height: 1.6; color: var(--body)">Each post is a runnable notebook: the model, the code, the diagnostics, and what the posterior says. Written in Quarto with NumPyro and ArviZ.</p>
 </div>
 <div class="chip-row" data-off="font: 500 14px Inter, sans-serif; padding: 10px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; background: var(--surface); color: var(--ink); border: 1px solid var(--line)" data-on="font: 500 14px Inter, sans-serif; padding: 10px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; background: var(--ink); color: var(--on-ink); border: 1px solid var(--ink)" style="display: flex; flex-wrap: wrap; gap: 8px"></div>
+<article class="series-card" data-series="forecasting" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); overflow: hidden; margin-top: 8px">
+<div style="display: flex; flex-direction: column; gap: 14px; padding: 28px 30px; background: var(--tint); border-right: 1px solid var(--rule)">
+<svg aria-hidden="true" viewbox="0 0 320 96" style="width: 100%; height: 96px; display: block; overflow: visible"><line x1="0" x2="320" y1="95" y2="95" style="stroke: var(--line)"></line><path d="M170,52 C210,44 250,30 320,14 L320,86 C250,78 210,66 170,52 Z" style="fill: var(--post)" fill-opacity="0.12"></path><path d="M170,52 C210,48 250,42 320,34 L320,66 C250,62 210,58 170,52 Z" style="fill: var(--post)" fill-opacity="0.18"></path><polyline fill="none" stroke-width="2" style="stroke: var(--ink)" points="0,62 14,58 28,66 42,55 56,60 70,48 84,54 98,46 112,57 126,50 140,55 154,47 170,52"></polyline><path d="M170,52 C210,53 250,51 320,50" fill="none" stroke-width="2" stroke-dasharray="5 4" style="stroke: var(--post)"></path><line x1="170" x2="170" y1="6" y2="95" stroke-dasharray="3 3" style="stroke: var(--line)"></line></svg>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--prior); margin-top: 6px">Series · 5 parts</span>
+<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 30px; font-weight: 500; line-height: 1.2">Bayesian forecasting from scratch</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted)">A step-by-step series building a probabilistic forecasting model in NumPyro, from a single noisy series to hundreds of related ones, with honest uncertainty all the way.</p>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-top: 8px">
+<span style="display: flex; gap: 4px"><span style="flex: 1; height: 4px; border-radius: 2px; background: var(--rule)"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: var(--rule)"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: var(--rule)"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: var(--rule)"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: var(--rule)"></span></span>
+<span style="font-size: 13px; color: var(--muted)">0 of 5 published</span>
+</div>
+</div>
+<ol style="list-style: none; margin: 0; padding: 14px 30px 18px"><li style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); font-size: 15px; line-height: 1.4"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--muted); width: 28px; flex: none">01</span><span style="color: var(--body)">Why a forecast needs a distribution</span><span style="margin-left: auto; flex: none; font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 999px; color: var(--prior); background: transparent; border: 1px solid var(--rule)">Next up</span></li><li style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); font-size: 15px; line-height: 1.4"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--muted); width: 28px; flex: none">02</span><span style="color: var(--body)">A local level model in NumPyro</span><span style="margin-left: auto; flex: none; font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 999px; color: var(--muted); background: transparent; border: 1px solid var(--rule)">Coming soon</span></li><li style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); font-size: 15px; line-height: 1.4"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--muted); width: 28px; flex: none">03</span><span style="color: var(--body)">Trend and seasonality</span><span style="margin-left: auto; flex: none; font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 999px; color: var(--muted); background: transparent; border: 1px solid var(--rule)">Coming soon</span></li><li style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); font-size: 15px; line-height: 1.4"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--muted); width: 28px; flex: none">04</span><span style="color: var(--body)">Hierarchical forecasts for many series</span><span style="margin-left: auto; flex: none; font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 999px; color: var(--muted); background: transparent; border: 1px solid var(--rule)">Coming soon</span></li><li style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); font-size: 15px; line-height: 1.4"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--muted); width: 28px; flex: none">05</span><span style="color: var(--body)">Checking and comparing forecasts</span><span style="margin-left: auto; flex: none; font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 999px; color: var(--muted); background: transparent; border: 1px solid var(--rule)">Coming soon</span></li></ol>
+</article>
 <div id="listing-posts" class="quarto-listing quarto-listing-container-custom">
 
 <div class="post-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px">
 
-  <a href="../blog/posts/beta-binomial/index.html" class="post-card" data-cat="Fundamentals" data-index="0" data-categories="RnVuZGFtZW50YWxz" data-listing-date-sort="1797292800000" data-listing-file-modified-sort="1797373217940" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1022" style="display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); overflow: hidden">
+  <a href="../blog/posts/beta-binomial/index.html" class="post-card" data-cat="Fundamentals" data-index="0" data-categories="RnVuZGFtZW50YWxz" data-listing-date-sort="1797292800000" data-listing-file-modified-sort="1797373532240" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1022" style="display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); overflow: hidden">
     <div style="background: var(--tint); padding: 20px 24px 12px; border-bottom: 1px solid var(--rule)">
       <div data-thumb="fund" style="height: 96px"></div>
     </div>
@@ -226,7 +239,7 @@ window.Quarto = {
     </div>
   </a>
 
-  <a href="../blog/posts/gaussian-process/index.html" class="post-card" data-cat="Gaussian processes" data-index="1" data-categories="R2F1c3NpYW4lMjBwcm9jZXNzZXM=" data-listing-date-sort="1797292800000" data-listing-file-modified-sort="1797373217940" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="749" style="display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); overflow: hidden">
+  <a href="../blog/posts/gaussian-process/index.html" class="post-card" data-cat="Gaussian processes" data-index="1" data-categories="R2F1c3NpYW4lMjBwcm9jZXNzZXM=" data-listing-date-sort="1797292800000" data-listing-file-modified-sort="1797373532240" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="749" style="display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); overflow: hidden">
     <div style="background: var(--tint); padding: 20px 24px 12px; border-bottom: 1px solid var(--rule)">
       <div data-thumb="gp" style="height: 96px"></div>
     </div>
@@ -238,7 +251,7 @@ window.Quarto = {
     </div>
   </a>
 
-  <a href="../blog/posts/loo-comparison/index.html" class="post-card" data-cat="Model comparison" data-index="2" data-categories="TW9kZWwlMjBjb21wYXJpc29u" data-listing-date-sort="1797292800000" data-listing-file-modified-sort="1797373217940" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="658" style="display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); overflow: hidden">
+  <a href="../blog/posts/loo-comparison/index.html" class="post-card" data-cat="Model comparison" data-index="2" data-categories="TW9kZWwlMjBjb21wYXJpc29u" data-listing-date-sort="1797292800000" data-listing-file-modified-sort="1797373532240" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="658" style="display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); overflow: hidden">
     <div style="background: var(--tint); padding: 20px 24px 12px; border-bottom: 1px solid var(--rule)">
       <div data-thumb="loo" style="height: 96px"></div>
     </div>
@@ -250,7 +263,7 @@ window.Quarto = {
     </div>
   </a>
 
-  <a href="../blog/posts/posterior-predictive/index.html" class="post-card" data-cat="Model checking" data-index="3" data-categories="TW9kZWwlMjBjaGVja2luZw==" data-listing-date-sort="1797292800000" data-listing-file-modified-sort="1797373217940" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="718" style="display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); overflow: hidden">
+  <a href="../blog/posts/posterior-predictive/index.html" class="post-card" data-cat="Model checking" data-index="3" data-categories="TW9kZWwlMjBjaGVja2luZw==" data-listing-date-sort="1797292800000" data-listing-file-modified-sort="1797373532240" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="718" style="display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); overflow: hidden">
     <div style="background: var(--tint); padding: 20px 24px 12px; border-bottom: 1px solid var(--rule)">
       <div data-thumb="ppc" style="height: 96px"></div>
     </div>
@@ -262,7 +275,7 @@ window.Quarto = {
     </div>
   </a>
 
-  <a href="../blog/posts/prior-predictive/index.html" class="post-card" data-cat="Priors" data-index="4" data-categories="UHJpb3Jz" data-listing-date-sort="1797292800000" data-listing-file-modified-sort="1797373217940" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="627" style="display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); overflow: hidden">
+  <a href="../blog/posts/prior-predictive/index.html" class="post-card" data-cat="Priors" data-index="4" data-categories="UHJpb3Jz" data-listing-date-sort="1797292800000" data-listing-file-modified-sort="1797373532240" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="627" style="display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); overflow: hidden">
     <div style="background: var(--tint); padding: 20px 24px 12px; border-bottom: 1px solid var(--rule)">
       <div data-thumb="prior" style="height: 96px"></div>
     </div>
@@ -274,7 +287,7 @@ window.Quarto = {
     </div>
   </a>
 
-  <a href="../blog/posts/eight-schools/index.html" class="post-card" data-cat="Hierarchical models" data-index="5" data-categories="SGllcmFyY2hpY2FsJTIwbW9kZWxz" data-listing-date-sort="1797120000000" data-listing-file-modified-sort="1797373217940" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="2" data-listing-word-count-sort="366" style="display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); overflow: hidden">
+  <a href="../blog/posts/eight-schools/index.html" class="post-card" data-cat="Hierarchical models" data-index="5" data-categories="SGllcmFyY2hpY2FsJTIwbW9kZWxz" data-listing-date-sort="1797120000000" data-listing-file-modified-sort="1797373532240" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="2" data-listing-word-count-sort="366" style="display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); overflow: hidden">
     <div style="background: var(--tint); padding: 20px 24px 12px; border-bottom: 1px solid var(--rule)">
       <div data-thumb="hier" style="height: 96px"></div>
     </div>
