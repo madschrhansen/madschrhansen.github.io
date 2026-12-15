@@ -63,7 +63,26 @@ div.sourceCode
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
@@ -258,12 +277,12 @@ window.Quarto = {
 <p><span class="math display">
 \widehat{\text{elpd}}_{\text{loo}} = \sum_{i=1}^{n} \log p(y_i \mid y_{-i}).
 </span></p>
-<p>Refitting the model <span class="math inline">n</span> times is expensive. Pareto-smoothed importance sampling (PSIS) approximates each <span class="math inline">p(y_i \mid y_{-i})</span> from the full posterior by reweighting the draws, and smooths the largest weights so the estimate stays stable.</p>
+<p>Refitting the model <span class="math inline">n</span> times is expensive. Pareto-smoothed importance sampling (PSIS) <span class="citation" data-cites="vehtari2017loo">(<a href="#ref-vehtari2017loo" role="doc-biblioref">Vehtari et al. 2017</a>)</span> approximates each <span class="math inline">p(y_i \mid y_{-i})</span> from the full posterior by reweighting the draws, and smooths the largest weights so the estimate stays stable.</p>
 </section>
 <section id="two-models-for-the-same-counts" class="level2">
 <h2 class="anchored" data-anchor-id="two-models-for-the-same-counts">Two models for the same counts</h2>
 <p>We reuse the overdispersed ticket counts from <a href="../../../blog/posts/posterior-predictive/index.html">the post on posterior predictive checks</a>, and fit a Poisson and a negative binomial model.</p>
-<div id="ee09a7ea" class="cell" data-execution_count="1">
+<div id="afc2870b" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> jax</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> jax.numpy <span class="im">as</span> jnp</span>
@@ -298,7 +317,7 @@ window.Quarto = {
 </section>
 <section id="comparing" class="level2">
 <h2 class="anchored" data-anchor-id="comparing">Comparing</h2>
-<div id="a77cdd4b" class="cell" data-execution_count="2">
+<div id="0220906e" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cmp</span> <span class="op">=</span> az.compare(idata, round_to<span class="op">=</span><span class="va">None</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cmp</span>[[<span class="st">"rank"</span>, <span class="st">"elpd"</span>, <span class="st">"se"</span>, <span class="st">"p"</span>, <span class="st">"elpd_diff"</span>, <span class="st">"dse"</span>, <span class="st">"weight"</span>]].astype(<span class="bu">float</span>).<span class="bu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="2">
@@ -350,14 +369,14 @@ window.Quarto = {
 <li><code>elpd</code> is the estimated out-of-sample log score, with standard error <code>se</code>. Higher is better.</li>
 <li><code>elpd_diff</code> is the difference from the best model, and <code>dse</code> is the standard error of that difference. A difference of several standard errors is clear evidence. A difference of one or two is not.</li>
 <li><code>p</code> is the effective number of parameters. For the negative binomial it is about 2, matching its two parameters. For the Poisson it is about 3, although the model has a single parameter. A <code>p</code> larger than the real number of parameters is a sign of misspecification.</li>
-<li><code>weight</code> gives stacking weights: the mixture of models that predicts best. Here about 90% of the weight goes to the negative binomial.</li>
+<li><code>weight</code> gives stacking weights <span class="citation" data-cites="yao2018stacking">(<a href="#ref-yao2018stacking" role="doc-biblioref">Yao et al. 2018</a>)</span>: the mixture of models that predicts best. Here about 90% of the weight goes to the negative binomial.</li>
 </ul>
 <p>In this example the negative binomial is ahead by about 23 elpd units with a standard error of about 10, so roughly two standard errors. That favours it, but less decisively than the posterior predictive check did. With only 60 observations, LOO is a noisy judge.</p>
 </section>
 <section id="can-we-trust-the-approximation" class="level2">
 <h2 class="anchored" data-anchor-id="can-we-trust-the-approximation">Can we trust the approximation?</h2>
 <p>PSIS fits a generalised Pareto distribution to the largest importance weights for each observation. Its shape parameter <span class="math inline">\hat k</span> is a diagnostic: below 0.7 the estimate is reliable; above 0.7 that observation is too influential, and you should refit without it or use <span class="math inline">K</span>-fold cross-validation.</p>
-<div id="b4f31340" class="cell" data-execution_count="3">
+<div id="a8f26fd0" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
@@ -415,9 +434,17 @@ window.Quarto = {
 </ul>
 
 
+
 </section>
 
-</main> <!-- /main -->
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-vehtari2017loo" class="csl-entry" role="listitem">
+Vehtari, Aki, Andrew Gelman, and Jonah Gabry. 2017. <span>“Practical <span>Bayesian</span> Model Evaluation Using Leave-One-Out Cross-Validation and <span>WAIC</span>.”</span> <em>Statistics and Computing</em> 27 (5): 1413–32. <a href="https://doi.org/10.1007/s11222-016-9696-4">https://doi.org/10.1007/s11222-016-9696-4</a>.
+</div>
+<div id="ref-yao2018stacking" class="csl-entry" role="listitem">
+Yao, Yuling, Aki Vehtari, Daniel Simpson, and Andrew Gelman. 2018. <span>“Using Stacking to Average <span>Bayesian</span> Predictive Distributions (with Discussion).”</span> <em>Bayesian Analysis</em> 13 (3): 917–1007. <a href="https://doi.org/10.1214/17-BA1091">https://doi.org/10.1214/17-BA1091</a>.
+</div>
+</div></section></div></main> <!-- /main -->
 <footer class="site-footer" style="border-top: 1px solid var(--rule); background: var(--surface)">
 <div style="max-width: 1120px; margin: 0 auto; padding: 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 14px; color: var(--muted)">
 <span>© 2026 Mads Christian Hansen · <span data-i18n="built">Built with</span> <a href="https://quarto.org">Quarto</a></span>

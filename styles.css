@@ -89,3 +89,9 @@ hr { border-color: var(--rule); opacity: 1; }
 .mock-body #title-block-header { display: none; }
 .is-hidden { display: none !important; }
 #title-block-header a { text-decoration: none !important; }
+/* references (from blog/references.bib) */
+#quarto-appendix.default { background: transparent; border-top: 1px solid var(--rule); color: var(--body); }
+#quarto-appendix .quarto-appendix-heading, #quarto-appendix h2 { font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 24px; color: var(--ink); border: 0; }
+#quarto-appendix .csl-entry { font-size: 15px; line-height: 1.6; margin-bottom: 10px; padding-left: 1.5em; text-indent: -1.5em; }
+#quarto-appendix a, a[role="doc-biblioref"] { color: var(--post); }
+a[role="doc-biblioref"] { text-decoration: none !important; }
