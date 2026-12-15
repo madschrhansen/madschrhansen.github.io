@@ -40,5 +40,215 @@
     "title": "Partial pooling with NumPyro: eight schools, revisited",
     "section": "Takeaways",
     "text": "Takeaways\n[What the posterior says, and what you’d try next.]"
+  },
+  {
+    "objectID": "blog/posts/loo-comparison/index.html",
+    "href": "blog/posts/loo-comparison/index.html",
+    "title": "LOO, PSIS and Pareto k: comparing models honestly",
+    "section": "",
+    "text": "Mads Chr. Hansen\n\n\nHome\nAbout\nPublications\nBlog\nCV\nDA"
+  },
+  {
+    "objectID": "blog/posts/loo-comparison/index.html#why-not-just-compare-fits",
+    "href": "blog/posts/loo-comparison/index.html#why-not-just-compare-fits",
+    "title": "LOO, PSIS and Pareto k: comparing models honestly",
+    "section": "Why not just compare fits?",
+    "text": "Why not just compare fits?\nAny model with more flexibility fits the data it was trained on at least as well. What we want is out-of-sample predictive accuracy, measured by the expected log pointwise predictive density:\n\n\\widehat{\\text{elpd}}_{\\text{loo}} = \\sum_{i=1}^{n} \\log p(y_i \\mid y_{-i}).\n\nRefitting the model n times is expensive. Pareto-smoothed importance sampling (PSIS) approximates each p(y_i \\mid y_{-i}) from the full posterior by reweighting the draws, and smooths the largest weights so the estimate stays stable."
+  },
+  {
+    "objectID": "blog/posts/loo-comparison/index.html#two-models-for-the-same-counts",
+    "href": "blog/posts/loo-comparison/index.html#two-models-for-the-same-counts",
+    "title": "LOO, PSIS and Pareto k: comparing models honestly",
+    "section": "Two models for the same counts",
+    "text": "Two models for the same counts\nWe reuse the overdispersed ticket counts from the post on posterior predictive checks, and fit a Poisson and a negative binomial model.\n\nimport numpy as np\nimport jax\nimport jax.numpy as jnp\nimport numpyro\nimport numpyro.distributions as dist\nfrom numpyro.infer import MCMC, NUTS\nimport arviz as az\n\nrng = np.random.default_rng(7)\nn = 60\ny = rng.negative_binomial(n=1.5, p=1.5 / (1.5 + 4.0), size=n)\n\ndef poisson(y=None):\n    lam = numpyro.sample(\"lam\", dist.Gamma(2.0, 0.5))\n    with numpyro.plate(\"obs\", n):\n        numpyro.sample(\"y\", dist.Poisson(lam), obs=y)\n\ndef negbin(y=None):\n    mu = numpyro.sample(\"mu\", dist.Gamma(2.0, 0.5))\n    phi = numpyro.sample(\"phi\", dist.Exponential(0.5))\n    with numpyro.plate(\"obs\", n):\n        numpyro.sample(\"y\", dist.NegativeBinomial2(mu, phi), obs=y)\n\ndef fit(model, seed):\n    mcmc = MCMC(NUTS(model), num_warmup=1000, num_samples=1000, num_chains=4,\n                chain_method=\"sequential\", progress_bar=False)\n    mcmc.run(jax.random.PRNGKey(seed), y=jnp.asarray(y))\n    return az.from_numpyro(mcmc, log_likelihood=True)  # keep the pointwise log likelihood\n\nidata = {\"Poisson\": fit(poisson, 0), \"negative binomial\": fit(negbin, 10)}"
+  },
+  {
+    "objectID": "blog/posts/loo-comparison/index.html#comparing",
+    "href": "blog/posts/loo-comparison/index.html#comparing",
+    "title": "LOO, PSIS and Pareto k: comparing models honestly",
+    "section": "Comparing",
+    "text": "Comparing\n\ncmp = az.compare(idata, round_to=None)\ncmp[[\"rank\", \"elpd\", \"se\", \"p\", \"elpd_diff\", \"dse\", \"weight\"]].astype(float).round(1)\n\n\n\n\n\n\n\n\nrank\nelpd\nse\np\nelpd_diff\ndse\nweight\n\n\n\n\nnegative binomial\n0.0\n-140.0\n6.9\n2.0\n0.0\n0.0\n0.9\n\n\nPoisson\n1.0\n-170.0\n16.0\n3.0\n-23.0\n10.0\n0.1\n\n\n\n\n\n\n\nHow to read the table:\n\nelpd is the estimated out-of-sample log score, with standard error se. Higher is better.\nelpd_diff is the difference from the best model, and dse is the standard error of that difference. A difference of several standard errors is clear evidence. A difference of one or two is not.\np is the effective number of parameters. For the negative binomial it is about 2, matching its two parameters. For the Poisson it is about 3, although the model has a single parameter. A p larger than the real number of parameters is a sign of misspecification.\nweight gives stacking weights: the mixture of models that predicts best. Here about 90% of the weight goes to the negative binomial.\n\nIn this example the negative binomial is ahead by about 23 elpd units with a standard error of about 10, so roughly two standard errors. That favours it, but less decisively than the posterior predictive check did. With only 60 observations, LOO is a noisy judge."
+  },
+  {
+    "objectID": "blog/posts/loo-comparison/index.html#can-we-trust-the-approximation",
+    "href": "blog/posts/loo-comparison/index.html#can-we-trust-the-approximation",
+    "title": "LOO, PSIS and Pareto k: comparing models honestly",
+    "section": "Can we trust the approximation?",
+    "text": "Can we trust the approximation?\nPSIS fits a generalised Pareto distribution to the largest importance weights for each observation. Its shape parameter \\hat k is a diagnostic: below 0.7 the estimate is reliable; above 0.7 that observation is too influential, and you should refit without it or use K-fold cross-validation.\n\nimport polars as pl\n\nrows = []\nfor name, d in idata.items():\n    k = np.asarray(az.loo(d, pointwise=True).pareto_k)\n    rows.append({\"model\": name, \"max k̂\": round(float(k.max()), 2),\n                 \"observations with k̂ &gt; 0.7\": int((k &gt; 0.7).sum())})\npl.DataFrame(rows)\n\n\nshape: (2, 3)\n\n\n\nmodel\nmax k̂\nobservations with k̂ &gt; 0.7\n\n\nstr\nf64\ni64\n\n\n\n\n\"Poisson\"\n0.19\n0\n\n\n\"negative binomial\"\n0.15\n0\n\n\n\n\n\n\nAll \\hat k values are well below 0.7 for both models, so the comparison above can be trusted. When large values do appear, they often point to the same misfit a posterior predictive check would find: observations the model cannot explain."
+  },
+  {
+    "objectID": "blog/posts/loo-comparison/index.html#takeaways",
+    "href": "blog/posts/loo-comparison/index.html#takeaways",
+    "title": "LOO, PSIS and Pareto k: comparing models honestly",
+    "section": "Takeaways",
+    "text": "Takeaways\n\nCompare models on estimated out-of-sample performance, not on how well they fit the data they were trained on.\nAlways read elpd_diff together with dse, and check the Pareto \\hat k values before trusting the numbers.\nStacking weights are a good alternative to picking a single winner when models are close."
+  },
+  {
+    "objectID": "blog/posts/gaussian-process/index.html",
+    "href": "blog/posts/gaussian-process/index.html",
+    "title": "Gaussian processes for small, noisy time series",
+    "section": "",
+    "text": "Mads Chr. Hansen\n\n\nHome\nAbout\nPublications\nBlog\nCV\nDA"
+  },
+  {
+    "objectID": "blog/posts/gaussian-process/index.html#the-data",
+    "href": "blog/posts/gaussian-process/index.html#the-data",
+    "title": "Gaussian processes for small, noisy time series",
+    "section": "The data",
+    "text": "The data\nForty noisy, irregularly spaced measurements of a slowly varying signal: think of a weekly metric over most of a year, with some weeks missing.\n\nimport numpy as np\n\nrng = np.random.default_rng(3)\nx = np.sort(rng.uniform(0, 10, 40))\nf_true = np.sin(1.1 * x) + 0.4 * np.cos(2.7 * x) + 0.1 * x\ny = f_true + rng.normal(0, 0.35, x.size)"
+  },
+  {
+    "objectID": "blog/posts/gaussian-process/index.html#the-model",
+    "href": "blog/posts/gaussian-process/index.html#the-model",
+    "title": "Gaussian processes for small, noisy time series",
+    "section": "The model",
+    "text": "The model\n\ny_i \\sim \\mathcal{N}\\big(f(x_i), \\sigma\\big), \\qquad\nf \\sim \\mathcal{GP}\\big(0, k\\big), \\qquad\nk(x, x') = \\alpha^2 \\exp\\!\\left(-\\frac{(x - x')^2}{2\\ell^2}\\right).\n\nThe amplitude \\alpha sets how far f wanders from zero. The length scale \\ell sets how quickly it can change. With only forty points, \\ell is weakly identified, so its prior does real work. We use an inverse-gamma prior that puts very little mass below 0.3 (wiggles shorter than the gap between points, which the data cannot inform) or above 10 (longer than the whole series)."
+  },
+  {
+    "objectID": "blog/posts/gaussian-process/index.html#hsgp-a-gp-as-a-linear-model",
+    "href": "blog/posts/gaussian-process/index.html#hsgp-a-gp-as-a-linear-model",
+    "title": "Gaussian processes for small, noisy time series",
+    "section": "HSGP: a GP as a linear model",
+    "text": "HSGP: a GP as a linear model\nAn exact GP needs the Cholesky factor of an n \\times n covariance matrix at every step. HSGP instead approximates f on an interval [-L, L] with m fixed sine basis functions \\phi_j, whose weights are scaled by the kernel’s spectral density S:\n\nf(x) \\approx \\sum_{j=1}^{m} \\phi_j(x)\\, \\sqrt{S\\!\\left(\\sqrt{\\lambda_j}\\right)}\\, \\beta_j, \\qquad \\beta_j \\sim \\mathcal{N}(0, 1).\n\nThe cost is linear in n, and the basis functions are computed once, outside the sampler.\n\nimport jax\nimport jax.numpy as jnp\nimport numpyro\nimport numpyro.distributions as dist\nfrom numpyro.infer import MCMC, NUTS\n\nx_c = x.mean()\nL = 1.5 * (x.max() - x.min()) / 2   # boundary: 1.5 × half the data range\nm = 30\n\ndef basis(xs):\n    j = np.arange(1, m + 1)\n    phi = np.sqrt(1 / L) * np.sin(np.pi * j * ((xs - x_c)[:, None] + L) / (2 * L))\n    return jnp.asarray(phi), jnp.asarray(np.pi * j / (2 * L))\n\ndef spd(alpha, ell, w):  # spectral density of the squared-exponential kernel\n    return alpha**2 * jnp.sqrt(2 * jnp.pi) * ell * jnp.exp(-0.5 * (ell * w) ** 2)\n\ndef gp(phi, sqrt_lam, y=None):\n    alpha = numpyro.sample(\"alpha\", dist.HalfNormal(1.5))\n    ell = numpyro.sample(\"ell\", dist.InverseGamma(4.0, 4.0))\n    sigma = numpyro.sample(\"sigma\", dist.HalfNormal(1.0))\n    beta = numpyro.sample(\"beta\", dist.Normal(0, 1).expand([m]))\n    f = numpyro.deterministic(\"f\", phi @ (jnp.sqrt(spd(alpha, ell, sqrt_lam)) * beta))\n    numpyro.sample(\"y\", dist.Normal(f, sigma), obs=y)\n\nphi, sqrt_lam = basis(x)\nmcmc = MCMC(NUTS(gp), num_warmup=1000, num_samples=1000, num_chains=4,\n            chain_method=\"sequential\", progress_bar=False)\nmcmc.run(jax.random.PRNGKey(0), phi=phi, sqrt_lam=sqrt_lam, y=jnp.asarray(y))"
+  },
+  {
+    "objectID": "blog/posts/gaussian-process/index.html#diagnostics",
+    "href": "blog/posts/gaussian-process/index.html#diagnostics",
+    "title": "Gaussian processes for small, noisy time series",
+    "section": "Diagnostics",
+    "text": "Diagnostics\n\nimport arviz as az\n\nidata = az.from_numpyro(mcmc)\naz.summary(idata, var_names=[\"alpha\", \"ell\", \"sigma\"], kind=\"all\").round(2)\n\n\n\n\n\nmean\nsd\neti89_lb\neti89_ub\ness_bulk\ness_tail\nr_hat\nmcse_mean\nmcse_sd\n\n\n\n\nalpha\n1.02\n0.3\n0.65\n1.6\n1419\n1860\n1.00\n0.0077\n0.0064\n\n\nell\n0.911\n0.191\n0.65\n1.2\n2272\n2332\n1.00\n0.0042\n0.005\n\n\nsigma\n0.419\n0.06\n0.33\n0.53\n2590\n2578\n1.00\n0.0012\n0.0011\n\n\n\n\n\nThe length scale settles around 0.9, well above 2L/m \\approx 0.5, so 30 basis functions are enough."
+  },
+  {
+    "objectID": "blog/posts/gaussian-process/index.html#the-posterior-function",
+    "href": "blog/posts/gaussian-process/index.html#the-posterior-function",
+    "title": "Gaussian processes for small, noisy time series",
+    "section": "The posterior function",
+    "text": "The posterior function\nTo predict on a fine grid we only need the basis functions on that grid. The posterior draws of \\beta, \\alpha and \\ell carry over unchanged.\n\nimport plotly.graph_objects as go\n\ngrid = np.linspace(x.min() - 0.5, x.max() + 0.5, 300)\nphi_g, _ = basis(grid)\ns = mcmc.get_samples()\nscale = jnp.sqrt(spd(s[\"alpha\"][:, None], s[\"ell\"][:, None], sqrt_lam[None, :]))\nf_grid = np.asarray((s[\"beta\"] * scale) @ phi_g.T)\nlo, mid, hi = np.quantile(f_grid, [0.03, 0.5, 0.97], axis=0)\n\nfig = go.Figure()\nfig.add_scatter(x=np.r_[grid, grid[::-1]], y=np.r_[hi, lo[::-1]], fill=\"toself\",\n                fillcolor=\"rgba(30,58,138,0.15)\", line=dict(width=0), name=\"94% interval\")\nfig.add_scatter(x=grid, y=mid, line=dict(color=\"#1E3A8A\", width=2.5), name=\"posterior median\")\nfig.add_scatter(x=grid, y=np.sin(1.1 * grid) + 0.4 * np.cos(2.7 * grid) + 0.1 * grid,\n                line=dict(color=\"#0284C7\", dash=\"dash\"), name=\"true function\")\nfig.add_scatter(x=x, y=y, mode=\"markers\", marker=dict(color=\"#6B7280\", size=6), name=\"data\")\nfig.update_layout(template=\"simple_white\", height=380, margin=dict(l=10, r=10, t=10, b=10),\n                  font_family=\"Inter\", xaxis_title=\"time\", legend=dict(orientation=\"h\", y=1.1))\nfig\n\n                            \n                                            \n\n\nThe band widens in the gaps between observations and at the ends, where the GP falls back towards its prior. That is the behaviour you want from a forecast model with little data."
+  },
+  {
+    "objectID": "blog/posts/gaussian-process/index.html#takeaways",
+    "href": "blog/posts/gaussian-process/index.html#takeaways",
+    "title": "Gaussian processes for small, noisy time series",
+    "section": "Takeaways",
+    "text": "Takeaways\n\nWith short series, the length-scale prior matters more than the kernel choice. Rule out wiggles the data cannot inform.\nHSGP needs two settings: the number of basis functions m and the boundary L. Check that the posterior length scale is not much smaller than about 2L/m; if it is, increase m.\nBecause HSGP is a linear model, it can be combined with other regression terms or used inside a hierarchical model."
+  },
+  {
+    "objectID": "blog/posts/posterior-predictive/index.html",
+    "href": "blog/posts/posterior-predictive/index.html",
+    "title": "Posterior predictive checks that actually catch problems",
+    "section": "",
+    "text": "Mads Chr. Hansen\n\n\nHome\nAbout\nPublications\nBlog\nCV\nDA"
+  },
+  {
+    "objectID": "blog/posts/posterior-predictive/index.html#the-data",
+    "href": "blog/posts/posterior-predictive/index.html#the-data",
+    "title": "Posterior predictive checks that actually catch problems",
+    "section": "The data",
+    "text": "The data\nWeekly support tickets for 60 small customers. The counts are skewed, with many quiet weeks and a few very busy ones.\n\nimport numpy as np\nimport jax\nimport jax.numpy as jnp\nimport numpyro\nimport numpyro.distributions as dist\nfrom numpyro.infer import MCMC, NUTS, Predictive\n\nrng = np.random.default_rng(7)\nn = 60\ny = rng.negative_binomial(n=1.5, p=1.5 / (1.5 + 4.0), size=n)  # mean 4, overdispersed\nprint(f\"mean {y.mean():.2f}, variance {y.var():.2f}, zeros {np.mean(y == 0):.0%}\")\n\nmean 3.48, variance 10.48, zeros 15%\n\n\nThe variance is several times the mean. A Poisson distribution forces the two to be equal, so we can expect trouble. The point of this post is to see whether a check would notice."
+  },
+  {
+    "objectID": "blog/posts/posterior-predictive/index.html#two-models",
+    "href": "blog/posts/posterior-predictive/index.html#two-models",
+    "title": "Posterior predictive checks that actually catch problems",
+    "section": "Two models",
+    "text": "Two models\n\ndef poisson(y=None):\n    lam = numpyro.sample(\"lam\", dist.Gamma(2.0, 0.5))\n    with numpyro.plate(\"obs\", n):\n        numpyro.sample(\"y\", dist.Poisson(lam), obs=y)\n\ndef negbin(y=None):\n    mu = numpyro.sample(\"mu\", dist.Gamma(2.0, 0.5))\n    phi = numpyro.sample(\"phi\", dist.Exponential(0.5))\n    with numpyro.plate(\"obs\", n):\n        numpyro.sample(\"y\", dist.NegativeBinomial2(mu, phi), obs=y)\n\ndef fit_and_replicate(model, seed):\n    mcmc = MCMC(NUTS(model), num_warmup=1000, num_samples=1000, num_chains=4,\n                chain_method=\"sequential\", progress_bar=False)\n    mcmc.run(jax.random.PRNGKey(seed), y=jnp.asarray(y))\n    yrep = Predictive(model, mcmc.get_samples())(jax.random.PRNGKey(seed + 1))[\"y\"]\n    return mcmc, np.asarray(yrep)\n\nmcmc_pois, yrep_pois = fit_and_replicate(poisson, 0)\nmcmc_nb, yrep_nb = fit_and_replicate(negbin, 10)"
+  },
+  {
+    "objectID": "blog/posts/posterior-predictive/index.html#choosing-test-statistics",
+    "href": "blog/posts/posterior-predictive/index.html#choosing-test-statistics",
+    "title": "Posterior predictive checks that actually catch problems",
+    "section": "Choosing test statistics",
+    "text": "Choosing test statistics\nFor each replicated data set y^{\\text{rep}} we compute a statistic T and compare it with T(y). The posterior predictive p-value is \\Pr\\big(T(y^{\\text{rep}}) \\ge T(y)\\big). Values near 0 or 1 flag a misfit.\nThe mean is a poor choice here: both models have a parameter for it, so both will reproduce it. Statistics that the models do not fit directly are more useful.\n\nimport polars as pl\n\nstats = {\n    \"mean\": lambda d: d.mean(axis=-1),\n    \"variance\": lambda d: d.var(axis=-1),\n    \"share of zeros\": lambda d: (d == 0).mean(axis=-1),\n    \"max\": lambda d: d.max(axis=-1),\n}\nrows = []\nfor name, T in stats.items():\n    obs = float(T(y))\n    rows.append({\"statistic\": name, \"observed\": round(obs, 2),\n                 \"p (Poisson)\": round(float((T(yrep_pois) &gt;= obs).mean()), 3),\n                 \"p (neg. binomial)\": round(float((T(yrep_nb) &gt;= obs).mean()), 3)})\npl.DataFrame(rows)\n\n\nshape: (4, 4)\n\n\n\nstatistic\nobserved\np (Poisson)\np (neg. binomial)\n\n\nstr\nf64\nf64\nf64\n\n\n\n\n\"mean\"\n3.48\n0.5\n0.511\n\n\n\"variance\"\n10.48\n0.0\n0.394\n\n\n\"share of zeros\"\n0.15\n0.0\n0.486\n\n\n\"max\"\n15.0\n0.0\n0.426\n\n\n\n\n\n\nThe Poisson model passes on the mean and fails on everything that measures spread. In none of its replicated data sets is the variance as large as the observed one. The negative binomial is unremarkable on all four statistics.\n\nimport plotly.graph_objects as go\n\nfig = go.Figure()\nfig.add_histogram(x=yrep_pois.var(axis=-1), name=\"Poisson\", nbinsx=50,\n                  marker_color=\"rgba(107,114,128,0.5)\", marker_line_width=0)\nfig.add_histogram(x=yrep_nb.var(axis=-1), name=\"negative binomial\", nbinsx=50,\n                  marker_color=\"rgba(30,58,138,0.5)\", marker_line_width=0)\nfig.add_vline(x=float(y.var()), line_color=\"#0284C7\", line_width=2,\n              annotation_text=\"observed\", annotation_position=\"top right\")\nfig.update_layout(barmode=\"overlay\", template=\"simple_white\", height=340,\n                  margin=dict(l=10, r=10, t=30, b=10), font_family=\"Inter\",\n                  xaxis_title=\"variance of replicated data\", yaxis_title=\"draws\",\n                  legend=dict(orientation=\"h\", y=1.12))\nfig"
+  },
+  {
+    "objectID": "blog/posts/posterior-predictive/index.html#the-same-check-in-arviz",
+    "href": "blog/posts/posterior-predictive/index.html#the-same-check-in-arviz",
+    "title": "Posterior predictive checks that actually catch problems",
+    "section": "The same check in ArviZ",
+    "text": "The same check in ArviZ\naz.plot_ppc overlays the distribution of each replicated data set on the observed one, which shows the misfit at a glance: the Poisson replicates are too narrow and have too few zeros.\n\nimport arviz as az\n\nidata = az.from_numpyro(mcmc_pois, posterior_predictive={\"y\": yrep_pois})\naz.plot_ppc(idata, num_pp_samples=100)"
+  },
+  {
+    "objectID": "blog/posts/posterior-predictive/index.html#takeaways",
+    "href": "blog/posts/posterior-predictive/index.html#takeaways",
+    "title": "Posterior predictive checks that actually catch problems",
+    "section": "Takeaways",
+    "text": "Takeaways\n\nChoose test statistics the model does not fit directly. Checking the mean of a model with a mean parameter tells you almost nothing.\nFor count data, check the variance, the share of zeros and the extremes.\nA failed check says what to change: here, a likelihood that allows more spread. Then check the new model the same way."
+  },
+  {
+    "objectID": "blog/posts/prior-predictive/index.html",
+    "href": "blog/posts/prior-predictive/index.html",
+    "title": "Prior predictive simulation before you see the data",
+    "section": "",
+    "text": "Mads Chr. Hansen\n\n\nHome\nAbout\nPublications\nBlog\nCV\nDA"
+  },
+  {
+    "objectID": "blog/posts/prior-predictive/index.html#the-setup",
+    "href": "blog/posts/prior-predictive/index.html#the-setup",
+    "title": "Prior predictive simulation before you see the data",
+    "section": "The setup",
+    "text": "The setup\nWe want to model daily visits to a small website as a function of the advertising spend that day (in thousands of kroner, centred). A Poisson regression with a log link is the natural first model:\n\n\\text{visits}_i \\sim \\mathrm{Poisson}(\\lambda_i), \\qquad \\log \\lambda_i = \\alpha + \\beta\\, x_i .\n\nWhat we know before seeing data: a typical day has a few hundred visits, and a thousand kroner more or less in ads changes that by maybe tens of percent, not by orders of magnitude."
+  },
+  {
+    "objectID": "blog/posts/prior-predictive/index.html#uninformative-priors",
+    "href": "blog/posts/prior-predictive/index.html#uninformative-priors",
+    "title": "Prior predictive simulation before you see the data",
+    "section": "“Uninformative” priors",
+    "text": "“Uninformative” priors\nA common default is wide normals, \\alpha, \\beta \\sim \\mathcal{N}(0, 10). Let’s see what visit counts these priors imply.\n\nimport numpy as np\nimport jax\nimport jax.numpy as jnp\nimport numpyro\nimport numpyro.distributions as dist\nfrom numpyro.infer import Predictive\n\nx = jnp.linspace(-2, 2, 30)\n\ndef model(x, alpha_sd, alpha_mu, beta_sd, y=None):\n    alpha = numpyro.sample(\"alpha\", dist.Normal(alpha_mu, alpha_sd))\n    beta = numpyro.sample(\"beta\", dist.Normal(0, beta_sd))\n    lam = jnp.exp(jnp.clip(alpha + beta * x, max=60))\n    numpyro.sample(\"visits\", dist.Poisson(lam), obs=y)\n\ndef prior_draws(**priors):\n    pred = Predictive(model, num_samples=2000)(jax.random.PRNGKey(0), x=x, **priors)\n    return np.asarray(pred[\"visits\"], dtype=float)\n\nwide = prior_draws(alpha_mu=0.0, alpha_sd=10.0, beta_sd=10.0)"
+  },
+  {
+    "objectID": "blog/posts/prior-predictive/index.html#thinking-on-the-outcome-scale",
+    "href": "blog/posts/prior-predictive/index.html#thinking-on-the-outcome-scale",
+    "title": "Prior predictive simulation before you see the data",
+    "section": "Thinking on the outcome scale",
+    "text": "Thinking on the outcome scale\nOn the log scale, “a few hundred visits” is \\log 300 \\approx 5.7, and a factor of two either way is about \\pm 0.7. A 30% change per thousand kroner is \\beta \\approx 0.26. So:\n\n\\alpha \\sim \\mathcal{N}(5.7,\\, 0.5), \\qquad \\beta \\sim \\mathcal{N}(0,\\, 0.2).\n\n\ninformed = prior_draws(alpha_mu=5.7, alpha_sd=0.5, beta_sd=0.2)\n\nimport polars as pl\n\ndef describe(name, d):\n    q = np.quantile(d, [0.05, 0.5, 0.95])\n    return {\"priors\": name, \"5%\": f\"{q[0]:,.0f}\", \"median\": f\"{q[1]:,.0f}\", \"95%\": f\"{q[2]:,.3g}\",\n            \"share of days with 0 visits\": f\"{(d == 0).mean():.0%}\",\n            \"share above 1 million\": f\"{(d &gt; 1e6).mean():.0%}\"}\n\npl.DataFrame([describe(\"N(0, 10)\", wide), describe(\"informed\", informed)])\n\n\nshape: (2, 6)\n\n\n\npriors\n5%\nmedian\n95%\nshare of days with 0 visits\nshare above 1 million\n\n\nstr\nstr\nstr\nstr\nstr\nstr\n\n\n\n\n\"N(0, 10)\"\n\"0\"\n\"1\"\n\"2.15e+09\"\n\"48%\"\n\"17%\"\n\n\n\"informed\"\n\"121\"\n\"302\"\n\"742\"\n\"0%\"\n\"0%\"\n\n\n\n\n\n\nWith the wide priors, roughly half the simulated days have no visits at all, and about one in six has more than a million. That is a model saying “I have no idea whether this site is dead or bigger than a national newspaper”. The informed priors keep almost every simulated day between about a hundred and a thousand visits.\n\nimport plotly.graph_objects as go\n\nfig = go.Figure()\nfor d, name, colour in [(wide, \"N(0, 10)\", \"rgba(107,114,128,0.45)\"),\n                        (informed, \"informed\", \"rgba(30,58,138,0.55)\")]:\n    fig.add_histogram(x=np.log10(d.ravel() + 1), name=name, nbinsx=80,\n                      histnorm=\"probability\", marker_color=colour, marker_line_width=0)\nfig.update_layout(barmode=\"overlay\", template=\"simple_white\", height=340,\n                  margin=dict(l=10, r=10, t=10, b=10), font_family=\"Inter\",\n                  xaxis_title=\"log10(simulated visits + 1)\", yaxis_title=\"share of draws\",\n                  legend=dict(orientation=\"h\", y=1.08))\nfig"
+  },
+  {
+    "objectID": "blog/posts/prior-predictive/index.html#takeaways",
+    "href": "blog/posts/prior-predictive/index.html#takeaways",
+    "title": "Prior predictive simulation before you see the data",
+    "section": "Takeaways",
+    "text": "Takeaways\n\nChoose priors on the scale where you have knowledge, which is usually the outcome, and translate them through the link function.\nSimulate from the prior and look at the result before you fit. It takes seconds and catches priors that put most of their mass on impossible data.\n“Uninformative” is not neutral. With a log link, wide priors carry strong and silly information about the scale of the data."
+  },
+  {
+    "objectID": "blog/posts/beta-binomial/index.html",
+    "href": "blog/posts/beta-binomial/index.html",
+    "title": "Beta-binomial from scratch: the conjugate warm-up",
+    "section": "",
+    "text": "Mads Chr. Hansen\n\n\nHome\nAbout\nPublications\nBlog\nCV\nDA"
+  },
+  {
+    "objectID": "blog/posts/beta-binomial/index.html#the-question",
+    "href": "blog/posts/beta-binomial/index.html#the-question",
+    "title": "Beta-binomial from scratch: the conjugate warm-up",
+    "section": "The question",
+    "text": "The question\nA new checkout page is shown to 40 visitors and 11 of them buy something. What is the conversion rate \\theta, and how sure can we be about it?"
+  },
+  {
+    "objectID": "blog/posts/beta-binomial/index.html#doing-it-by-hand",
+    "href": "blog/posts/beta-binomial/index.html#doing-it-by-hand",
+    "title": "Beta-binomial from scratch: the conjugate warm-up",
+    "section": "Doing it by hand",
+    "text": "Doing it by hand\nPut a \\mathrm{Beta}(a, b) prior on \\theta and observe y successes in n trials:\n\n\\theta \\sim \\mathrm{Beta}(a, b), \\qquad y \\mid \\theta \\sim \\mathrm{Binomial}(n, \\theta)\n\\quad\\Longrightarrow\\quad\n\\theta \\mid y \\sim \\mathrm{Beta}(a + y,\\; b + n - y).\n\nThe prior acts like a earlier successes and b earlier failures. A \\mathrm{Beta}(2, 8) prior says “conversion rates around 20% are typical, but I have only about ten visitors’ worth of evidence for that”.\n\nimport numpy as np\nfrom scipy import stats\n\na, b = 2.0, 8.0\nn, y = 40, 11\n\npost = stats.beta(a + y, b + n - y)\nprint(f\"Posterior: Beta({a + y:.0f}, {b + n - y:.0f})\")\nprint(f\"Mean {post.mean():.3f}, 94% interval [{post.ppf(0.03):.3f}, {post.ppf(0.97):.3f}]\")\n\nPosterior: Beta(13, 37)\nMean 0.260, 94% interval [0.153, 0.383]\n\n\nThe posterior mean, (a + y)/(a + b + n) = 13/50 = 0.26, sits between the prior mean (0.20) and the raw rate (11/40 = 0.275). The data outweigh the prior four to one, so the estimate moves most of the way towards the data."
+  },
+  {
+    "objectID": "blog/posts/beta-binomial/index.html#the-same-model-in-numpyro",
+    "href": "blog/posts/beta-binomial/index.html#the-same-model-in-numpyro",
+    "title": "Beta-binomial from scratch: the conjugate warm-up",
+    "section": "The same model in NumPyro",
+    "text": "The same model in NumPyro\n\nimport jax\nimport numpyro\nimport numpyro.distributions as dist\nfrom numpyro.infer import MCMC, NUTS\n\ndef model(n, y=None):\n    theta = numpyro.sample(\"theta\", dist.Beta(a, b))\n    numpyro.sample(\"y\", dist.Binomial(n, theta), obs=y)\n\nmcmc = MCMC(NUTS(model), num_warmup=1000, num_samples=2000, num_chains=4,\n            chain_method=\"sequential\", progress_bar=False)\nmcmc.run(jax.random.PRNGKey(1), n=n, y=y)\ndraws = np.asarray(mcmc.get_samples()[\"theta\"])"
+  },
+  {
+    "objectID": "blog/posts/beta-binomial/index.html#side-by-side",
+    "href": "blog/posts/beta-binomial/index.html#side-by-side",
+    "title": "Beta-binomial from scratch: the conjugate warm-up",
+    "section": "Side by side",
+    "text": "Side by side\n\nimport polars as pl\n\nlo, hi = np.quantile(draws, [0.03, 0.97])\npl.DataFrame({\n    \"method\": [\"analytic\", \"NUTS\"],\n    \"mean\": [round(post.mean(), 4), round(draws.mean(), 4)],\n    \"sd\": [round(post.std(), 4), round(draws.std(), 4)],\n    \"3%\": [round(post.ppf(0.03), 4), round(lo, 4)],\n    \"97%\": [round(post.ppf(0.97), 4), round(hi, 4)],\n})\n\n\nshape: (2, 5)\n\n\n\nmethod\nmean\nsd\n3%\n97%\n\n\nstr\nf64\nf64\nf64\nf64\n\n\n\n\n\"analytic\"\n0.26\n0.0614\n0.1532\n0.3831\n\n\n\"NUTS\"\n0.2596\n0.0628\n0.1505\n0.3851\n\n\n\n\n\n\n\nimport plotly.graph_objects as go\n\ngrid = np.linspace(0, 0.7, 400)\nfig = go.Figure()\nfig.add_histogram(x=draws, histnorm=\"probability density\", nbinsx=60, name=\"NUTS draws\",\n                  marker_color=\"rgba(30,58,138,0.25)\", marker_line_width=0)\nfig.add_scatter(x=grid, y=stats.beta(a, b).pdf(grid), name=\"prior\",\n                line=dict(color=\"#0284C7\", dash=\"dash\"))\nfig.add_scatter(x=grid, y=post.pdf(grid), name=\"analytic posterior\",\n                line=dict(color=\"#1E3A8A\", width=2.5))\nfig.update_layout(template=\"simple_white\", height=340, margin=dict(l=10, r=10, t=10, b=10),\n                  xaxis_title=\"conversion rate θ\", font_family=\"Inter\",\n                  legend=dict(orientation=\"h\", y=1.08))\nfig"
+  },
+  {
+    "objectID": "blog/posts/beta-binomial/index.html#takeaways",
+    "href": "blog/posts/beta-binomial/index.html#takeaways",
+    "title": "Beta-binomial from scratch: the conjugate warm-up",
+    "section": "Takeaways",
+    "text": "Takeaways\n\nConjugacy gives the posterior in one line, and it shows what the prior is worth: a + b pseudo-observations.\nNUTS reproduces the analytic mean, sd and interval to two or three decimals. The small differences are Monte Carlo error.\nWhen the sampler matches a model you can solve by hand, you can trust it more on models you can’t."
   }
 ]
