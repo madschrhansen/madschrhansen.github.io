@@ -331,3 +331,30 @@ h1.title { font-weight: 400; font-size: clamp(40px, 4.4vw, 60px); line-height: 1
   .site-header .r-nav { padding-left: 32px; padding-right: 32px; }
   .site-footer .r-foot { padding-left: 32px; padding-right: 32px; }
 }
+
+/* ---- phones and tablets ---- */
+.mock .r-drop-pad { padding-top: 100px; }
+@media (max-width: 1023px) {
+  .mock .r-drop-pad { padding-top: 16px; }
+  .mock .r-hmc { aspect-ratio: 3 / 2; }
+}
+@media (max-width: 640px) {
+  /* header: brand and buttons on one row, links below */
+  .site-header .r-nav { position: relative; padding: 12px 20px 10px; gap: 6px; }
+  .site-header .r-brand { min-height: 36px; font-size: 20px; }
+  .site-header .r-links { width: 100%; flex-wrap: nowrap; gap: 20px; overflow-x: auto; scrollbar-width: none; }
+  .site-header .r-links > a { padding: 6px 0; white-space: nowrap; }
+  .site-header .r-tools { position: absolute; top: 12px; right: 20px; gap: 6px; }
+  .site-header .r-round { height: 36px; min-width: 36px; padding: 0 10px; font-size: 12px; }
+  /* headlines flow as one paragraph instead of forced lines */
+  .mock .r-line, .mock .r-line > span { display: inline; }
+  .mock .r-line > span { animation: r-fade 520ms ease-out both; }
+  .mock .r-hero .r-section, .mock .r-hero > .r-wrap { padding-top: 40px !important; padding-bottom: 56px !important; }
+  .mock .r-statement { font-size: 44px; }
+  .mock .r-hmc { aspect-ratio: 4 / 3; margin-top: 8px; }
+}
+@media (max-width: 700px) {
+  /* posts: Quarto's grid already adds a 24px gutter; pull it out to the 20px page edge */
+  body:not(.mock-body) #quarto-content.page-columns { padding: 32px 0 64px; margin: 0 -4px; }
+  body { overflow-x: clip; }
+}
