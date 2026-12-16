@@ -110,3 +110,16 @@ document.querySelectorAll('[data-thumb]').forEach(function (el) {
   var t = document.querySelector('#thumb-defs template[data-key="' + el.getAttribute('data-thumb') + '"]');
   if (t) { el.innerHTML = t.innerHTML; el.style.height = ''; }
 });
+
+// phone menu toggle
+(function () {
+  var btn = document.getElementById('menu-toggle');
+  if (!btn) return;
+  var nav = btn.closest('.r-nav');
+  function set(open) { nav.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  btn.addEventListener('click', function (e) { e.stopPropagation(); set(!nav.classList.contains('is-open')); });
+  nav.querySelectorAll('.r-links > a').forEach(function (a) { a.addEventListener('click', function () { set(false); }); });
+  document.addEventListener('click', function (e) { if (!nav.contains(e.target)) set(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { set(false); btn.focus(); } });
+  window.addEventListener('resize', function () { if (window.innerWidth > 640) set(false); });
+})();
