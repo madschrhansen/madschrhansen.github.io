@@ -250,3 +250,85 @@
   if (reduce.addEventListener) reduce.addEventListener('change', start);
   start();
 })();
+
+// Series section: a forecast fan. The history is drawn once; simulated future
+// paths then leave the forecast origin one at a time and settle into a band.
+// Same line weights as the hero sampler; no text.
+(function () {
+  var box = document.querySelector('[data-fan]');
+  if (!box) return;
+  var cv = box.querySelector('canvas'), ctx = cv.getContext('2d');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var seed = 11; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  function norm() { var u = rnd() || 1e-9, v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2831853 * v); }
+  var NH = 48, NF = 30, PER = 12, AMP = 1.0, DR = 0.05, SL = 0.1, SO = 0.15;
+  function season(t) { return AMP * Math.sin(6.2831853 * t / PER); }
+  var hist = [], lvl = 0;
+  for (var t = 0; t < NH; t++) { lvl += DR + SL * norm(); hist.push(lvl + season(t) + SO * norm()); }
+  var last = lvl;
+  function path() {
+    var p = [hist[NH - 1]], l = last;
+    for (var h = 1; h <= NF; h++) { l += DR + SL * norm(); p.push(l + season(NH - 1 + h) + SO * norm()); }
+    return p;
+  }
+  var W = 0, H = 0, PAD = 10;
+  function px(i) { return i / (NH + NF - 1) * W; }
+  function py(v) { return PAD + (hi - v) / (hi - lo) * (H - 2 * PAD); }
+  var col = {};
+  function colours() { var s = getComputedStyle(document.documentElement);
+    col.post = s.getPropertyValue('--post').trim() || '#1E3A8A'; col.prior = s.getPropertyValue('--prior').trim() || '#0284C7';
+    col.ink = s.getPropertyValue('--ink').trim() || '#0F172A'; col.line = s.getPropertyValue('--line').trim() || '#CBD5E1'; }
+  function resize() { var r = box.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); ctx.setTransform(d, 0, 0, d, 0, 0); }
+  // 50% and 90% bands of the forecast, from the model itself
+  function band(z) {
+    var up = [], dn = [];
+    for (var h = 0; h <= NF; h++) { var m = last + DR * h + season(NH - 1 + h), s = Math.sqrt(SL * SL * h + (h ? SO * SO : 0)); up.push(m + z * s); dn.push(m - z * s); }
+    return [up, dn];
+  }
+  var B50 = band(0.674), B90 = band(1.645), B99 = band(2.8);
+  var lo = Infinity, hi = -Infinity;
+  hist.concat(B99[0], B99[1]).forEach(function (v) { lo = Math.min(lo, v); hi = Math.max(hi, v); });
+  function line(pts, off, n) { ctx.beginPath(); for (var i = 0; i < n; i++) ctx[i ? 'lineTo' : 'moveTo'](px(off + i), py(pts[i])); }
+  var MAX = 70, done = [], cur = null, k = 0, bandA = 0;
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineWidth = 1; ctx.strokeStyle = col.line; ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.moveTo(0, H - 0.5); ctx.lineTo(W, H - 0.5); ctx.stroke();
+    ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(px(NH - 1), 0); ctx.lineTo(px(NH - 1), H); ctx.stroke(); ctx.setLineDash([]);
+    [[B90, 0.10], [B50, 0.14]].forEach(function (b) {
+      ctx.globalAlpha = b[1] * bandA; ctx.fillStyle = col.post; ctx.beginPath();
+      b[0][0].forEach(function (v, h) { ctx[h ? 'lineTo' : 'moveTo'](px(NH - 1 + h), py(v)); });
+      for (var h = NF; h >= 0; h--) ctx.lineTo(px(NH - 1 + h), py(b[0][1][h])); ctx.closePath(); ctx.fill();
+    });
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = col.post;
+    var n = done.length;
+    done.forEach(function (p, i) { ctx.globalAlpha = 0.16 * (n > MAX * 0.8 ? 0.3 + 0.7 * i / n : 1); ctx.lineWidth = 1.5; line(p, NH - 1, p.length); ctx.stroke(); });
+    if (cur) { ctx.globalAlpha = 1; ctx.lineWidth = 2.5; line(cur, NH - 1, k); ctx.stroke();
+      var e = cur[k - 1]; ctx.fillStyle = col.post; ctx.beginPath(); ctx.arc(px(NH - 2 + k), py(e), 5, 0, 6.2832); ctx.fill(); }
+    ctx.globalAlpha = 1; ctx.strokeStyle = col.ink; ctx.lineWidth = 2.5; line(hist, 0, NH); ctx.stroke();
+    ctx.fillStyle = col.ink; ctx.beginPath(); ctx.arc(px(NH - 1), py(hist[NH - 1]), 5, 0, 6.2832); ctx.fill();
+  }
+  var running = false, visible = false, raf = 0;
+  function tick() {
+    raf = 0; if (!running) return;
+    if (visible && !document.hidden) {
+      if (!cur) { cur = path(); k = 1; }
+      k += done.length < 6 ? 1 : 3;
+      if (k > cur.length) { k = cur.length; done.push(cur); if (done.length > MAX) done.shift(); cur = null; }
+      bandA = Math.min(1, done.length / 25);
+      frame();
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  function start() {
+    colours(); resize(); if (raf) cancelAnimationFrame(raf);
+    if (reduce.matches) { running = false; done = []; for (var i = 0; i < 50; i++) done.push(path()); cur = null; bandA = 1; frame(); return; }
+    running = true; raf = requestAnimationFrame(tick);
+  }
+  new MutationObserver(function () { colours(); frame(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(box); else visible = true;
+  window.addEventListener('resize', function () { resize(); frame(); });
+  if (reduce.addEventListener) reduce.addEventListener('change', start);
+  start(); frame();
+})();
