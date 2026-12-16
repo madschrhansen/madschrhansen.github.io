@@ -1,6 +1,6 @@
 ---
 title: "Publikationer"
-description: "Artikler af Mads Christian Hansen i anvendt sandsynlighedsregning: stationære og kvasistationære fordelinger for Markov-kæder i kontinuert tid og stokastiske reaktionsnetværk."
+description: "Artikler, specialer og projekter af Mads Christian Hansen, fra anvendt sandsynlighedsregning og stokastiske reaktionsnetværk til geometri og videnskabelig beregning."
 page-layout: custom
 title-block-style: none
 body-classes: mock-body
@@ -13,8 +13,8 @@ lang: da
 <section class="r-section" aria-labelledby="pubs-h" style="padding-bottom: 48px">
 <div class="r-wrap" style="display: flex; flex-direction: column; gap: 28px; max-width: 1200px">
 <span class="r-label r-enter" style="--d: 0ms">Forskning</span>
-<h1 id="pubs-h" class="r-h1"><span class="r-line"><span>Artikler i anvendt</span></span> <span class="r-line"><span>sandsynlighedsregning</span></span></h1>
-<p class="r-lead r-enter" style="max-width: 640px">Fagfællebedømte artikler, konferencebidrag og preprints. Fuld liste på <a class="r-link-inline" href="https://scholar.google.com/citations?user=tW1IiNUAAAAJ">Google Scholar</a>.</p>
+<h1 id="pubs-h" class="r-h1"><span class="r-line"><span>Artikler, specialer</span></span> <span class="r-line"><span>og projekter</span></span></h1>
+<p class="r-lead r-enter" style="max-width: 640px">Fagfællebedømte artikler og preprints i anvendt sandsynlighedsregning samt specialer og projekter fra matematik og videnskabelig beregning. Alle artikler findes også på <a class="r-link-inline" href="https://scholar.google.com/citations?user=tW1IiNUAAAAJ">Google Scholar</a>.</p>
 </div>
 </section>
 <section class="r-surface r-section" style="padding-top: 56px">
