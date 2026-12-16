@@ -47,12 +47,24 @@
       while (dots.childNodes.length > k) dots.removeChild(dots.lastChild);
       for (var i = dots.childNodes.length; i < k; i++) {
         var c = document.createElementNS(ns, 'circle');
-        c.setAttribute('cx', xOf(DATA[i])); c.setAttribute('cy', '318'); c.setAttribute('r', '4.5');
+        c.setAttribute('cx', xOf(DATA[i])); c.setAttribute('cy', '318');
         if (animateLast && i === k - 1) c.setAttribute('class', 'r-drop');
         dots.appendChild(c);
       }
-      Array.prototype.forEach.call(dots.childNodes, function (c, i) { c.setAttribute('fill-opacity', i === k - 1 ? '1' : '0.35'); });
+      sizeDots();
     }
+    // keep dots the same on-screen size as the hero sampler (2.1px samples,
+    // 5px for the newest), whatever width the SVG is drawn at
+    function sizeDots() {
+      var w = svg.getBoundingClientRect().width, u = w ? 600 / w : 1, n = dots.childNodes.length;
+      Array.prototype.forEach.call(dots.childNodes, function (c, i) {
+        var last = i === n - 1;
+        c.setAttribute('r', ((last ? 5 : 2.1) * u).toFixed(2));
+        c.setAttribute('fill-opacity', last ? '1' : '0.6');
+        c.style.fill = last ? 'var(--post)' : '';
+      });
+    }
+    window.addEventListener('resize', sizeDots);
     var timer = null, raf = null, visible = true;
     function stepTo(k) {
       var from = shown, t0 = performance.now();

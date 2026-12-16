@@ -36,12 +36,12 @@ listing:
 <div style="grid-column: span 5; display: flex; flex-direction: column; gap: 24px; align-items: flex-start"><p class="r-lead">Start with what you believe, let the data speak, and keep the uncertainty in the answer. That is the whole method, and every post here applies it to a real problem.</p><a class="r-link" href="/bayesian.html">Read what I mean by Bayesian, 3 min</a></div>
 <div class="r-demo" data-demo style="grid-column: 7 / span 6">
 <svg role="img" aria-label="A wide prior narrows into a sharp posterior as observations arrive" viewBox="0 0 600 330">
-<line x1="0" y1="300" x2="600" y2="300" style="stroke: var(--line)"></line>
-<line x1="368.6" y1="20" x2="368.6" y2="300" stroke-dasharray="2 5" style="stroke: var(--line)"></line>
-<path data-prior fill="none" stroke-width="2" stroke-dasharray="6 6" style="stroke: var(--prior)"></path>
-<path data-ghost fill="none" stroke-width="1.2" stroke-opacity="0.24" style="stroke: var(--post)"></path><path data-ghost fill="none" stroke-width="1.2" stroke-opacity="0.18" style="stroke: var(--post)"></path><path data-ghost fill="none" stroke-width="1.2" stroke-opacity="0.12" style="stroke: var(--post)"></path><path data-ghost fill="none" stroke-width="1.2" stroke-opacity="0.06" style="stroke: var(--post)"></path>
+<line x1="0" y1="300" x2="600" y2="300" stroke-width="1" vector-effect="non-scaling-stroke" style="stroke: var(--line)"></line>
+<line x1="368.6" y1="20" x2="368.6" y2="300" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="2 5" style="stroke: var(--line)"></line>
+<path data-prior fill="none" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="3 5" style="stroke: var(--prior)"></path>
+<path data-ghost fill="none" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-opacity="0.24" style="stroke: var(--post)"></path><path data-ghost fill="none" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-opacity="0.18" style="stroke: var(--post)"></path><path data-ghost fill="none" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-opacity="0.12" style="stroke: var(--post)"></path><path data-ghost fill="none" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-opacity="0.06" style="stroke: var(--post)"></path>
 <path data-fill fill-opacity="0.12" style="fill: var(--post)"></path>
-<path data-post fill="none" stroke-width="3" stroke-linejoin="round" style="stroke: var(--post)"></path>
+<path data-post fill="none" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" style="stroke: var(--post)"></path>
 <g data-dots style="fill: var(--ink)"></g>
 </svg>
 </div>
