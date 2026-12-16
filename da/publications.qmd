@@ -10,140 +10,62 @@ lang: da
 ::: {.mock}
 
 ```{=html}
-<section style="max-width: 920px; margin: 0 auto; padding: 72px 32px; display: flex; flex-direction: column; gap: 32px">
-<div style="display: flex; flex-direction: column; gap: 14px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase">Forskning</p>
-<h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 52px; line-height: 1.1">Publikationer</h1>
-<p style="margin: 0; font-size: 17px; line-height: 1.6; color: var(--body)">Fagfællebedømte artikler, konferencebidrag og preprints. Fuld liste på <a href="https://scholar.google.com/citations?user=tW1IiNUAAAAJ" style="color: var(--post)">Google Scholar</a>.</p>
+<section class="r-section" aria-labelledby="pubs-h" style="padding-bottom: 48px">
+<div class="r-wrap" style="display: flex; flex-direction: column; gap: 28px; max-width: 1200px">
+<span class="r-label r-enter" style="--d: 0ms">Forskning</span>
+<h1 id="pubs-h" class="r-h1"><span class="r-line"><span>Artikler i anvendt</span></span> <span class="r-line"><span>sandsynlighedsregning</span></span></h1>
+<p class="r-lead r-enter" style="max-width: 640px">Fagfællebedømte artikler, konferencebidrag og preprints. Fuld liste på <a class="r-link-inline" href="https://scholar.google.com/citations?user=tW1IiNUAAAAJ">Google Scholar</a>.</p>
 </div>
-<div style="display: flex; flex-wrap: wrap; gap: 8px">
-<button class="chip" data-filter="All" style="font: 500 14px Inter, sans-serif; padding: 10px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; background: var(--ink); color: var(--on-ink); border: 1px solid var(--ink)" type="button">Alle</button>
-<button class="chip" data-filter="Journal" style="font: 500 14px Inter, sans-serif; padding: 10px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; background: var(--surface); color: var(--ink); border: 1px solid var(--line)" type="button">Tidsskrift</button>
-<button class="chip" data-filter="Preprint" style="font: 500 14px Inter, sans-serif; padding: 10px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; background: var(--surface); color: var(--ink); border: 1px solid var(--line)" type="button">Preprint</button>
-<button class="chip" data-filter="Thesis" style="font: 500 14px Inter, sans-serif; padding: 10px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; background: var(--surface); color: var(--ink); border: 1px solid var(--line)" type="button">Afhandling</button><button class="chip" data-filter="Project" style="font: 500 14px Inter, sans-serif; padding: 10px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; background: var(--surface); color: var(--ink); border: 1px solid var(--line)" type="button">Projekt</button>
-</div>
-<div style="display: flex; flex-direction: column">
-<article data-kind="Preprint" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--muted); padding-top: 4px">2026</span>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--prior)">Preprint</span>
-<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.3">Quasi-stationary distributions on ℕ</h2>
-<span style="font-size: 15px; color: var(--muted)">C. Wiuf, C. Xu, M. C. Hansen · <em>arXiv preprint</em></span>
-<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
-<a href="https://arxiv.org/abs/2612.12956" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">arXiv</a>
-</div>
-</div>
+</section>
+<section class="r-surface r-section" style="padding-top: 56px">
+<div class="r-wrap" style="display: flex; flex-direction: column; gap: 32px">
+<div class="chip-row-pubs"><button class="chip" data-filter="All" type="button" style="font: 500 14px Inter, sans-serif; padding: 8px 14px; min-height: 40px; border-radius: 999px; cursor: pointer; background: var(--ink); color: var(--bg); border: 1px solid var(--ink)">Alle</button><button class="chip" data-filter="Journal" type="button" style="font: 500 14px Inter, sans-serif; padding: 8px 14px; min-height: 40px; border-radius: 999px; cursor: pointer; background: var(--surface); color: var(--ink); border: 1px solid var(--rule)">Tidsskrift</button><button class="chip" data-filter="Preprint" type="button" style="font: 500 14px Inter, sans-serif; padding: 8px 14px; min-height: 40px; border-radius: 999px; cursor: pointer; background: var(--surface); color: var(--ink); border: 1px solid var(--rule)">Preprint</button><button class="chip" data-filter="Thesis" type="button" style="font: 500 14px Inter, sans-serif; padding: 8px 14px; min-height: 40px; border-radius: 999px; cursor: pointer; background: var(--surface); color: var(--ink); border: 1px solid var(--rule)">Afhandling</button><button class="chip" data-filter="Project" type="button" style="font: 500 14px Inter, sans-serif; padding: 8px 14px; min-height: 40px; border-radius: 999px; cursor: pointer; background: var(--surface); color: var(--ink); border: 1px solid var(--rule)">Projekt</button></div>
+<div class="r-pubs">
+<article class="r-pub" data-kind="Preprint">
+<span class="y">2026</span>
+<div class="b"><span class="k">Preprint</span><h2>Quasi-stationary distributions on ℕ</h2><span class="m">C. Wiuf, C. Xu, <strong>M. C. Hansen</strong> · <em>arXiv preprint</em></span><span class="l"><a class="r-link" href="https://arxiv.org/abs/2612.12956" rel="noopener" target="_blank">arXiv</a></span></div>
 </article>
-<article data-kind="Journal" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--muted); padding-top: 4px">2025</span>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--prior)">Tidsskrift</span>
-<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.3">Stationary measures of continuous-time Markov chains with applications to stochastic reaction networks</h2>
-<span style="font-size: 15px; color: var(--muted)">M. C. Hansen, C. Wiuf, C. Xu · <em>Advances in Applied Probability 57(3), 1031–1067</em></span>
-<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
-<a href="https://doi.org/10.1017/apr.2024.70" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">Tidsskrift</a>
-<a href="https://doi.org/10.1017/apr.2024.70" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">DOI</a>
-<a href="https://arxiv.org/abs/2312.06186" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">arXiv</a>
-</div>
-</div>
+<article class="r-pub" data-kind="Journal">
+<span class="y">2025</span>
+<div class="b"><span class="k">Tidsskrift</span><h2>Stationary measures of continuous-time Markov chains with applications to stochastic reaction networks</h2><span class="m"><strong>M. C. Hansen</strong>, C. Wiuf, C. Xu · <em>Advances in Applied Probability 57(3), 1031–1067</em></span><span class="l"><a class="r-link" href="https://doi.org/10.1017/apr.2024.70" rel="noopener" target="_blank">Tidsskrift</a><a class="r-link" href="https://doi.org/10.1017/apr.2024.70" rel="noopener" target="_blank">DOI</a><a class="r-link" href="https://arxiv.org/abs/2312.06186" rel="noopener" target="_blank">arXiv</a></span></div>
 </article>
-<article data-kind="Journal" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--muted); padding-top: 4px">2024</span>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--prior)">Tidsskrift</span>
-<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.3">The asymptotic tails of limit distributions of continuous-time Markov chains</h2>
-<span style="font-size: 15px; color: var(--muted)">C. Xu, M. C. Hansen, C. Wiuf · <em>Advances in Applied Probability 56(2), 693–734</em></span>
-<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
-<a href="https://www.cambridge.org/core/journals/advances-in-applied-probability/article/abs/asymptotic-tails-of-limit-distributions-of-continuoustime-markov-chains/A2126D5E4A476E5DFF1E94DE0D65ADAB" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">Tidsskrift</a>
-<a href="https://doi.org/10.1017/apr.2023.42" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">DOI</a>
-<a href="https://arxiv.org/abs/2007.11390" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">arXiv</a>
-</div>
-</div>
+<article class="r-pub" data-kind="Journal">
+<span class="y">2024</span>
+<div class="b"><span class="k">Tidsskrift</span><h2>The asymptotic tails of limit distributions of continuous-time Markov chains</h2><span class="m">C. Xu, <strong>M. C. Hansen</strong>, C. Wiuf · <em>Advances in Applied Probability 56(2), 693–734</em></span><span class="l"><a class="r-link" href="https://www.cambridge.org/core/journals/advances-in-applied-probability/article/abs/asymptotic-tails-of-limit-distributions-of-continuoustime-markov-chains/A2126D5E4A476E5DFF1E94DE0D65ADAB" rel="noopener" target="_blank">Tidsskrift</a><a class="r-link" href="https://doi.org/10.1017/apr.2023.42" rel="noopener" target="_blank">DOI</a><a class="r-link" href="https://arxiv.org/abs/2007.11390" rel="noopener" target="_blank">arXiv</a></span></div>
 </article>
-<article data-kind="Journal" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--muted); padding-top: 4px">2023</span>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--prior)">Tidsskrift</span>
-<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.3">Full classification of dynamics for one-dimensional continuous-time Markov chains with polynomial transition rates</h2>
-<span style="font-size: 15px; color: var(--muted)">C. Xu, M. C. Hansen, C. Wiuf · <em>Advances in Applied Probability 55(1), 321–355</em></span>
-<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
-<a href="https://resolve.cambridge.org/core/journals/advances-in-applied-probability/article/full-classification-of-dynamics-for-onedimensional-continuoustime-markov-chains-with-polynomial-transition-rates/E94F590AA003981FDED8AA5CD22CDD1A" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">Tidsskrift</a>
-<a href="https://doi.org/10.1017/apr.2022.20" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">DOI</a>
-<a href="https://arxiv.org/abs/2006.10548" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">arXiv</a>
-</div>
-</div>
+<article class="r-pub" data-kind="Journal">
+<span class="y">2023</span>
+<div class="b"><span class="k">Tidsskrift</span><h2>Full classification of dynamics for one-dimensional continuous-time Markov chains with polynomial transition rates</h2><span class="m">C. Xu, <strong>M. C. Hansen</strong>, C. Wiuf · <em>Advances in Applied Probability 55(1), 321–355</em></span><span class="l"><a class="r-link" href="https://resolve.cambridge.org/core/journals/advances-in-applied-probability/article/full-classification-of-dynamics-for-onedimensional-continuoustime-markov-chains-with-polynomial-transition-rates/E94F590AA003981FDED8AA5CD22CDD1A" rel="noopener" target="_blank">Tidsskrift</a><a class="r-link" href="https://doi.org/10.1017/apr.2022.20" rel="noopener" target="_blank">DOI</a><a class="r-link" href="https://arxiv.org/abs/2006.10548" rel="noopener" target="_blank">arXiv</a></span></div>
 </article>
-<article data-kind="Journal" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--muted); padding-top: 4px">2022</span>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--prior)">Tidsskrift</span>
-<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.3">Structural classification of continuous-time Markov chains with applications</h2>
-<span style="font-size: 15px; color: var(--muted)">C. Xu, M. C. Hansen, C. Wiuf · <em>Stochastics 94(7), 1003–1030</em></span>
-<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
-<a href="https://doi.org/10.1080/17442508.2021.2017937" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">Tidsskrift</a>
-<a href="https://doi.org/10.1080/17442508.2021.2017937" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">DOI</a>
-<a href="https://arxiv.org/abs/2006.09802" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">arXiv</a>
-</div>
-</div>
+<article class="r-pub" data-kind="Journal">
+<span class="y">2022</span>
+<div class="b"><span class="k">Tidsskrift</span><h2>Structural classification of continuous-time Markov chains with applications</h2><span class="m">C. Xu, <strong>M. C. Hansen</strong>, C. Wiuf · <em>Stochastics 94(7), 1003–1030</em></span><span class="l"><a class="r-link" href="https://doi.org/10.1080/17442508.2021.2017937" rel="noopener" target="_blank">Tidsskrift</a><a class="r-link" href="https://doi.org/10.1080/17442508.2021.2017937" rel="noopener" target="_blank">DOI</a><a class="r-link" href="https://arxiv.org/abs/2006.09802" rel="noopener" target="_blank">arXiv</a></span></div>
 </article>
-<article data-kind="Journal" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--muted); padding-top: 4px">2020</span>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--prior)">Tidsskrift</span>
-<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.3">Existence of a unique quasi-stationary distribution in stochastic reaction networks</h2>
-<span style="font-size: 15px; color: var(--muted)">M. C. Hansen, C. Wiuf · <em>Electronic Journal of Probability 25, 1–30</em></span>
-<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
-<a href="https://doi.org/10.1214/20-EJP445" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">Tidsskrift</a>
-<a href="https://doi.org/10.1214/20-EJP445" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">DOI</a>
-<a href="https://arxiv.org/abs/1808.06833" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">arXiv</a>
-</div>
-</div>
+<article class="r-pub" data-kind="Journal">
+<span class="y">2020</span>
+<div class="b"><span class="k">Tidsskrift</span><h2>Existence of a unique quasi-stationary distribution in stochastic reaction networks</h2><span class="m"><strong>M. C. Hansen</strong>, C. Wiuf · <em>Electronic Journal of Probability 25, 1–30</em></span><span class="l"><a class="r-link" href="https://doi.org/10.1214/20-EJP445" rel="noopener" target="_blank">Tidsskrift</a><a class="r-link" href="https://doi.org/10.1214/20-EJP445" rel="noopener" target="_blank">DOI</a><a class="r-link" href="https://arxiv.org/abs/1808.06833" rel="noopener" target="_blank">arXiv</a></span></div>
 </article>
-<article data-kind="Thesis" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--muted); padding-top: 4px">2018</span>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--prior)">Afhandling</span>
-<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.3">Quasi-stationary distributions in stochastic reaction networks</h2>
-<span style="font-size: 15px; color: var(--muted)">M. C. Hansen · <em>Ph.d.-afhandling, Institut for Matematiske Fag, Københavns Universitet</em></span>
-<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
-<a href="https://www.math.ku.dk/bibliotek/arkivet/phd-theses/omslag/phd18mch.pdf" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">PDF</a>
-</div>
-</div>
+<article class="r-pub" data-kind="Thesis">
+<span class="y">2018</span>
+<div class="b"><span class="k">Afhandling</span><h2>Quasi-stationary distributions in stochastic reaction networks</h2><span class="m"><strong>M. C. Hansen</strong> · <em>Ph.d.-afhandling, Institut for Matematiske Fag, Københavns Universitet</em></span><span class="l"><a class="r-link" href="https://www.math.ku.dk/bibliotek/arkivet/phd-theses/omslag/phd18mch.pdf" rel="noopener" target="_blank">PDF</a></span></div>
 </article>
-<article data-kind="Thesis" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--muted); padding-top: 4px">2015</span>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--prior)">Afhandling</span>
-<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.3">Diffusive transport in complex geometries</h2>
-<span style="font-size: 15px; color: var(--muted)">M. C. Hansen · <em>Speciale (MSc), University of Oxford</em></span>
-<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px"></div>
-</div>
-</article><article data-kind="Thesis" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--muted); padding-top: 4px">2013</span>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--prior)">Afhandling</span>
-<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.3">Teichmüller theory and dynamics</h2>
-<span style="font-size: 15px; color: var(--muted)">M. C. Hansen · <em>Speciale (cand.scient.), Københavns Universitet</em></span>
-<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px"></div>
-</div>
-</article><article data-kind="Project" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--muted); padding-top: 4px">2012</span>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--prior)">Projekt</span>
-<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.3">Morse theory on complex Grassmannians</h2>
-<span style="font-size: 15px; color: var(--muted)">M. C. Hansen · <em>Projekt på kandidatuddannelsen, Københavns Universitet</em></span>
-<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
-<a href="https://geotop.math.ku.dk/research/past_ag_theses_and_projects/ms-projects/Morse_Theory_on_Grassmannians.pdf/" rel="noopener" style="font-size: 13px; font-weight: 500; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface)" target="_blank">PDF</a></div>
-</div>
-</article><article data-kind="Thesis" style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 24px 0; border-top: 1px solid var(--rule)">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--muted); padding-top: 4px">2011</span>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--prior)">Afhandling</span>
-<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.3">Towards Seifert fibrations</h2>
-<span style="font-size: 15px; color: var(--muted)">M. C. Hansen · <em>Bachelorprojekt, Københavns Universitet</em></span>
-<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px"></div>
-</div>
+<article class="r-pub" data-kind="Thesis">
+<span class="y">2015</span>
+<div class="b"><span class="k">Afhandling</span><h2>Diffusive transport in complex geometries</h2><span class="m"><strong>M. C. Hansen</strong> · <em>Speciale (MSc), University of Oxford</em></span></div>
 </article>
+<article class="r-pub" data-kind="Thesis">
+<span class="y">2013</span>
+<div class="b"><span class="k">Afhandling</span><h2>Teichmüller theory and dynamics</h2><span class="m"><strong>M. C. Hansen</strong> · <em>Speciale (cand.scient.), Københavns Universitet</em></span></div>
+</article>
+<article class="r-pub" data-kind="Project">
+<span class="y">2012</span>
+<div class="b"><span class="k">Projekt</span><h2>Morse theory on complex Grassmannians</h2><span class="m"><strong>M. C. Hansen</strong> · <em>Projekt på kandidatuddannelsen, Københavns Universitet</em></span><span class="l"><a class="r-link" href="https://geotop.math.ku.dk/research/past_ag_theses_and_projects/ms-projects/Morse_Theory_on_Grassmannians.pdf/" rel="noopener" target="_blank">PDF</a></span></div>
+</article>
+<article class="r-pub" data-kind="Thesis">
+<span class="y">2011</span>
+<div class="b"><span class="k">Afhandling</span><h2>Towards Seifert fibrations</h2><span class="m"><strong>M. C. Hansen</strong> · <em>Bachelorprojekt, Københavns Universitet</em></span></div>
+</article>
+</div>
 </div>
 </section>
 ```

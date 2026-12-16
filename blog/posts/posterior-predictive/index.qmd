@@ -1,7 +1,7 @@
 ---
 title: "Posterior predictive checks that actually catch problems"
 description: "Choosing test statistics, reading PPC plots in ArviZ, and when to go back to the model."
-date: 2026-12-15
+date: 2026-11-25
 categories: [Model checking]
 image: /assets/social/posterior-predictive.png
 jupyter: python3

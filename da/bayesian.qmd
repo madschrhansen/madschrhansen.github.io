@@ -39,7 +39,7 @@ Det er hele idéen. Bayesiansk statistik gør det samme, bare omhyggeligt og med
 - **Likelihooden (grå linje)** er det, data siger alene.
 - **Posterioren (udfyldt kurve)** er den opdaterede forventning. Den ligger mellem de to, tættest på data, og den er smallere end prioren, fordi vi har lært noget.
 
-Dagens posterior bliver morgendagens prior. Efterhånden som der kommer flere data, bliver kurven smallere, og startgættet betyder mindre og mindre. Derfor står der på forsiden: *opdaterer overbevisninger, ét datasæt ad gangen*.
+Dagens posterior bliver morgendagens prior. Efterhånden som der kommer flere data, bliver kurven smallere, og startgættet betyder mindre og mindre. Derfor står der på forsiden: *opdaterer overbevisninger, én observation ad gangen*.
 
 ## Hvorfor jeg arbejder sådan
 

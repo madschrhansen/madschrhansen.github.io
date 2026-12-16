@@ -1,7 +1,7 @@
 ---
 title: "Partial pooling with NumPyro: eight schools, revisited"
 description: "Centered vs. non-centered parameterisations, divergences, and what the funnel is telling you."
-date: 2026-12-13
+date: 2026-11-11
 categories: [Hierarchical models]
 image: /assets/social/eight-schools.png
 jupyter: python3
@@ -85,4 +85,16 @@ fig
 
 ## Takeaways
 
-[What the posterior says, and what you'd try next.]
+**The schools look more alike than the raw numbers suggest.** School A's observed effect is 28 points, but its posterior mean is about 6, with a 94% HDI from −2.5 to 13.6. Every school's standard error is between 9 and 18 points, so the data can't separate them well. The model pulls each estimate towards the shared mean $\mu$, which has a posterior mean of 4.4 and an 89% interval from −0.9 to 9.6.
+
+**The spread between schools is small but uncertain.** $\tau$ has a posterior mean of 3.5 and an 89% interval from 0.24 to 9.2. Anything from "all schools are the same" to "a moderate spread" fits the data. That near-zero region is exactly where the funnel appears, and it is why the non-centered form matters here.
+
+**The sampler is healthy.** $\hat R$ is 1.00 for $\mu$ and $\tau$, with bulk ESS above 2,000.
+
+**The decision.** No school stands out. If you were choosing where to run the coaching programme, the best guess for any school is an effect of about 4 points, with a real chance that it is zero.
+
+What I'd try next:
+
+- Compare this model against complete pooling and no pooling with [LOO](/blog/posts/loo-comparison/).
+- Check how much $\tau$ depends on its prior, for example by swapping `HalfCauchy(5)` for `HalfNormal(5)`.
+- Run a [posterior predictive check](/blog/posts/posterior-predictive/) on the observed effects.

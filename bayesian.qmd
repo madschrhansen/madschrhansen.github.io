@@ -38,7 +38,7 @@ That is the whole idea. Bayesian statistics does the same thing, just carefully 
 - **The likelihood (grey line)** is what the data say on their own.
 - **The posterior (filled curve)** is the updated belief. It sits between the two, closer to the data, and it's narrower than the prior because we've learned something.
 
-Today's posterior becomes tomorrow's prior. As more data arrive, the curve keeps narrowing and the starting guess matters less and less. That is why the front page says *updating beliefs, one dataset at a time*.
+Today's posterior becomes tomorrow's prior. As more data arrive, the curve keeps narrowing and the starting guess matters less and less. That is why the front page says *updating beliefs, one datum at a time*.
 
 ## Why I work this way
 
