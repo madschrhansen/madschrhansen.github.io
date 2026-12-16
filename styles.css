@@ -314,3 +314,8 @@ h1.title { font-weight: 400; font-size: clamp(40px, 4.4vw, 60px); line-height: 1
 .series-nav { border-left: 1px solid var(--rule); padding: 20px 24px; }
 .series-nav-label { font-family: Inter, sans-serif; font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--post); }
 @media (prefers-reduced-motion: reduce) { h1.title, #title-block-header .description { animation: none; } }
+
+/* Hero: HMC sampler canvas */
+.mock .r-hmc { position: relative; width: 100%; aspect-ratio: 6 / 5; }
+.mock .r-hmc canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+@media (max-width: 1023px) { .mock .r-hmc { aspect-ratio: 4 / 3; } }
