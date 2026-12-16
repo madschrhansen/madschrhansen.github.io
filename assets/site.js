@@ -123,3 +123,36 @@ document.querySelectorAll('[data-thumb]').forEach(function (el) {
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { set(false); btn.focus(); } });
   window.addEventListener('resize', function () { if (window.innerWidth > 640) set(false); });
 })();
+
+// Post footer: a contact line plus links to the previous (older) and next (newer) post.
+// Order comes from the blog listing in /listings.json and titles from /search.json,
+// both written by Quarto at render time, so new posts are picked up automatically.
+(function () {
+  var m = location.pathname.match(/^(\/blog\/posts\/[^\/]+\/)(index\.html)?$/);
+  var main = document.getElementById('quarto-document-content');
+  if (!m || !main) return;
+  var here = m[1] + 'index.html';
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  var box = document.createElement('section');
+  box.className = 'post-end';
+  box.setAttribute('aria-label', 'More from this blog');
+  box.innerHTML = '<div class="post-contact"><p class="h">Questions, corrections or ideas?</p>' +
+    '<p>Email me at <a href="mailto:madschrhansen@proton.me">madschrhansen@proton.me</a>, ' +
+    'or open an issue on <a href="https://github.com/madschrhansen/madschrhansen.github.io/issues" rel="noopener">GitHub</a>.</p></div>' +
+    '<nav class="post-pn" aria-label="Previous and next post"></nav>';
+  var appendix = document.getElementById('quarto-appendix');
+  if (appendix && appendix.parentNode === main) main.insertBefore(box, appendix); else main.appendChild(box);
+  var nav = box.querySelector('.post-pn');
+  Promise.all([fetch('/listings.json').then(function (r) { return r.json(); }), fetch('/search.json').then(function (r) { return r.json(); })])
+    .then(function (res) {
+      var list = (res[0].filter(function (l) { return l.listing === '/blog/index.html'; })[0] || {}).items || [];
+      var titles = {};
+      res[1].forEach(function (d) { if (d.href.indexOf('#') < 0) titles['/' + d.href.replace(/^\//, '')] = d.title; });
+      var i = list.indexOf(here); if (i < 0) return;
+      function card(href, cls, label) {
+        if (!href) return '<span class="' + cls + ' empty"></span>';
+        return '<a class="' + cls + '" href="' + href.replace(/index\.html$/, '') + '"><span class="l">' + label + '</span><span class="t">' + esc(titles[href] || '') + '</span></a>';
+      }
+      nav.innerHTML = card(list[i + 1], 'prev', '← Previous post') + card(list[i - 1], 'next', 'Next post →');
+    }).catch(function () {});
+})();
