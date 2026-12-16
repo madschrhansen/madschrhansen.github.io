@@ -102,7 +102,7 @@ div.csl-indent {
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-9a3858c2df4329f0ae725c3158754c63.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-3aabb9e0babd0874f3c03660348ba68c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-0aa527319a7a600ec79d8df62e4bae6d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -229,22 +229,24 @@ window.Quarto = {
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
-<header class="site-header" style="border-bottom: 1px solid var(--rule); background: var(--surface)">
-<nav style="max-width: 1120px; margin: 0 auto; padding: 18px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
-<a href="../../../" data-brand="" style="font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 600; display: flex; align-items: center; gap: 10px">
+<header class="site-header">
+<nav class="r-nav" aria-label="Main">
+<a href="../../../" data-brand="" class="r-brand">
 <svg aria-hidden="true" height="20" viewbox="0 0 28 20" width="28"><path d="M1 19 C8 19 9 2 14 2 C19 2 20 19 27 19" fill="none" stroke-width="2" style="stroke: var(--post)"></path></svg>
-<span>Mads Chr. Hansen<br></span>
+<span>Mads Chr. Hansen</span>
 </a>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 28px; font-size: 15px; font-weight: 500">
-<a href="#" data-nav="home">Home</a>
-<a href="#" data-nav="about">About</a>
-<a href="#" data-nav="pubs">Publications</a>
-<a href="#" data-nav="blog">Blog</a>
-<a href="../../../assets/cv.pdf" rel="noopener" target="_blank">CV</a>
-<a id="lang-switch" href="../../../da/" aria-label="Skift til dansk" title="Skift til dansk" style="height: 44px; min-width: 44px; display: flex; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; padding: 0 12px; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.04em">DA</a>
-<button aria-label="Switch to dark mode" id="theme-toggle" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; padding: 0" title="Switch to dark mode" type="button">
+<div class="r-links">
+<a class="r-ul" href="#" data-nav="home">Home</a>
+<a class="r-ul" href="#" data-nav="about">About</a>
+<a class="r-ul" href="#" data-nav="pubs">Publications</a>
+<a class="r-ul" href="#" data-nav="blog">Blog</a>
+<a class="r-ul" href="../../../assets/cv.pdf" rel="noopener" target="_blank">CV</a>
+<span class="r-tools">
+<a id="lang-switch" class="r-round" href="../../../da/" aria-label="Skift til dansk" title="Skift til dansk">DA</a>
+<button aria-label="Switch to dark mode" id="theme-toggle" class="r-round" style="padding: 0" title="Switch to dark mode" type="button">
 <svg class="icon-moon" aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><svg class="icon-sun" width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
 </button>
+</span>
 </div>
 </nav>
 </header>
@@ -450,14 +452,20 @@ if (outputEl) {{
 Gabry, Jonah, Daniel Simpson, Aki Vehtari, Michael Betancourt, and Andrew Gelman. 2019. <span>“Visualization in <span>Bayesian</span> Workflow.”</span> <em>Journal of the Royal Statistical Society: Series A (Statistics in Society)</em> 182 (2): 389–402. <a href="https://doi.org/10.1111/rssa.12378">https://doi.org/10.1111/rssa.12378</a>.
 </div>
 </div></section></div></main> <!-- /main -->
-<footer class="site-footer" style="border-top: 1px solid var(--rule); background: var(--surface)">
-<div style="max-width: 1120px; margin: 0 auto; padding: 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 14px; color: var(--muted)">
-<span>© 2026 Mads Christian Hansen · <span data-i18n="built">Built with</span> <a href="https://quarto.org">Quarto</a></span>
-<span style="display: flex; gap: 20px"><a href="https://github.com/madschrhansen">GitHub</a><a href="https://scholar.google.com/citations?user=tW1IiNUAAAAJ">Google Scholar</a><a href="mailto:madschrhansen@proton.me"><span data-i18n="email">Email</span></a></span>
+<footer class="site-footer">
+<div class="r-foot">
+<div>
+<span class="r-foot-tag" data-i18n="tag">Bayesian data analysis, worked through.</span>
+<span class="r-foot-text" data-i18n="ftext">Notes, code and papers by Mads Christian Hansen, written in Copenhagen.</span>
+</div>
+<div class="r-foot-col"><span data-i18n="site">Site</span><a class="r-ul" href="#" data-nav="about">About</a><a class="r-ul" href="#" data-nav="pubs">Publications</a><a class="r-ul" href="#" data-nav="blog">Blog</a><a class="r-ul" href="../../../assets/cv.pdf" rel="noopener" target="_blank">CV (PDF)</a></div>
+<div class="r-foot-col"><span data-i18n="elsewhere">Elsewhere</span><a class="r-ul" href="https://github.com/madschrhansen">GitHub</a><a class="r-ul" href="https://scholar.google.com/citations?user=tW1IiNUAAAAJ">Google Scholar</a><a class="r-ul" href="mailto:madschrhansen@proton.me"><span data-i18n="email">Email</span></a></div>
+<div class="r-foot-base"><span>© 2026 Mads Christian Hansen</span><span><span data-i18n="built">Built with</span> Quarto <span data-i18n="and">and</span> NumPyro</span></div>
 </div>
 </footer>
 <script>(function(f){document.body.appendChild(f);})(document.currentScript.previousElementSibling);</script>
 <script src="../../../assets/site.js"></script>
+<script src="../../../assets/motion.js"></script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

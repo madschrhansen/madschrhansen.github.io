@@ -32,7 +32,7 @@
     var k = a.getAttribute('data-nav');
     a.href = (isDa ? '/da' : '') + pages[k];
     if (isDa) a.textContent = da[k];
-    if (k === current) { a.style.color = 'var(--post)'; a.setAttribute('aria-current', 'page'); }
+    if (k === current && a.closest('.site-header')) a.setAttribute('aria-current', 'page');
   });
   var brand = document.querySelector('[data-brand]');
   if (brand && isDa) brand.href = '/da/';
@@ -54,7 +54,8 @@
   }
   if (isDa) {
     root.lang = 'da';
-    var tr = { built: 'Bygget med', email: 'E-mail' };
+    var tr = { built: 'Bygget med', email: 'E-mail', and: 'og', site: 'Sider', elsewhere: 'Andre steder',
+      tag: 'Bayesiansk dataanalyse, gennemregnet.', ftext: 'Noter, kode og artikler af Mads Christian Hansen, skrevet i København.' };
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       var k = el.getAttribute('data-i18n'); if (tr[k]) el.textContent = tr[k];
     });
