@@ -374,3 +374,12 @@ h1.title { font-weight: 400; font-size: clamp(40px, 4.4vw, 60px); line-height: 1
   .site-header .r-nav.is-open #menu-toggle .icon-menu { display: none; }
   .site-header .r-nav.is-open #menu-toggle .icon-close { display: block; }
 }
+
+/* phones and tablets: the sampler leads the hero so it is on screen at load */
+@media (max-width: 1023px) {
+  .mock .r-hero .r-hmc { order: -1; aspect-ratio: 2 / 1; max-height: 340px; margin: 0 0 8px; }
+}
+@media (max-width: 640px) {
+  .mock .r-hero .r-hmc { aspect-ratio: 16 / 10; margin-top: 0; }
+  .mock .r-hero > .r-wrap { padding-top: 16px !important; }
+}
