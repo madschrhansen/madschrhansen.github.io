@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-13">
+<meta name="dcterms.date" content="2026-11-11">
 <meta name="description" content="Centered vs.&nbsp;non-centered parameterisations, divergences, and what the funnel is telling you.">
 
 <title>Partial pooling with NumPyro: eight schools, revisited – Mads Chr. Hansen · Bayesian data analysis</title>
@@ -277,7 +277,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 13, 2026</p>
+      <p class="date">November 11, 2026</p>
     </div>
   </div>
   
@@ -502,7 +502,16 @@ if (outputEl) {{
 </section>
 <section id="takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
-<p>[What the posterior says, and what you’d try next.]</p>
+<p><strong>The schools look more alike than the raw numbers suggest.</strong> School A’s observed effect is 28 points, but its posterior mean is about 6, with a 94% HDI from −2.5 to 13.6. Every school’s standard error is between 9 and 18 points, so the data can’t separate them well. The model pulls each estimate towards the shared mean <span class="math inline">\mu</span>, which has a posterior mean of 4.4 and an 89% interval from −0.9 to 9.6.</p>
+<p><strong>The spread between schools is small but uncertain.</strong> <span class="math inline">\tau</span> has a posterior mean of 3.5 and an 89% interval from 0.24 to 9.2. Anything from “all schools are the same” to “a moderate spread” fits the data. That near-zero region is exactly where the funnel appears, and it is why the non-centered form matters here.</p>
+<p><strong>The sampler is healthy.</strong> <span class="math inline">\hat R</span> is 1.00 for <span class="math inline">\mu</span> and <span class="math inline">\tau</span>, with bulk ESS above 2,000.</p>
+<p><strong>The decision.</strong> No school stands out. If you were choosing where to run the coaching programme, the best guess for any school is an effect of about 4 points, with a real chance that it is zero.</p>
+<p>What I’d try next:</p>
+<ul>
+<li>Compare this model against complete pooling and no pooling with <a href="../../../blog/posts/loo-comparison/">LOO</a>.</li>
+<li>Check how much <span class="math inline">\tau</span> depends on its prior, for example by swapping <code>HalfCauchy(5)</code> for <code>HalfNormal(5)</code>.</li>
+<li>Run a <a href="../../../blog/posts/posterior-predictive/">posterior predictive check</a> on the observed effects.</li>
+</ul>
 
 
 

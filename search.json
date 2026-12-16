@@ -39,7 +39,7 @@
     "href": "blog/posts/eight-schools/index.html#takeaways",
     "title": "Partial pooling with NumPyro: eight schools, revisited",
     "section": "Takeaways",
-    "text": "Takeaways\n[What the posterior says, and what you’d try next.]"
+    "text": "Takeaways\nThe schools look more alike than the raw numbers suggest. School A’s observed effect is 28 points, but its posterior mean is about 6, with a 94% HDI from −2.5 to 13.6. Every school’s standard error is between 9 and 18 points, so the data can’t separate them well. The model pulls each estimate towards the shared mean \\mu, which has a posterior mean of 4.4 and an 89% interval from −0.9 to 9.6.\nThe spread between schools is small but uncertain. \\tau has a posterior mean of 3.5 and an 89% interval from 0.24 to 9.2. Anything from “all schools are the same” to “a moderate spread” fits the data. That near-zero region is exactly where the funnel appears, and it is why the non-centered form matters here.\nThe sampler is healthy. \\hat R is 1.00 for \\mu and \\tau, with bulk ESS above 2,000.\nThe decision. No school stands out. If you were choosing where to run the coaching programme, the best guess for any school is an effect of about 4 points, with a real chance that it is zero.\nWhat I’d try next:\n\nCompare this model against complete pooling and no pooling with LOO.\nCheck how much \\tau depends on its prior, for example by swapping HalfCauchy(5) for HalfNormal(5).\nRun a posterior predictive check on the observed effects."
   },
   {
     "objectID": "blog/posts/loo-comparison/index.html",
@@ -144,7 +144,7 @@
     "href": "bayesian.html#three-ingredients",
     "title": "What I mean by Bayesian",
     "section": "Three ingredients",
-    "text": "Three ingredients\n\n\n\n\n\n\n\n\nPrior\nLikelihood\nPosterior\n\n\n\nThe prior (dashed line) is what you believe before seeing the data: here, a broad guess, because we don’t know much yet.\nThe likelihood (grey line) is what the data say on their own.\nThe posterior (filled curve) is the updated belief. It sits between the two, closer to the data, and it’s narrower than the prior because we’ve learned something.\n\nToday’s posterior becomes tomorrow’s prior. As more data arrive, the curve keeps narrowing and the starting guess matters less and less. That is why the front page says updating beliefs, one dataset at a time."
+    "text": "Three ingredients\n\n\n\n\n\n\n\n\nPrior\nLikelihood\nPosterior\n\n\n\nThe prior (dashed line) is what you believe before seeing the data: here, a broad guess, because we don’t know much yet.\nThe likelihood (grey line) is what the data say on their own.\nThe posterior (filled curve) is the updated belief. It sits between the two, closer to the data, and it’s narrower than the prior because we’ve learned something.\n\nToday’s posterior becomes tomorrow’s prior. As more data arrive, the curve keeps narrowing and the starting guess matters less and less. That is why the front page says updating beliefs, one datum at a time."
   },
   {
     "objectID": "bayesian.html#why-i-work-this-way",
@@ -179,7 +179,7 @@
     "href": "da/bayesian.html#tre-ingredienser",
     "title": "Hvad jeg mener med bayesiansk",
     "section": "Tre ingredienser",
-    "text": "Tre ingredienser\n\n\n\n\n\n\n\n\nPrior (før data)\nLikelihood (data)\nPosterior (efter data)\n\n\n\nPrioren (stiplet linje) er det, du tror, før du ser data: her et bredt gæt, fordi vi ikke ved meget endnu.\nLikelihooden (grå linje) er det, data siger alene.\nPosterioren (udfyldt kurve) er den opdaterede forventning. Den ligger mellem de to, tættest på data, og den er smallere end prioren, fordi vi har lært noget.\n\nDagens posterior bliver morgendagens prior. Efterhånden som der kommer flere data, bliver kurven smallere, og startgættet betyder mindre og mindre. Derfor står der på forsiden: opdaterer overbevisninger, ét datasæt ad gangen."
+    "text": "Tre ingredienser\n\n\n\n\n\n\n\n\nPrior (før data)\nLikelihood (data)\nPosterior (efter data)\n\n\n\nPrioren (stiplet linje) er det, du tror, før du ser data: her et bredt gæt, fordi vi ikke ved meget endnu.\nLikelihooden (grå linje) er det, data siger alene.\nPosterioren (udfyldt kurve) er den opdaterede forventning. Den ligger mellem de to, tættest på data, og den er smallere end prioren, fordi vi har lært noget.\n\nDagens posterior bliver morgendagens prior. Efterhånden som der kommer flere data, bliver kurven smallere, og startgættet betyder mindre og mindre. Derfor står der på forsiden: opdaterer overbevisninger, én observation ad gangen."
   },
   {
     "objectID": "da/bayesian.html#hvorfor-jeg-arbejder-sådan",

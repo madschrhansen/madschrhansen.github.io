@@ -2,49 +2,49 @@
   {
     "listing": "/blog/index.html",
     "items": [
-      "/blog/posts/beta-binomial/index.html",
       "/blog/posts/forecast-distribution/index.html",
       "/blog/posts/gaussian-process/index.html",
       "/blog/posts/loo-comparison/index.html",
       "/blog/posts/posterior-predictive/index.html",
+      "/blog/posts/eight-schools/index.html",
       "/blog/posts/prior-predictive/index.html",
-      "/blog/posts/eight-schools/index.html"
+      "/blog/posts/beta-binomial/index.html"
     ]
   },
   {
     "listing": "/index.html",
     "items": [
-      "/blog/posts/beta-binomial/index.html",
       "/blog/posts/forecast-distribution/index.html",
       "/blog/posts/gaussian-process/index.html",
       "/blog/posts/loo-comparison/index.html",
       "/blog/posts/posterior-predictive/index.html",
+      "/blog/posts/eight-schools/index.html",
       "/blog/posts/prior-predictive/index.html",
-      "/blog/posts/eight-schools/index.html"
+      "/blog/posts/beta-binomial/index.html"
     ]
   },
   {
     "listing": "/da/blog/index.html",
     "items": [
-      "/blog/posts/beta-binomial/index.html",
       "/blog/posts/forecast-distribution/index.html",
       "/blog/posts/gaussian-process/index.html",
       "/blog/posts/loo-comparison/index.html",
       "/blog/posts/posterior-predictive/index.html",
+      "/blog/posts/eight-schools/index.html",
       "/blog/posts/prior-predictive/index.html",
-      "/blog/posts/eight-schools/index.html"
+      "/blog/posts/beta-binomial/index.html"
     ]
   },
   {
     "listing": "/da/index.html",
     "items": [
-      "/blog/posts/beta-binomial/index.html",
       "/blog/posts/forecast-distribution/index.html",
       "/blog/posts/gaussian-process/index.html",
       "/blog/posts/loo-comparison/index.html",
       "/blog/posts/posterior-predictive/index.html",
+      "/blog/posts/eight-schools/index.html",
       "/blog/posts/prior-predictive/index.html",
-      "/blog/posts/eight-schools/index.html"
+      "/blog/posts/beta-binomial/index.html"
     ]
   }
 ]

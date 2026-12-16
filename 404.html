@@ -139,30 +139,33 @@ document.documentElement.setAttribute('data-theme', t==='dark'?'dark':'light');}
 
 
 <div class="mock">
-<section style="max-width: 760px; margin: 0 auto; padding: 120px 32px 140px; display: flex; flex-direction: column; gap: 22px">
-  <svg aria-hidden="true" width="120" height="60" viewbox="0 0 120 60" style="overflow: visible">
-    <line x1="0" x2="120" y1="58" y2="58" style="stroke: var(--line)"></line>
-    <path d="M0 57 C30 57 40 10 60 10 C80 10 90 57 120 57" fill="none" stroke-width="2" stroke-dasharray="5 4" style="stroke: var(--prior)"></path>
-    <line x1="104" x2="104" y1="0" y2="58" stroke-width="2" style="stroke: var(--post)"></line>
-    <circle cx="104" cy="56" r="4" style="fill: var(--post)"></circle>
-  </svg>
-  <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted)">404</span>
-  <div class="only-en" style="display: flex; flex-direction: column; gap: 22px">
-    <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 52px; line-height: 1.08; letter-spacing: -0.01em">This page has zero posterior probability.</h1>
-    <p style="margin: 0; font-size: 18px; line-height: 1.6; color: var(--body)">The address you followed doesn't match anything on this site. It may have moved, or the link may have a typo.</p>
-    <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px">
-      <a href="/" style="background: var(--ink); color: var(--on-ink); padding: 13px 22px; border-radius: 8px; font-weight: 500; font-size: 15px">Go to the front page</a>
-      <a href="/blog/" style="background: var(--surface); color: var(--ink); padding: 12px 22px; border-radius: 8px; font-weight: 500; font-size: 15px; border: 1px solid var(--line)">Read the blog</a>
-    </div>
-  </div>
-  <div class="only-da" style="display: flex; flex-direction: column; gap: 22px">
-    <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 52px; line-height: 1.08; letter-spacing: -0.01em">Denne side har posterior-sandsynlighed nul.</h1>
-    <p style="margin: 0; font-size: 18px; line-height: 1.6; color: var(--body)">Adressen findes ikke på siden. Den kan være flyttet, eller linket kan indeholde en tastefejl.</p>
-    <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px">
-      <a href="/da/" style="background: var(--ink); color: var(--on-ink); padding: 13px 22px; border-radius: 8px; font-weight: 500; font-size: 15px">Gå til forsiden</a>
-      <a href="/da/blog/" style="background: var(--surface); color: var(--ink); padding: 12px 22px; border-radius: 8px; font-weight: 500; font-size: 15px; border: 1px solid var(--line)">Læs bloggen</a>
-    </div>
-  </div>
+<section class="r-hero" aria-label="404">
+<div class="r-wrap r-section">
+<div class="r-grid" style="align-items: center">
+<div style="grid-column: span 7; display: flex; flex-direction: column; gap: 28px">
+<span class="r-label r-enter" style="--d: 0ms">404</span>
+<div class="only-en" style="display: flex; flex-direction: column; gap: 28px">
+<h1 class="r-h1"><span class="r-line"><span>This page has zero</span></span> <span class="r-line"><span>posterior probability.</span></span></h1>
+<p class="r-lead r-enter" style="max-width: 560px">The address you followed doesn’t match anything on this site. It may have moved, or the link may have a typo.</p>
+<div class="r-row r-enter" style="--d: 510ms"><a class="r-btn r-btn-primary" href="/">Go to the front page<svg aria-hidden="true" width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a class="r-btn r-btn-secondary" href="/blog/">Read the blog</a></div>
+</div>
+<div class="only-da" style="display: flex; flex-direction: column; gap: 28px">
+<h1 class="r-h1"><span class="r-line"><span>Denne side har posterior-</span></span> <span class="r-line"><span>sandsynlighed nul.</span></span></h1>
+<p class="r-lead r-enter" style="max-width: 560px">Adressen findes ikke på siden. Den kan være flyttet, eller linket kan indeholde en tastefejl.</p>
+<div class="r-row r-enter" style="--d: 510ms"><a class="r-btn r-btn-primary" href="/da/">Gå til forsiden<svg aria-hidden="true" width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a class="r-btn r-btn-secondary" href="/da/blog/">Læs bloggen</a></div>
+</div>
+</div>
+<div class="r-enter" aria-hidden="true" style="grid-column: 9 / span 4; --d: 300ms">
+<svg viewbox="0 0 400 240" style="width: 100%; height: auto; display: block; overflow: visible">
+<line x1="0" y1="220" x2="400" y2="220" stroke-width="1" style="stroke: var(--line)"></line>
+<path d="M0 219 C70 219 90 40 160 40 C230 40 250 219 320 219 L400 219" fill="none" stroke-width="2.5" style="stroke: var(--post)"></path>
+<path d="M0 219 C70 219 90 40 160 40 C230 40 250 219 320 219 L400 219 L0 219Z" fill-opacity="0.12" style="fill: var(--post)"></path>
+<line x1="372" y1="40" x2="372" y2="220" stroke-width="1" stroke-dasharray="3 5" style="stroke: var(--prior)"></line>
+<circle cx="372" cy="219" r="5" style="fill: var(--prior)"></circle>
+</svg>
+</div>
+</div>
+</div>
 </section>
 </div>
 
