@@ -1,16 +1,15 @@
 ```{=html}
 <% const FIG = {"Hierarchical models": "hier", "Model checking": "ppc", "Model comparison": "loo", "Priors": "prior", "Gaussian processes": "gp", "Fundamentals": "fund", "Forecasting": "fc"}; %>
-<div class="post-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px">
+<div class="post-grid">
 <% for (const item of items) { const cat = (item.categories && item.categories[0]) || ''; const key = FIG[cat]; %>
-  <a href="<%- item.path %>" class="post-card" data-cat="<%= cat %>" <%= metadataAttrs(item) %> style="display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); overflow: hidden">
-    <div style="background: var(--tint); padding: 20px 24px 12px; border-bottom: 1px solid var(--rule)">
+  <a href="<%- item.path %>" class="post-card r-card" data-cat="<%= cat %>" <%= metadataAttrs(item) %>>
+    <div class="r-card-media">
       <% if (key) { %><div data-thumb="<%= key %>" style="height: 96px"></div><% } else if (item.image) { %><img src="<%- item.image %>" alt="" style="width: 100%; height: 96px; object-fit: contain; display: block"><% } %>
     </div>
-    <div style="padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1">
-      <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--post); text-transform: uppercase; letter-spacing: 0.06em" data-cat-label="<%= cat %>"><%= cat %></span>
-      <span style="font-family: Newsreader, Georgia, serif; font-size: 22px; line-height: 1.25; font-weight: 500"><%= item.title %></span>
-      <% if (item.description) { %><span style="font-size: 15px; line-height: 1.55; color: var(--muted)"><%= item.description %></span><% } %>
-      <span style="font-size: 13px; color: var(--muted); margin-top: auto; padding-top: 6px"><%= item.date %><% if (item['reading-time']) { %> · <span data-reading><%= item['reading-time'] %></span><% } %></span>
+    <div class="r-card-body">
+      <span class="r-card-meta"><span data-cat-label="<%= cat %>"><%= cat %></span><span class="r-date"><%= item.date %></span></span>
+      <span class="r-card-title"><%= item.title %></span>
+      <% if (item.description) { %><span class="r-card-text"><%= item.description %></span><% } %>
     </div>
   </a>
 <% } %>
