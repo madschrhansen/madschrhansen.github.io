@@ -132,7 +132,7 @@ html[lang="da"] .mock .only-en { display: none !important; }
 html { scroll-padding-top: 0; }
 .mock .r-wrap { max-width: 1200px; margin: 0 auto; padding: 0 48px; box-sizing: border-box; }
 .mock .r-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px; }
-.mock .r-section { padding: 120px 0; }
+.mock .r-section { padding-block: 120px; }
 .mock .r-surface { background: var(--surface); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
 @media (min-width: 1024px) and (min-height: 700px) {
   .mock .r-screen { min-height: 100svh; box-sizing: border-box; }
@@ -284,12 +284,12 @@ html { scroll-padding-top: 0; }
   .mock .r-grid, .mock .r-band { grid-template-columns: minmax(0, 1fr); }
   .mock .r-grid > *, .mock .r-band > * { grid-column: 1 / -1 !important; }
   .mock .r-band .r-band-chart { display: none; }
-  .mock .r-section { padding: 88px 0; }
+  .mock .r-section { padding-block: 88px; }
   .mock .r-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
   .mock .r-wrap { padding: 0 20px; }
-  .mock .r-section { padding: 72px 0; }
+  .mock .r-section { padding-block: 72px; }
   .mock .r-band { padding: 28px 22px; }
   .mock .r-btn { width: 100%; justify-content: center; }
   .mock .r-papers a { grid-template-columns: 1fr; gap: 6px; }
@@ -325,3 +325,9 @@ h1.title { font-weight: 400; font-size: clamp(40px, 4.4vw, 60px); line-height: 1
 .mock .r-tl .r-badge { position: absolute; right: -9px; bottom: -7px; display: block; }
 .mock .r-tl .r-badge img { width: 22px; height: 22px; padding: 2px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
 .mock .r-tl .r-badge.wide img { width: 28px; height: 20px; padding: 3px; }
+
+/* header and footer share the content edge at every width */
+@media (max-width: 1023px) and (min-width: 641px) {
+  .site-header .r-nav { padding-left: 32px; padding-right: 32px; }
+  .site-footer .r-foot { padding-left: 32px; padding-right: 32px; }
+}
