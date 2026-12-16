@@ -27,8 +27,7 @@ listing:
 <div class="r-row r-enter" style="--d: 510ms"><a class="r-btn r-btn-primary" href="/da/blog/">Læs bloggen<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a><a class="r-btn r-btn-secondary" href="/da/publications.html">Se publikationer</a></div>
 </div>
 <div class="r-demo r-enter" data-demo style="grid-column: 7 / span 6; --d: 300ms">
-<div class="r-demo-top"><span class="r-label">Opdaterer en overbevisning om μ, én observation ad gangen</span><button type="button" class="r-demo-btn" data-replay>Afspil igen</button></div>
-<svg role="img" aria-label="En bred prior bliver til en smal posterior, efterhånden som observationerne kommer" viewBox="0 0 600 340">
+<svg role="img" aria-label="En bred prior bliver til en smal posterior, efterhånden som observationerne kommer" viewBox="0 0 600 330">
 <line x1="0" y1="300" x2="600" y2="300" style="stroke: var(--line)"></line>
 <line x1="368.6" y1="20" x2="368.6" y2="300" stroke-dasharray="2 5" style="stroke: var(--line)"></line>
 <path data-prior fill="none" stroke-width="2" stroke-dasharray="6 6" style="stroke: var(--prior)"></path>
@@ -36,9 +35,7 @@ listing:
 <path data-fill fill-opacity="0.12" style="fill: var(--post)"></path>
 <path data-post fill="none" stroke-width="3" stroke-linejoin="round" style="stroke: var(--post)"></path>
 <g data-dots style="fill: var(--ink)"></g>
-<text x="0" y="338" font-family="JetBrains Mono" font-size="11" style="fill: var(--muted)">−2</text><text x="600" y="338" text-anchor="end" font-family="JetBrains Mono" font-size="11" style="fill: var(--muted)">5</text>
 </svg>
-<div class="r-stats"><span><span>Observationer</span><span data-n>0</span></span><span><span>Posterior-middelværdi</span><span data-mean>0.00</span></span><span><span>95%-interval</span><span data-ci>−3.92–3.92</span></span></div>
 </div>
 </div>
 </div>

@@ -36,11 +36,12 @@
       var p = params(n), d = path(p);
       post.setAttribute('d', d); fill.setAttribute('d', d + ' L' + W + ',' + BASE + ' L0,' + BASE + ' Z');
       ghosts.forEach(function (g, k) { var m = n - (k + 1) * 2; g.setAttribute('d', m >= 0 ? path(params(m)) : ''); });
-      var k = Math.round(n);
-      outN.textContent = k;
-      var q = params(k);
-      outM.textContent = q.m.toFixed(2);
-      outI.textContent = (q.m - 1.96 * q.sd).toFixed(2) + '–' + (q.m + 1.96 * q.sd).toFixed(2);
+      if (outN) {
+        var k = Math.round(n), q = params(k);
+        outN.textContent = k;
+        outM.textContent = q.m.toFixed(2);
+        outI.textContent = (q.m - 1.96 * q.sd).toFixed(2) + '–' + (q.m + 1.96 * q.sd).toFixed(2);
+      }
     }
     function setDots(k, animateLast) {
       while (dots.childNodes.length > k) dots.removeChild(dots.lastChild);
