@@ -1,5 +1,6 @@
 ---
 title: "Om mig"
+description: "Mads Christian Hansen, Senior AI/ML Scientist hos Maersk med en ph.d. i statistik fra Københavns Universitet. Karriere, uddannelse og værktøjer."
 page-layout: custom
 title-block-style: none
 body-classes: mock-body

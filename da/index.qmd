@@ -1,5 +1,7 @@
 ---
 title: "Forside"
+pagetitle: "Mads Chr. Hansen · Bayesiansk dataanalyse"
+description: "Bayesiansk dataanalyse gennemregnet i NumPyro: priorer, sampling, modelkontrol og beslutningen til sidst. Blog, artikler og CV for Mads Christian Hansen."
 page-layout: custom
 title-block-style: none
 body-classes: mock-body

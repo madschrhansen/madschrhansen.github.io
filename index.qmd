@@ -1,5 +1,7 @@
 ---
 title: "Home"
+pagetitle: "Mads Chr. Hansen · Bayesian data analysis"
+description: "Bayesian data analysis worked through in NumPyro: priors, sampling, checks and the decision at the end. Blog, papers and CV of Mads Christian Hansen."
 page-layout: custom
 title-block-style: none
 body-classes: mock-body

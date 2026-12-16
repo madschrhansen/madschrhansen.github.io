@@ -7,7 +7,7 @@ project:
     - apple-touch-icon.png
 
 website:
-  title: "Mads Christian Hansen"
+  title: "Mads Chr. Hansen · Bayesian data analysis"
   site-url: "https://madschrhansen.github.io"
   description: "Bayesian data analysis, worked through."
   favicon: assets/logo.svg
