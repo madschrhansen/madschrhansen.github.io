@@ -1,5 +1,6 @@
 ---
 title: "Publikationer"
+description: "Artikler af Mads Christian Hansen i anvendt sandsynlighedsregning: stationære og kvasistationære fordelinger for Markov-kæder i kontinuert tid og stokastiske reaktionsnetværk."
 page-layout: custom
 title-block-style: none
 body-classes: mock-body

@@ -1,5 +1,6 @@
 ---
 title: "Blog"
+description: "Bayesianske analyser med koden: NumPyro-indlæg om prognoser, hierarkiske modeller, gaussiske processer og modelkontrol."
 page-layout: custom
 title-block-style: none
 body-classes: mock-body
