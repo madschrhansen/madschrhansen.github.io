@@ -22,7 +22,7 @@ listing:
 <div class="r-wrap r-section" style="padding-top: 72px; padding-bottom: 72px">
 <div class="r-grid" style="align-items: center">
 <div style="grid-column: span 6; display: flex; flex-direction: column; gap: 28px">
-<span class="r-label r-enter" style="--d: 0ms">Mads Christian Hansen · Senior AI/ML Scientist at Maersk</span>
+<span class="r-label r-enter" style="--d: 0ms">Mads Christian Hansen · Applied Statistician</span>
 <h1 id="hero-h" class="r-h1"><span class="r-line"><span>Bayesian data</span></span><span class="r-line"><span>analysis, worked</span></span><span class="r-line"><span>through in NumPyro</span></span></h1>
 <p class="r-lead r-enter">I have a PhD in statistics from the University of Copenhagen and build forecasting models for a living. Here I write up whole analyses: priors, sampling, checks and the decision at the end.</p>
 <div class="r-row r-enter" style="--d: 510ms"><a class="r-btn r-btn-primary" href="/blog/">Read the blog<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a><a class="r-btn r-btn-secondary" href="/publications.html">See publications</a></div>
