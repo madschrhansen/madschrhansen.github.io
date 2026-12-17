@@ -217,20 +217,31 @@ PreliZ [@icazatti2023preliz] turns each of these statements into the maximum-ent
 ```{python}
 import preliz as pz
 
+GREEK = {"mu": r"\mu", "sigma": r"\sigma", "alpha": r"\alpha", "beta": r"\beta", "nu": r"\nu", "lam": r"\lambda"}
+
+def latex_title(symbol, d):
+    r"""PreliZ distribution as a LaTeX title, e.g. $\beta \sim \mathrm{LogNormal}(\mu = -0.28,\ \sigma = 0.59)$."""
+    args = r",\ ".join(f"{GREEK.get(n, n)} = {v:.3g}" for n, v in zip(d.param_names, d.params))
+    return rf"${symbol} \sim \mathrm{{{type(d).__name__}}}({args})$"
+
 def elicit(name, statements, alt):
     def make():
         _, axes = plt.subplots(len(statements), 1, figsize=(8, 2.5 * len(statements)))
-        for ax, (family, lo, hi) in zip(axes, statements):
+        for ax, (symbol, family, lo, hi) in zip(axes, statements):
             plt.sca(ax)
-            pz.maxent(family(), lo, hi, 0.95, ax=ax, plot_kwargs={"legend": "title"})
+            d = family()
+            pz.maxent(d, lo, hi, 0.95, ax=ax, plot_kwargs={"legend": "title"})
+            ax.set_title(latex_title(symbol, d), fontsize=15)    # PreliZ's own title, set in LaTeX
         plt.tight_layout()
-    show(name, make, alt)
-    for family, lo, hi in statements:
+    with mpl.rc_context({"mathtext.fontset": "cm"}):             # Computer Modern, as in LaTeX
+        show(name, make, alt)
+    for _, family, lo, hi in statements:
         d = family()
         pz.maxent(d, lo, hi, 0.95, plot=False)
         print(d)
 
-elicit("priors-adults", [(pz.Normal, 35, 75), (pz.LogNormal, 0.1, 2), (pz.HalfNormal, 0, 15)],
+elicit("priors-adults", [(r"\alpha_s", pz.Normal, 35, 75), (r"\beta", pz.LogNormal, 0.1, 2),
+                         (r"\sigma", pz.HalfNormal, 0, 15)],
        "Maximum-entropy priors for alpha, beta and sigma")
 ```
 
@@ -741,7 +752,8 @@ The priors need new numbers, since everything is on the log scale:
 - **Age terms**: a few percent per decade for adults, and up to about half per decade for children.
 
 ```{python}
-elicit("priors-log", [(pz.Normal, np.log(35), np.log(75)), (pz.LogNormal, 1, 4), (pz.HalfNormal, 0, 0.3)],
+elicit("priors-log", [(r"\alpha_s", pz.Normal, np.log(35), np.log(75)), (r"\beta", pz.LogNormal, 1, 4),
+                      (r"\sigma", pz.HalfNormal, 0, 0.3)],
        "Maximum-entropy priors for the log-log model")
 ```
 
