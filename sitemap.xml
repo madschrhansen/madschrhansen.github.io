@@ -1,71 +1,71 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://madschrhansen.github.io/publications.html</loc>
-    <lastmod>2026-12-17T08:29:03.539Z</lastmod>
-  </url>
-  <url>
-    <loc>https://madschrhansen.github.io/bayesian.html</loc>
-    <lastmod>2026-12-17T08:29:03.529Z</lastmod>
-  </url>
-  <url>
-    <loc>https://madschrhansen.github.io/about.html</loc>
-    <lastmod>2026-12-17T08:29:03.522Z</lastmod>
-  </url>
-  <url>
-    <loc>https://madschrhansen.github.io/blog/posts/loo-comparison/index.html</loc>
-    <lastmod>2026-12-17T08:29:03.530Z</lastmod>
-  </url>
-  <url>
-    <loc>https://madschrhansen.github.io/blog/posts/posterior-predictive/index.html</loc>
-    <lastmod>2026-12-17T08:29:03.530Z</lastmod>
-  </url>
-  <url>
-    <loc>https://madschrhansen.github.io/blog/posts/gaussian-process/index.html</loc>
-    <lastmod>2026-12-17T08:29:03.530Z</lastmod>
-  </url>
-  <url>
-    <loc>https://madschrhansen.github.io/blog/posts/beta-binomial/index.html</loc>
-    <lastmod>2026-12-17T08:29:03.530Z</lastmod>
-  </url>
-  <url>
-    <loc>https://madschrhansen.github.io/da/index.html</loc>
-    <lastmod>2026-12-17T08:29:03.539Z</lastmod>
-  </url>
-  <url>
-    <loc>https://madschrhansen.github.io/da/about.html</loc>
-    <lastmod>2026-12-17T08:29:03.539Z</lastmod>
-  </url>
-  <url>
-    <loc>https://madschrhansen.github.io/da/blog/index.html</loc>
-    <lastmod>2026-12-17T08:29:03.539Z</lastmod>
-  </url>
-  <url>
-    <loc>https://madschrhansen.github.io/da/bayesian.html</loc>
-    <lastmod>2026-12-17T08:29:03.539Z</lastmod>
-  </url>
-  <url>
-    <loc>https://madschrhansen.github.io/da/publications.html</loc>
-    <lastmod>2026-12-17T08:29:03.539Z</lastmod>
-  </url>
-  <url>
-    <loc>https://madschrhansen.github.io/blog/posts/forecast-distribution/index.html</loc>
-    <lastmod>2026-12-17T08:29:03.530Z</lastmod>
+    <loc>https://madschrhansen.github.io/blog/index.html</loc>
+    <lastmod>2026-12-17T08:35:08.278Z</lastmod>
   </url>
   <url>
     <loc>https://madschrhansen.github.io/blog/posts/eight-schools/index.html</loc>
-    <lastmod>2026-12-17T08:29:03.530Z</lastmod>
+    <lastmod>2026-12-17T08:35:08.278Z</lastmod>
   </url>
   <url>
-    <loc>https://madschrhansen.github.io/blog/posts/prior-predictive/index.html</loc>
-    <lastmod>2026-12-17T08:29:03.530Z</lastmod>
+    <loc>https://madschrhansen.github.io/blog/posts/loo-comparison/index.html</loc>
+    <lastmod>2026-12-17T08:35:08.278Z</lastmod>
   </url>
   <url>
-    <loc>https://madschrhansen.github.io/blog/index.html</loc>
-    <lastmod>2026-12-17T08:29:03.529Z</lastmod>
+    <loc>https://madschrhansen.github.io/blog/posts/posterior-predictive/index.html</loc>
+    <lastmod>2026-12-17T08:35:08.278Z</lastmod>
   </url>
   <url>
     <loc>https://madschrhansen.github.io/index.html</loc>
-    <lastmod>2026-12-17T08:29:03.539Z</lastmod>
+    <lastmod>2026-12-17T08:35:08.286Z</lastmod>
+  </url>
+  <url>
+    <loc>https://madschrhansen.github.io/bayesian.html</loc>
+    <lastmod>2026-12-17T08:35:08.278Z</lastmod>
+  </url>
+  <url>
+    <loc>https://madschrhansen.github.io/da/blog/index.html</loc>
+    <lastmod>2026-12-17T08:35:08.286Z</lastmod>
+  </url>
+  <url>
+    <loc>https://madschrhansen.github.io/da/publications.html</loc>
+    <lastmod>2026-12-17T08:35:08.286Z</lastmod>
+  </url>
+  <url>
+    <loc>https://madschrhansen.github.io/da/about.html</loc>
+    <lastmod>2026-12-17T08:35:08.286Z</lastmod>
+  </url>
+  <url>
+    <loc>https://madschrhansen.github.io/about.html</loc>
+    <lastmod>2026-12-17T08:35:08.272Z</lastmod>
+  </url>
+  <url>
+    <loc>https://madschrhansen.github.io/da/bayesian.html</loc>
+    <lastmod>2026-12-17T08:35:08.286Z</lastmod>
+  </url>
+  <url>
+    <loc>https://madschrhansen.github.io/da/index.html</loc>
+    <lastmod>2026-12-17T08:35:08.286Z</lastmod>
+  </url>
+  <url>
+    <loc>https://madschrhansen.github.io/publications.html</loc>
+    <lastmod>2026-12-17T08:35:08.286Z</lastmod>
+  </url>
+  <url>
+    <loc>https://madschrhansen.github.io/blog/posts/gaussian-process/index.html</loc>
+    <lastmod>2026-12-17T08:35:08.278Z</lastmod>
+  </url>
+  <url>
+    <loc>https://madschrhansen.github.io/blog/posts/forecast-distribution/index.html</loc>
+    <lastmod>2026-12-17T08:35:08.278Z</lastmod>
+  </url>
+  <url>
+    <loc>https://madschrhansen.github.io/blog/posts/prior-predictive/index.html</loc>
+    <lastmod>2026-12-17T08:35:08.278Z</lastmod>
+  </url>
+  <url>
+    <loc>https://madschrhansen.github.io/blog/posts/beta-binomial/index.html</loc>
+    <lastmod>2026-12-17T08:35:08.278Z</lastmod>
   </url>
 </urlset>

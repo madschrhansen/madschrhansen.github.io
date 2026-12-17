@@ -451,3 +451,9 @@ body:not(.mock-body) #quarto-content.page-layout-article > #quarto-margin-sideba
 @media (max-width: 640px) {
   body:not(.mock-body) #quarto-content.page-columns.page-layout-article { padding: 32px 20px 64px; margin: 0 auto; }
 }
+
+/* Plotly figures in posts: a rounded card like the rest of the site */
+#quarto-document-content .cell-output-display:has(.js-plotly-plot, .plotly-graph-div) {
+  border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); padding: 16px 12px 8px; margin: 20px 0 28px; overflow: hidden;
+}
+#quarto-document-content .js-plotly-plot .plotly .main-svg { background: transparent !important; }

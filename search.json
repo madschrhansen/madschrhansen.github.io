@@ -1,38 +1,45 @@
 [
   {
-    "objectID": "bayesian.html",
-    "href": "bayesian.html",
-    "title": "What I mean by Bayesian",
+    "objectID": "blog/posts/eight-schools/index.html",
+    "href": "blog/posts/eight-schools/index.html",
+    "title": "Partial pooling with NumPyro: eight schools, revisited",
     "section": "",
     "text": "Mads Chr. Hansen\n\n\nHome\nAbout\nPublications\nBlog\nCV\n\nDA"
   },
   {
-    "objectID": "bayesian.html#an-everyday-example",
-    "href": "bayesian.html#an-everyday-example",
-    "title": "What I mean by Bayesian",
-    "section": "An everyday example",
-    "text": "An everyday example\nYou’re choosing a restaurant. One place has a perfect 5.0 rating from 2 reviews. Another has 4.6 from 800 reviews. Most people pick the second, and they’re right to.\nYou already know that most restaurants are somewhere between okay and good. Two glowing reviews aren’t enough to convince you that a place is exceptional. Eight hundred reviews are. Without thinking of it that way, you combined what you knew in advance with the evidence, and gave more weight to the evidence when there was more of it.\nThat is the whole idea. Bayesian statistics does the same thing, just carefully and with numbers."
+    "objectID": "blog/posts/eight-schools/index.html#the-data",
+    "href": "blog/posts/eight-schools/index.html#the-data",
+    "title": "Partial pooling with NumPyro: eight schools, revisited",
+    "section": "The data",
+    "text": "The data\nThe data come from a study of coaching programmes for the SAT in eight high schools (Rubin 1981), and became a standard example through Bayesian Data Analysis (Gelman et al. 2013, sec. 5.5).\n\nimport numpy as np\nimport polars as pl\n\ndf = pl.DataFrame({\n    \"school\": list(\"ABCDEFGH\"),\n    \"y\": [28.0, 8.0, -3.0, 7.0, -1.0, 1.0, 18.0, 12.0],\n    \"sigma\": [15.0, 10.0, 16.0, 11.0, 9.0, 11.0, 10.0, 18.0],\n})\ndf\n\n\nshape: (8, 3)\n\n\n\nschool\ny\nsigma\n\n\nstr\nf64\nf64\n\n\n\n\n\"A\"\n28.0\n15.0\n\n\n\"B\"\n8.0\n10.0\n\n\n\"C\"\n-3.0\n16.0\n\n\n\"D\"\n7.0\n11.0\n\n\n\"E\"\n-1.0\n9.0\n\n\n\"F\"\n1.0\n11.0\n\n\n\"G\"\n18.0\n10.0\n\n\n\"H\"\n12.0\n18.0"
   },
   {
-    "objectID": "bayesian.html#three-ingredients",
-    "href": "bayesian.html#three-ingredients",
-    "title": "What I mean by Bayesian",
-    "section": "Three ingredients",
-    "text": "Three ingredients\n\n\n\n\n\n\n\n\nPrior\nLikelihood\nPosterior\n\n\n\nThe prior (dashed line) is what you believe before seeing the data: here, a broad guess, because we don’t know much yet.\nThe likelihood (grey line) is what the data say on their own.\nThe posterior (filled curve) is the updated belief. It sits between the two, closer to the data, and it’s narrower than the prior because we’ve learned something.\n\nToday’s posterior becomes tomorrow’s prior. As more data arrive, the curve keeps narrowing and the starting guess matters less and less. That is why the front page says updating beliefs, one datum at a time."
+    "objectID": "blog/posts/eight-schools/index.html#the-model",
+    "href": "blog/posts/eight-schools/index.html#the-model",
+    "title": "Partial pooling with NumPyro: eight schools, revisited",
+    "section": "The model",
+    "text": "The model\n\ny_j \\sim \\mathcal{N}(\\theta_j, \\sigma_j), \\qquad \\theta_j = \\mu + \\tau\\,\\tilde\\theta_j, \\qquad \\tilde\\theta_j \\sim \\mathcal{N}(0, 1)\n\n\nimport jax\nimport numpyro\nimport numpyro.distributions as dist\nfrom numpyro.infer import MCMC, NUTS\n\ndef eight_schools(sigma, y=None):\n    mu = numpyro.sample(\"mu\", dist.Normal(0, 5))\n    tau = numpyro.sample(\"tau\", dist.HalfCauchy(5))\n    with numpyro.plate(\"J\", len(sigma)):\n        theta_raw = numpyro.sample(\"theta_raw\", dist.Normal(0, 1))\n        theta = numpyro.deterministic(\"theta\", mu + tau * theta_raw)\n        numpyro.sample(\"obs\", dist.Normal(theta, sigma), obs=y)\n\nmcmc = MCMC(NUTS(eight_schools), num_warmup=1000, num_samples=1000, num_chains=4,\n            chain_method=\"sequential\", progress_bar=False)\nmcmc.run(jax.random.PRNGKey(0), sigma=df[\"sigma\"].to_numpy(), y=df[\"y\"].to_numpy())"
   },
   {
-    "objectID": "bayesian.html#why-i-work-this-way",
-    "href": "bayesian.html#why-i-work-this-way",
-    "title": "What I mean by Bayesian",
-    "section": "Why I work this way",
-    "text": "Why I work this way\nThe answer comes with its uncertainty. A forecast that says “120 containers next week” is less useful than one that says “probably between 100 and 140, and very unlikely to be above 160”. Decisions about stock, staffing or risk depend on that range, not just on the middle number.\nIt works with little data. When there are only a handful of observations, such as a new product, a rare event or a small group, it lets us lean on sensible background knowledge instead of over-reacting to noise.\nThe assumptions are written down. Every model states what it assumes, so colleagues can see the assumptions, question them and check them against the data. Most of my blog posts are about exactly that checking."
+    "objectID": "blog/posts/eight-schools/index.html#diagnostics",
+    "href": "blog/posts/eight-schools/index.html#diagnostics",
+    "title": "Partial pooling with NumPyro: eight schools, revisited",
+    "section": "Diagnostics",
+    "text": "Diagnostics\nWriting \\theta_j = \\mu + \\tau\\,\\tilde\\theta_j instead of sampling \\theta_j directly is the non-centered parameterisation. It removes the funnel-shaped dependence between \\tau and the \\theta_j that makes the centered version hard for Hamiltonian Monte Carlo (Betancourt and Girolami 2015).\n\nimport arviz as az\n\nidata = az.from_numpyro(mcmc, coords={\"school\": df[\"school\"].to_list()},\n                        dims={\"theta\": [\"school\"], \"theta_raw\": [\"school\"]})\naz.summary(idata, var_names=[\"mu\", \"tau\"], kind=\"all\")\n\n\n\n\n\nmean\nsd\neti89_lb\neti89_ub\ness_bulk\ness_tail\nr_hat\nmcse_mean\nmcse_sd\n\n\n\n\nmu\n4.4\n3.3\n-0.9\n9.6\n3228\n2557\n1.00\n0.058\n0.053\n\n\ntau\n3.5\n3.1\n0.24\n9.2\n2297\n1805\n1.00\n0.058\n0.067"
   },
   {
-    "objectID": "bayesian.html#what-it-is-not",
-    "href": "bayesian.html#what-it-is-not",
-    "title": "What I mean by Bayesian",
-    "section": "What it is not",
-    "text": "What it is not\nIt isn’t guesswork dressed up in maths. The prior is stated openly and tested, and with enough data it hardly matters. It also isn’t magic. A Bayesian model is only as good as its assumptions, which is why checking the model is half the work.\nIf you want to see how this looks in practice, start with the beta-binomial post. It has an interactive figure where you can move the prior yourself and watch the posterior update."
+    "objectID": "blog/posts/eight-schools/index.html#posterior",
+    "href": "blog/posts/eight-schools/index.html#posterior",
+    "title": "Partial pooling with NumPyro: eight schools, revisited",
+    "section": "Posterior",
+    "text": "Posterior\n\nimport plotly.graph_objects as go\n\nhdi = az.hdi(idata, var_names=[\"theta\"])[\"theta\"].values\nmean = idata.posterior[\"theta\"].mean((\"chain\", \"draw\")).values\nfig = go.Figure(go.Scatter(\n    x=mean, y=df[\"school\"].to_list(), mode=\"markers\",\n    marker=dict(color=\"#1E3A8A\", size=9),\n    error_x=dict(type=\"data\", symmetric=False, array=hdi[:, 1] - mean,\n                 arrayminus=mean - hdi[:, 0], color=\"#1E3A8A\"),\n))\nfig.add_vline(x=float(idata.posterior[\"mu\"].mean()), line_dash=\"dash\", line_color=\"#9AA1AE\")\nfig.update_layout(template=\"simple_white\", height=360, margin=dict(l=10, r=10, t=10, b=10),\n                  xaxis_title=\"Treatment effect θ (94% HDI)\", font_family=\"Inter\")\nfig"
+  },
+  {
+    "objectID": "blog/posts/eight-schools/index.html#takeaways",
+    "href": "blog/posts/eight-schools/index.html#takeaways",
+    "title": "Partial pooling with NumPyro: eight schools, revisited",
+    "section": "Takeaways",
+    "text": "Takeaways\nThe schools look more alike than the raw numbers suggest. School A’s observed effect is 28 points, but its posterior mean is about 6, with a 94% HDI from −2.5 to 13.6. Every school’s standard error is between 9 and 18 points, so the data can’t separate them well. The model pulls each estimate towards the shared mean \\mu, which has a posterior mean of 4.4 and an 89% interval from −0.9 to 9.6.\nThe spread between schools is small but uncertain. \\tau has a posterior mean of 3.5 and an 89% interval from 0.24 to 9.2. Anything from “all schools are the same” to “a moderate spread” fits the data. That near-zero region is exactly where the funnel appears, and it is why the non-centered form matters here.\nThe sampler is healthy. \\hat R is 1.00 for \\mu and \\tau, with bulk ESS above 2,000.\nThe decision. No school stands out. If you were choosing where to run the coaching programme, the best guess for any school is an effect of about 4 points, with a real chance that it is zero.\nWhat I’d try next:\n\nCompare this model against complete pooling and no pooling with LOO.\nCheck how much \\tau depends on its prior, for example by swapping HalfCauchy(5) for HalfNormal(5).\nRun a posterior predictive check on the observed effects."
   },
   {
     "objectID": "blog/posts/loo-comparison/index.html",
@@ -119,6 +126,76 @@
     "text": "Takeaways\n\nChoose test statistics the model does not fit directly. Checking the mean of a model with a mean parameter tells you almost nothing.\nFor count data, check the variance, the share of zeros and the extremes.\nA failed check says what to change: here, a likelihood that allows more spread. Then check the new model the same way."
   },
   {
+    "objectID": "bayesian.html",
+    "href": "bayesian.html",
+    "title": "What I mean by Bayesian",
+    "section": "",
+    "text": "Mads Chr. Hansen\n\n\nHome\nAbout\nPublications\nBlog\nCV\n\nDA"
+  },
+  {
+    "objectID": "bayesian.html#an-everyday-example",
+    "href": "bayesian.html#an-everyday-example",
+    "title": "What I mean by Bayesian",
+    "section": "An everyday example",
+    "text": "An everyday example\nYou’re choosing a restaurant. One place has a perfect 5.0 rating from 2 reviews. Another has 4.6 from 800 reviews. Most people pick the second, and they’re right to.\nYou already know that most restaurants are somewhere between okay and good. Two glowing reviews aren’t enough to convince you that a place is exceptional. Eight hundred reviews are. Without thinking of it that way, you combined what you knew in advance with the evidence, and gave more weight to the evidence when there was more of it.\nThat is the whole idea. Bayesian statistics does the same thing, just carefully and with numbers."
+  },
+  {
+    "objectID": "bayesian.html#three-ingredients",
+    "href": "bayesian.html#three-ingredients",
+    "title": "What I mean by Bayesian",
+    "section": "Three ingredients",
+    "text": "Three ingredients\n\n\n\n\n\n\n\n\nPrior\nLikelihood\nPosterior\n\n\n\nThe prior (dashed line) is what you believe before seeing the data: here, a broad guess, because we don’t know much yet.\nThe likelihood (grey line) is what the data say on their own.\nThe posterior (filled curve) is the updated belief. It sits between the two, closer to the data, and it’s narrower than the prior because we’ve learned something.\n\nToday’s posterior becomes tomorrow’s prior. As more data arrive, the curve keeps narrowing and the starting guess matters less and less. That is why the front page says updating beliefs, one datum at a time."
+  },
+  {
+    "objectID": "bayesian.html#why-i-work-this-way",
+    "href": "bayesian.html#why-i-work-this-way",
+    "title": "What I mean by Bayesian",
+    "section": "Why I work this way",
+    "text": "Why I work this way\nThe answer comes with its uncertainty. A forecast that says “120 containers next week” is less useful than one that says “probably between 100 and 140, and very unlikely to be above 160”. Decisions about stock, staffing or risk depend on that range, not just on the middle number.\nIt works with little data. When there are only a handful of observations, such as a new product, a rare event or a small group, it lets us lean on sensible background knowledge instead of over-reacting to noise.\nThe assumptions are written down. Every model states what it assumes, so colleagues can see the assumptions, question them and check them against the data. Most of my blog posts are about exactly that checking."
+  },
+  {
+    "objectID": "bayesian.html#what-it-is-not",
+    "href": "bayesian.html#what-it-is-not",
+    "title": "What I mean by Bayesian",
+    "section": "What it is not",
+    "text": "What it is not\nIt isn’t guesswork dressed up in maths. The prior is stated openly and tested, and with enough data it hardly matters. It also isn’t magic. A Bayesian model is only as good as its assumptions, which is why checking the model is half the work.\nIf you want to see how this looks in practice, start with the beta-binomial post. It has an interactive figure where you can move the prior yourself and watch the posterior update."
+  },
+  {
+    "objectID": "da/bayesian.html",
+    "href": "da/bayesian.html",
+    "title": "Hvad jeg mener med bayesiansk",
+    "section": "",
+    "text": "Mads Chr. Hansen\n\n\nHome\nAbout\nPublications\nBlog\nCV\n\nDA"
+  },
+  {
+    "objectID": "da/bayesian.html#et-eksempel-fra-hverdagen",
+    "href": "da/bayesian.html#et-eksempel-fra-hverdagen",
+    "title": "Hvad jeg mener med bayesiansk",
+    "section": "Et eksempel fra hverdagen",
+    "text": "Et eksempel fra hverdagen\nDu skal vælge en restaurant. Den ene har perfekte 5,0 fra 2 anmeldelser. Den anden har 4,6 fra 800 anmeldelser. De fleste vælger den anden, og det med god grund.\nDu ved allerede, at de fleste restauranter ligger et sted mellem okay og god. To begejstrede anmeldelser er ikke nok til at overbevise dig om, at et sted er helt exceptionelt. Otte hundrede er. Uden at tænke over det har du kombineret det, du vidste i forvejen, med beviserne og givet beviserne mere vægt, jo flere der var.\nDet er hele idéen. Bayesiansk statistik gør det samme, bare omhyggeligt og med tal."
+  },
+  {
+    "objectID": "da/bayesian.html#tre-ingredienser",
+    "href": "da/bayesian.html#tre-ingredienser",
+    "title": "Hvad jeg mener med bayesiansk",
+    "section": "Tre ingredienser",
+    "text": "Tre ingredienser\n\n\n\n\n\n\n\n\nPrior (før data)\nLikelihood (data)\nPosterior (efter data)\n\n\n\nPrioren (stiplet linje) er det, du tror, før du ser data: her et bredt gæt, fordi vi ikke ved meget endnu.\nLikelihooden (grå linje) er det, data siger alene.\nPosterioren (udfyldt kurve) er den opdaterede forventning. Den ligger mellem de to, tættest på data, og den er smallere end prioren, fordi vi har lært noget.\n\nDagens posterior bliver morgendagens prior. Efterhånden som der kommer flere data, bliver kurven smallere, og startgættet betyder mindre og mindre. Derfor står der på forsiden: opdaterer overbevisninger, én observation ad gangen."
+  },
+  {
+    "objectID": "da/bayesian.html#hvorfor-jeg-arbejder-sådan",
+    "href": "da/bayesian.html#hvorfor-jeg-arbejder-sådan",
+    "title": "Hvad jeg mener med bayesiansk",
+    "section": "Hvorfor jeg arbejder sådan",
+    "text": "Hvorfor jeg arbejder sådan\nSvaret kommer med sin usikkerhed. En prognose, der siger “120 containere i næste uge”, er mindre brugbar end én, der siger “sandsynligvis mellem 100 og 140, og meget usandsynligt over 160”. Beslutninger om lager, bemanding eller risiko afhænger af det interval, ikke kun af tallet i midten.\nDet virker med få data. Når der kun er en håndfuld observationer, fx et nyt produkt, en sjælden hændelse eller en lille gruppe, kan man læne sig op ad fornuftig baggrundsviden i stedet for at overreagere på støj.\nAntagelserne står skrevet. Hver model siger, hvad den antager, så kolleger kan se antagelserne, stille spørgsmål til dem og teste dem mod data. Det er netop det, de fleste af mine blogindlæg handler om."
+  },
+  {
+    "objectID": "da/bayesian.html#hvad-det-ikke-er",
+    "href": "da/bayesian.html#hvad-det-ikke-er",
+    "title": "Hvad jeg mener med bayesiansk",
+    "section": "Hvad det ikke er",
+    "text": "Hvad det ikke er\nDet er ikke gætteri i matematisk forklædning. Prioren står åbent og bliver testet, og med nok data betyder den næsten ingenting. Det er heller ikke magi. En bayesiansk model er aldrig bedre end sine antagelser, og derfor er modelkontrol halvdelen af arbejdet.\nVil du se, hvordan det ser ud i praksis, så start med indlægget om beta-binomial-modellen (på engelsk). Det har en interaktiv figur, hvor du selv kan flytte prioren og se posterioren opdatere."
+  },
+  {
     "objectID": "blog/posts/gaussian-process/index.html",
     "href": "blog/posts/gaussian-process/index.html",
     "title": "Gaussian processes for small, noisy time series",
@@ -166,90 +243,6 @@
     "title": "Gaussian processes for small, noisy time series",
     "section": "Takeaways",
     "text": "Takeaways\n\nWith short series, the length-scale prior matters more than the kernel choice. Rule out wiggles the data cannot inform.\nHSGP needs two settings: the number of basis functions m and the boundary L. Check that the posterior length scale is not much smaller than about 2L/m; if it is, increase m.\nBecause HSGP is a linear model, it can be combined with other regression terms or used inside a hierarchical model."
-  },
-  {
-    "objectID": "blog/posts/beta-binomial/index.html",
-    "href": "blog/posts/beta-binomial/index.html",
-    "title": "Beta-binomial from scratch: the conjugate warm-up",
-    "section": "",
-    "text": "Mads Chr. Hansen\n\n\nHome\nAbout\nPublications\nBlog\nCV\n\nDA"
-  },
-  {
-    "objectID": "blog/posts/beta-binomial/index.html#the-question",
-    "href": "blog/posts/beta-binomial/index.html#the-question",
-    "title": "Beta-binomial from scratch: the conjugate warm-up",
-    "section": "The question",
-    "text": "The question\nA new checkout page is shown to 40 visitors and 11 of them buy something. What is the conversion rate \\theta, and how sure can we be about it?"
-  },
-  {
-    "objectID": "blog/posts/beta-binomial/index.html#doing-it-by-hand",
-    "href": "blog/posts/beta-binomial/index.html#doing-it-by-hand",
-    "title": "Beta-binomial from scratch: the conjugate warm-up",
-    "section": "Doing it by hand",
-    "text": "Doing it by hand\nPut a \\mathrm{Beta}(a, b) prior on \\theta and observe y successes in n trials:\n\n\\theta \\sim \\mathrm{Beta}(a, b), \\qquad y \\mid \\theta \\sim \\mathrm{Binomial}(n, \\theta)\n\\quad\\Longrightarrow\\quad\n\\theta \\mid y \\sim \\mathrm{Beta}(a + y,\\; b + n - y).\n\nThis is the first worked example in most textbooks, for example Gelman et al. (2013, ch. 2). The prior acts like a earlier successes and b earlier failures. A \\mathrm{Beta}(2, 8) prior says “conversion rates around 20% are typical, but I have only about ten visitors’ worth of evidence for that”.\n\nimport numpy as np\nfrom scipy import stats\n\na, b = 2.0, 8.0\nn, y = 40, 11\n\npost = stats.beta(a + y, b + n - y)\nprint(f\"Posterior: Beta({a + y:.0f}, {b + n - y:.0f})\")\nprint(f\"Mean {post.mean():.3f}, 94% interval [{post.ppf(0.03):.3f}, {post.ppf(0.97):.3f}]\")\n\nPosterior: Beta(13, 37)\nMean 0.260, 94% interval [0.153, 0.383]\n\n\nThe posterior mean, (a + y)/(a + b + n) = 13/50 = 0.26, sits between the prior mean (0.20) and the raw rate (11/40 = 0.275). The data outweigh the prior four to one, so the estimate moves most of the way towards the data."
-  },
-  {
-    "objectID": "blog/posts/beta-binomial/index.html#the-same-model-in-numpyro",
-    "href": "blog/posts/beta-binomial/index.html#the-same-model-in-numpyro",
-    "title": "Beta-binomial from scratch: the conjugate warm-up",
-    "section": "The same model in NumPyro",
-    "text": "The same model in NumPyro\n\nimport jax\nimport numpyro\nimport numpyro.distributions as dist\nfrom numpyro.infer import MCMC, NUTS\n\ndef model(n, y=None):\n    theta = numpyro.sample(\"theta\", dist.Beta(a, b))\n    numpyro.sample(\"y\", dist.Binomial(n, theta), obs=y)\n\nmcmc = MCMC(NUTS(model), num_warmup=1000, num_samples=2000, num_chains=4,\n            chain_method=\"sequential\", progress_bar=False)\nmcmc.run(jax.random.PRNGKey(1), n=n, y=y)\ndraws = np.asarray(mcmc.get_samples()[\"theta\"])"
-  },
-  {
-    "objectID": "blog/posts/beta-binomial/index.html#side-by-side",
-    "href": "blog/posts/beta-binomial/index.html#side-by-side",
-    "title": "Beta-binomial from scratch: the conjugate warm-up",
-    "section": "Side by side",
-    "text": "Side by side\n\nimport polars as pl\n\nlo, hi = np.quantile(draws, [0.03, 0.97])\npl.DataFrame({\n    \"method\": [\"analytic\", \"NUTS\"],\n    \"mean\": [round(post.mean(), 4), round(draws.mean(), 4)],\n    \"sd\": [round(post.std(), 4), round(draws.std(), 4)],\n    \"3%\": [round(post.ppf(0.03), 4), round(lo, 4)],\n    \"97%\": [round(post.ppf(0.97), 4), round(hi, 4)],\n})\n\n\nshape: (2, 5)\n\n\n\nmethod\nmean\nsd\n3%\n97%\n\n\nstr\nf64\nf64\nf64\nf64\n\n\n\n\n\"analytic\"\n0.26\n0.0614\n0.1532\n0.3831\n\n\n\"NUTS\"\n0.2596\n0.0628\n0.1505\n0.3851\n\n\n\n\n\n\n\nimport plotly.graph_objects as go\n\ngrid = np.linspace(0, 0.7, 400)\nfig = go.Figure()\nfig.add_histogram(x=draws, histnorm=\"probability density\", nbinsx=60, name=\"NUTS draws\",\n                  marker_color=\"rgba(30,58,138,0.25)\", marker_line_width=0)\nfig.add_scatter(x=grid, y=stats.beta(a, b).pdf(grid), name=\"prior\",\n                line=dict(color=\"#0284C7\", dash=\"dash\"))\nfig.add_scatter(x=grid, y=post.pdf(grid), name=\"analytic posterior\",\n                line=dict(color=\"#1E3A8A\", width=2.5))\nfig.update_layout(template=\"simple_white\", height=340, margin=dict(l=10, r=10, t=10, b=10),\n                  xaxis_title=\"conversion rate θ\", font_family=\"Inter\",\n                  legend=dict(orientation=\"h\", y=1.08))\nfig"
-  },
-  {
-    "objectID": "blog/posts/beta-binomial/index.html#try-it-yourself",
-    "href": "blog/posts/beta-binomial/index.html#try-it-yourself",
-    "title": "Beta-binomial from scratch: the conjugate warm-up",
-    "section": "Try it yourself",
-    "text": "Try it yourself\nMove the sliders to change the prior and the data. The posterior is recomputed in your browser with the conjugate update, \\mathrm{Beta}(a + y,\\; b + n - y).\n\nviewof a = Inputs.range([0.5, 50], {value: 2, step: 0.5, label: \"Prior a (successes)\"})\nviewof b = Inputs.range([0.5, 50], {value: 8, step: 0.5, label: \"Prior b (failures)\"})\nviewof n = Inputs.range([0, 200], {value: 40, step: 1, label: \"Visitors n\"})\nviewof yRaw = Inputs.range([0, 200], {value: 11, step: 1, label: \"Purchases y\"})\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ny = Math.min(yRaw, n)\n\n// log-gamma (Lanczos), so the Beta density works for any a, b\nfunction lgamma(z) {\n  const g = 7, c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313,\n    -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];\n  if (z &lt; 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - lgamma(1 - z);\n  z -= 1; let x = c[0];\n  for (let i = 1; i &lt; g + 2; i++) x += c[i] / (z + i);\n  const t = z + g + 0.5;\n  return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);\n}\nbetaPdf = (x, p, q) =&gt; Math.exp((p - 1) * Math.log(x) + (q - 1) * Math.log1p(-x) + lgamma(p + q) - lgamma(p) - lgamma(q))\n\n// follow the site's light/dark toggle\ntheme = Generators.observe(notify =&gt; {\n  const root = document.documentElement, f = () =&gt; notify(root.getAttribute(\"data-theme\") || \"light\");\n  f(); const m = new MutationObserver(f); m.observe(root, {attributes: true, attributeFilter: [\"data-theme\"]});\n  return () =&gt; m.disconnect();\n})\ncolour = {\n  theme; const css = getComputedStyle(document.documentElement);\n  return k =&gt; css.getPropertyValue(k).trim();\n}\n\ngrid = d3.range(0.0025, 1, 0.0025)\ncurves = grid.flatMap(x =&gt; [\n  {x, density: betaPdf(x, a, b), curve: \"prior\"},\n  {x, density: n &gt; 0 ? betaPdf(x, a + y, b + n - y) : betaPdf(x, a, b), curve: \"posterior\"}\n])\npostMean = (a + y) / (a + b + n)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nPlot.plot({\n  height: 320, marginLeft: 44, style: {fontFamily: \"Inter, sans-serif\", fontSize: \"13px\", color: colour(\"--muted\"), background: \"transparent\"},\n  x: {domain: [0, 1], label: \"conversion rate θ\", grid: false},\n  y: {label: \"density\", grid: true, nice: true},\n  marks: [\n    Plot.areaY(curves.filter(d =&gt; d.curve === \"posterior\"), {x: \"x\", y: \"density\", fill: colour(\"--post\"), fillOpacity: 0.15}),\n    Plot.lineY(curves.filter(d =&gt; d.curve === \"prior\"), {x: \"x\", y: \"density\", stroke: colour(\"--prior\"), strokeWidth: 2, strokeDasharray: \"6 4\"}),\n    Plot.lineY(curves.filter(d =&gt; d.curve === \"posterior\"), {x: \"x\", y: \"density\", stroke: colour(\"--post\"), strokeWidth: 2.5}),\n    n &gt; 0 ? Plot.ruleX([y / n], {stroke: colour(\"--like\"), strokeWidth: 1.5}) : null,\n    Plot.ruleY([0], {stroke: colour(\"--line\")})\n  ]\n})\n\n\n\n\n\n\n\nhtml`&lt;p class=\"ojs-legend\"&gt;&lt;span style=\"color: var(--prior)\"&gt;- - prior Beta(${a}, ${b})&lt;/span&gt;\n&lt;span style=\"color: var(--post)\"&gt;━ posterior Beta(${a + y}, ${b + n - y}), mean ${postMean.toFixed(3)}&lt;/span&gt;\n${n &gt; 0 ? html`&lt;span style=\"color: var(--like)\"&gt;│ raw rate ${y}/${n} = ${(y / n).toFixed(3)}&lt;/span&gt;` : \"\"}&lt;/p&gt;`\n\n\n\n\n\n\nThings to try: make the prior very strong (large a and b) and see how many visitors it takes to move the posterior away from it. Or set n = 0, and the posterior is just the prior."
-  },
-  {
-    "objectID": "blog/posts/beta-binomial/index.html#takeaways",
-    "href": "blog/posts/beta-binomial/index.html#takeaways",
-    "title": "Beta-binomial from scratch: the conjugate warm-up",
-    "section": "Takeaways",
-    "text": "Takeaways\n\nConjugacy gives the posterior in one line, and it shows what the prior is worth: a + b pseudo-observations.\nNUTS reproduces the analytic mean, sd and interval to two or three decimals. The small differences are Monte Carlo error.\nWhen the sampler matches a model you can solve by hand, you can trust it more on models you can’t."
-  },
-  {
-    "objectID": "da/bayesian.html",
-    "href": "da/bayesian.html",
-    "title": "Hvad jeg mener med bayesiansk",
-    "section": "",
-    "text": "Mads Chr. Hansen\n\n\nHome\nAbout\nPublications\nBlog\nCV\n\nDA"
-  },
-  {
-    "objectID": "da/bayesian.html#et-eksempel-fra-hverdagen",
-    "href": "da/bayesian.html#et-eksempel-fra-hverdagen",
-    "title": "Hvad jeg mener med bayesiansk",
-    "section": "Et eksempel fra hverdagen",
-    "text": "Et eksempel fra hverdagen\nDu skal vælge en restaurant. Den ene har perfekte 5,0 fra 2 anmeldelser. Den anden har 4,6 fra 800 anmeldelser. De fleste vælger den anden, og det med god grund.\nDu ved allerede, at de fleste restauranter ligger et sted mellem okay og god. To begejstrede anmeldelser er ikke nok til at overbevise dig om, at et sted er helt exceptionelt. Otte hundrede er. Uden at tænke over det har du kombineret det, du vidste i forvejen, med beviserne og givet beviserne mere vægt, jo flere der var.\nDet er hele idéen. Bayesiansk statistik gør det samme, bare omhyggeligt og med tal."
-  },
-  {
-    "objectID": "da/bayesian.html#tre-ingredienser",
-    "href": "da/bayesian.html#tre-ingredienser",
-    "title": "Hvad jeg mener med bayesiansk",
-    "section": "Tre ingredienser",
-    "text": "Tre ingredienser\n\n\n\n\n\n\n\n\nPrior (før data)\nLikelihood (data)\nPosterior (efter data)\n\n\n\nPrioren (stiplet linje) er det, du tror, før du ser data: her et bredt gæt, fordi vi ikke ved meget endnu.\nLikelihooden (grå linje) er det, data siger alene.\nPosterioren (udfyldt kurve) er den opdaterede forventning. Den ligger mellem de to, tættest på data, og den er smallere end prioren, fordi vi har lært noget.\n\nDagens posterior bliver morgendagens prior. Efterhånden som der kommer flere data, bliver kurven smallere, og startgættet betyder mindre og mindre. Derfor står der på forsiden: opdaterer overbevisninger, én observation ad gangen."
-  },
-  {
-    "objectID": "da/bayesian.html#hvorfor-jeg-arbejder-sådan",
-    "href": "da/bayesian.html#hvorfor-jeg-arbejder-sådan",
-    "title": "Hvad jeg mener med bayesiansk",
-    "section": "Hvorfor jeg arbejder sådan",
-    "text": "Hvorfor jeg arbejder sådan\nSvaret kommer med sin usikkerhed. En prognose, der siger “120 containere i næste uge”, er mindre brugbar end én, der siger “sandsynligvis mellem 100 og 140, og meget usandsynligt over 160”. Beslutninger om lager, bemanding eller risiko afhænger af det interval, ikke kun af tallet i midten.\nDet virker med få data. Når der kun er en håndfuld observationer, fx et nyt produkt, en sjælden hændelse eller en lille gruppe, kan man læne sig op ad fornuftig baggrundsviden i stedet for at overreagere på støj.\nAntagelserne står skrevet. Hver model siger, hvad den antager, så kolleger kan se antagelserne, stille spørgsmål til dem og teste dem mod data. Det er netop det, de fleste af mine blogindlæg handler om."
-  },
-  {
-    "objectID": "da/bayesian.html#hvad-det-ikke-er",
-    "href": "da/bayesian.html#hvad-det-ikke-er",
-    "title": "Hvad jeg mener med bayesiansk",
-    "section": "Hvad det ikke er",
-    "text": "Hvad det ikke er\nDet er ikke gætteri i matematisk forklædning. Prioren står åbent og bliver testet, og med nok data betyder den næsten ingenting. Det er heller ikke magi. En bayesiansk model er aldrig bedre end sine antagelser, og derfor er modelkontrol halvdelen af arbejdet.\nVil du se, hvordan det ser ud i praksis, så start med indlægget om beta-binomial-modellen (på engelsk). Det har en interaktiv figur, hvor du selv kan flytte prioren og se posterioren opdatere."
   },
   {
     "objectID": "blog/posts/forecast-distribution/index.html",
@@ -301,48 +294,6 @@
     "text": "Takeaways\n\nA point forecast answers “what is most likely?”. Most decisions need “what could happen, and how likely is each outcome?”.\nWhen the costs of being over and under differ, the best decision is a quantile of the predictive distribution, not its mean. A Bayesian model gives you that distribution directly, including the uncertainty about the model’s own parameters.\nNext in the series: a local level model, so the forecast can follow demand as it drifts over time."
   },
   {
-    "objectID": "blog/posts/eight-schools/index.html",
-    "href": "blog/posts/eight-schools/index.html",
-    "title": "Partial pooling with NumPyro: eight schools, revisited",
-    "section": "",
-    "text": "Mads Chr. Hansen\n\n\nHome\nAbout\nPublications\nBlog\nCV\n\nDA"
-  },
-  {
-    "objectID": "blog/posts/eight-schools/index.html#the-data",
-    "href": "blog/posts/eight-schools/index.html#the-data",
-    "title": "Partial pooling with NumPyro: eight schools, revisited",
-    "section": "The data",
-    "text": "The data\nThe data come from a study of coaching programmes for the SAT in eight high schools (Rubin 1981), and became a standard example through Bayesian Data Analysis (Gelman et al. 2013, sec. 5.5).\n\nimport numpy as np\nimport polars as pl\n\ndf = pl.DataFrame({\n    \"school\": list(\"ABCDEFGH\"),\n    \"y\": [28.0, 8.0, -3.0, 7.0, -1.0, 1.0, 18.0, 12.0],\n    \"sigma\": [15.0, 10.0, 16.0, 11.0, 9.0, 11.0, 10.0, 18.0],\n})\ndf\n\n\nshape: (8, 3)\n\n\n\nschool\ny\nsigma\n\n\nstr\nf64\nf64\n\n\n\n\n\"A\"\n28.0\n15.0\n\n\n\"B\"\n8.0\n10.0\n\n\n\"C\"\n-3.0\n16.0\n\n\n\"D\"\n7.0\n11.0\n\n\n\"E\"\n-1.0\n9.0\n\n\n\"F\"\n1.0\n11.0\n\n\n\"G\"\n18.0\n10.0\n\n\n\"H\"\n12.0\n18.0"
-  },
-  {
-    "objectID": "blog/posts/eight-schools/index.html#the-model",
-    "href": "blog/posts/eight-schools/index.html#the-model",
-    "title": "Partial pooling with NumPyro: eight schools, revisited",
-    "section": "The model",
-    "text": "The model\n\ny_j \\sim \\mathcal{N}(\\theta_j, \\sigma_j), \\qquad \\theta_j = \\mu + \\tau\\,\\tilde\\theta_j, \\qquad \\tilde\\theta_j \\sim \\mathcal{N}(0, 1)\n\n\nimport jax\nimport numpyro\nimport numpyro.distributions as dist\nfrom numpyro.infer import MCMC, NUTS\n\ndef eight_schools(sigma, y=None):\n    mu = numpyro.sample(\"mu\", dist.Normal(0, 5))\n    tau = numpyro.sample(\"tau\", dist.HalfCauchy(5))\n    with numpyro.plate(\"J\", len(sigma)):\n        theta_raw = numpyro.sample(\"theta_raw\", dist.Normal(0, 1))\n        theta = numpyro.deterministic(\"theta\", mu + tau * theta_raw)\n        numpyro.sample(\"obs\", dist.Normal(theta, sigma), obs=y)\n\nmcmc = MCMC(NUTS(eight_schools), num_warmup=1000, num_samples=1000, num_chains=4,\n            chain_method=\"sequential\", progress_bar=False)\nmcmc.run(jax.random.PRNGKey(0), sigma=df[\"sigma\"].to_numpy(), y=df[\"y\"].to_numpy())"
-  },
-  {
-    "objectID": "blog/posts/eight-schools/index.html#diagnostics",
-    "href": "blog/posts/eight-schools/index.html#diagnostics",
-    "title": "Partial pooling with NumPyro: eight schools, revisited",
-    "section": "Diagnostics",
-    "text": "Diagnostics\nWriting \\theta_j = \\mu + \\tau\\,\\tilde\\theta_j instead of sampling \\theta_j directly is the non-centered parameterisation. It removes the funnel-shaped dependence between \\tau and the \\theta_j that makes the centered version hard for Hamiltonian Monte Carlo (Betancourt and Girolami 2015).\n\nimport arviz as az\n\nidata = az.from_numpyro(mcmc, coords={\"school\": df[\"school\"].to_list()},\n                        dims={\"theta\": [\"school\"], \"theta_raw\": [\"school\"]})\naz.summary(idata, var_names=[\"mu\", \"tau\"], kind=\"all\")\n\n\n\n\n\nmean\nsd\neti89_lb\neti89_ub\ness_bulk\ness_tail\nr_hat\nmcse_mean\nmcse_sd\n\n\n\n\nmu\n4.4\n3.3\n-0.9\n9.6\n3228\n2557\n1.00\n0.058\n0.053\n\n\ntau\n3.5\n3.1\n0.24\n9.2\n2297\n1805\n1.00\n0.058\n0.067"
-  },
-  {
-    "objectID": "blog/posts/eight-schools/index.html#posterior",
-    "href": "blog/posts/eight-schools/index.html#posterior",
-    "title": "Partial pooling with NumPyro: eight schools, revisited",
-    "section": "Posterior",
-    "text": "Posterior\n\nimport plotly.graph_objects as go\n\nhdi = az.hdi(idata, var_names=[\"theta\"])[\"theta\"].values\nmean = idata.posterior[\"theta\"].mean((\"chain\", \"draw\")).values\nfig = go.Figure(go.Scatter(\n    x=mean, y=df[\"school\"].to_list(), mode=\"markers\",\n    marker=dict(color=\"#1E3A8A\", size=9),\n    error_x=dict(type=\"data\", symmetric=False, array=hdi[:, 1] - mean,\n                 arrayminus=mean - hdi[:, 0], color=\"#1E3A8A\"),\n))\nfig.add_vline(x=float(idata.posterior[\"mu\"].mean()), line_dash=\"dash\", line_color=\"#9AA1AE\")\nfig.update_layout(template=\"simple_white\", height=360, margin=dict(l=10, r=10, t=10, b=10),\n                  xaxis_title=\"Treatment effect θ (94% HDI)\", font_family=\"Inter\")\nfig"
-  },
-  {
-    "objectID": "blog/posts/eight-schools/index.html#takeaways",
-    "href": "blog/posts/eight-schools/index.html#takeaways",
-    "title": "Partial pooling with NumPyro: eight schools, revisited",
-    "section": "Takeaways",
-    "text": "Takeaways\nThe schools look more alike than the raw numbers suggest. School A’s observed effect is 28 points, but its posterior mean is about 6, with a 94% HDI from −2.5 to 13.6. Every school’s standard error is between 9 and 18 points, so the data can’t separate them well. The model pulls each estimate towards the shared mean \\mu, which has a posterior mean of 4.4 and an 89% interval from −0.9 to 9.6.\nThe spread between schools is small but uncertain. \\tau has a posterior mean of 3.5 and an 89% interval from 0.24 to 9.2. Anything from “all schools are the same” to “a moderate spread” fits the data. That near-zero region is exactly where the funnel appears, and it is why the non-centered form matters here.\nThe sampler is healthy. \\hat R is 1.00 for \\mu and \\tau, with bulk ESS above 2,000.\nThe decision. No school stands out. If you were choosing where to run the coaching programme, the best guess for any school is an effect of about 4 points, with a real chance that it is zero.\nWhat I’d try next:\n\nCompare this model against complete pooling and no pooling with LOO.\nCheck how much \\tau depends on its prior, for example by swapping HalfCauchy(5) for HalfNormal(5).\nRun a posterior predictive check on the observed effects."
-  },
-  {
     "objectID": "blog/posts/prior-predictive/index.html",
     "href": "blog/posts/prior-predictive/index.html",
     "title": "Prior predictive simulation before you see the data",
@@ -376,5 +327,54 @@
     "title": "Prior predictive simulation before you see the data",
     "section": "Takeaways",
     "text": "Takeaways\n\nChoose priors on the scale where you have knowledge, which is usually the outcome, and translate them through the link function.\nSimulate from the prior and look at the result before you fit. It takes seconds and catches priors that put most of their mass on impossible data.\n“Uninformative” is not neutral. With a log link, wide priors carry strong and silly information about the scale of the data."
+  },
+  {
+    "objectID": "blog/posts/beta-binomial/index.html",
+    "href": "blog/posts/beta-binomial/index.html",
+    "title": "Beta-binomial from scratch: the conjugate warm-up",
+    "section": "",
+    "text": "Mads Chr. Hansen\n\n\nHome\nAbout\nPublications\nBlog\nCV\n\nDA"
+  },
+  {
+    "objectID": "blog/posts/beta-binomial/index.html#the-question",
+    "href": "blog/posts/beta-binomial/index.html#the-question",
+    "title": "Beta-binomial from scratch: the conjugate warm-up",
+    "section": "The question",
+    "text": "The question\nA new checkout page is shown to 40 visitors and 11 of them buy something. What is the conversion rate \\theta, and how sure can we be about it?"
+  },
+  {
+    "objectID": "blog/posts/beta-binomial/index.html#doing-it-by-hand",
+    "href": "blog/posts/beta-binomial/index.html#doing-it-by-hand",
+    "title": "Beta-binomial from scratch: the conjugate warm-up",
+    "section": "Doing it by hand",
+    "text": "Doing it by hand\nPut a \\mathrm{Beta}(a, b) prior on \\theta and observe y successes in n trials:\n\n\\theta \\sim \\mathrm{Beta}(a, b), \\qquad y \\mid \\theta \\sim \\mathrm{Binomial}(n, \\theta)\n\\quad\\Longrightarrow\\quad\n\\theta \\mid y \\sim \\mathrm{Beta}(a + y,\\; b + n - y).\n\nThis is the first worked example in most textbooks, for example Gelman et al. (2013, ch. 2). The prior acts like a earlier successes and b earlier failures. A \\mathrm{Beta}(2, 8) prior says “conversion rates around 20% are typical, but I have only about ten visitors’ worth of evidence for that”.\n\nimport numpy as np\nfrom scipy import stats\n\na, b = 2.0, 8.0\nn, y = 40, 11\n\npost = stats.beta(a + y, b + n - y)\nprint(f\"Posterior: Beta({a + y:.0f}, {b + n - y:.0f})\")\nprint(f\"Mean {post.mean():.3f}, 94% interval [{post.ppf(0.03):.3f}, {post.ppf(0.97):.3f}]\")\n\nPosterior: Beta(13, 37)\nMean 0.260, 94% interval [0.153, 0.383]\n\n\nThe posterior mean, (a + y)/(a + b + n) = 13/50 = 0.26, sits between the prior mean (0.20) and the raw rate (11/40 = 0.275). The data outweigh the prior four to one, so the estimate moves most of the way towards the data."
+  },
+  {
+    "objectID": "blog/posts/beta-binomial/index.html#the-same-model-in-numpyro",
+    "href": "blog/posts/beta-binomial/index.html#the-same-model-in-numpyro",
+    "title": "Beta-binomial from scratch: the conjugate warm-up",
+    "section": "The same model in NumPyro",
+    "text": "The same model in NumPyro\n\nimport jax\nimport numpyro\nimport numpyro.distributions as dist\nfrom numpyro.infer import MCMC, NUTS\n\ndef model(n, y=None):\n    theta = numpyro.sample(\"theta\", dist.Beta(a, b))\n    numpyro.sample(\"y\", dist.Binomial(n, theta), obs=y)\n\nmcmc = MCMC(NUTS(model), num_warmup=1000, num_samples=2000, num_chains=4,\n            chain_method=\"sequential\", progress_bar=False)\nmcmc.run(jax.random.PRNGKey(1), n=n, y=y)\ndraws = np.asarray(mcmc.get_samples()[\"theta\"])"
+  },
+  {
+    "objectID": "blog/posts/beta-binomial/index.html#side-by-side",
+    "href": "blog/posts/beta-binomial/index.html#side-by-side",
+    "title": "Beta-binomial from scratch: the conjugate warm-up",
+    "section": "Side by side",
+    "text": "Side by side\n\nimport polars as pl\n\nlo, hi = np.quantile(draws, [0.03, 0.97])\npl.DataFrame({\n    \"method\": [\"analytic\", \"NUTS\"],\n    \"mean\": [round(post.mean(), 4), round(draws.mean(), 4)],\n    \"sd\": [round(post.std(), 4), round(draws.std(), 4)],\n    \"3%\": [round(post.ppf(0.03), 4), round(lo, 4)],\n    \"97%\": [round(post.ppf(0.97), 4), round(hi, 4)],\n})\n\n\nshape: (2, 5)\n\n\n\nmethod\nmean\nsd\n3%\n97%\n\n\nstr\nf64\nf64\nf64\nf64\n\n\n\n\n\"analytic\"\n0.26\n0.0614\n0.1532\n0.3831\n\n\n\"NUTS\"\n0.2596\n0.0628\n0.1505\n0.3851\n\n\n\n\n\n\n\nimport plotly.graph_objects as go\n\ngrid = np.linspace(0, 0.7, 400)\nfig = go.Figure()\nfig.add_histogram(x=draws, histnorm=\"probability density\", nbinsx=60, name=\"NUTS draws\",\n                  marker_color=\"rgba(30,58,138,0.25)\", marker_line_width=0)\nfig.add_scatter(x=grid, y=stats.beta(a, b).pdf(grid), name=\"prior\",\n                line=dict(color=\"#0284C7\", dash=\"dash\"))\nfig.add_scatter(x=grid, y=post.pdf(grid), name=\"analytic posterior\",\n                line=dict(color=\"#1E3A8A\", width=2.5))\nfig.update_layout(template=\"simple_white\", height=340, margin=dict(l=10, r=10, t=10, b=10),\n                  xaxis_title=\"conversion rate θ\", font_family=\"Inter\",\n                  legend=dict(orientation=\"h\", y=1.08))\nfig"
+  },
+  {
+    "objectID": "blog/posts/beta-binomial/index.html#try-it-yourself",
+    "href": "blog/posts/beta-binomial/index.html#try-it-yourself",
+    "title": "Beta-binomial from scratch: the conjugate warm-up",
+    "section": "Try it yourself",
+    "text": "Try it yourself\nMove the sliders to change the prior and the data. The posterior is recomputed in your browser with the conjugate update, \\mathrm{Beta}(a + y,\\; b + n - y).\n\nviewof a = Inputs.range([0.5, 50], {value: 2, step: 0.5, label: \"Prior a (successes)\"})\nviewof b = Inputs.range([0.5, 50], {value: 8, step: 0.5, label: \"Prior b (failures)\"})\nviewof n = Inputs.range([0, 200], {value: 40, step: 1, label: \"Visitors n\"})\nviewof yRaw = Inputs.range([0, 200], {value: 11, step: 1, label: \"Purchases y\"})\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ny = Math.min(yRaw, n)\n\n// log-gamma (Lanczos), so the Beta density works for any a, b\nfunction lgamma(z) {\n  const g = 7, c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313,\n    -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];\n  if (z &lt; 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - lgamma(1 - z);\n  z -= 1; let x = c[0];\n  for (let i = 1; i &lt; g + 2; i++) x += c[i] / (z + i);\n  const t = z + g + 0.5;\n  return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);\n}\nbetaPdf = (x, p, q) =&gt; Math.exp((p - 1) * Math.log(x) + (q - 1) * Math.log1p(-x) + lgamma(p + q) - lgamma(p) - lgamma(q))\n\n// follow the site's light/dark toggle\ntheme = Generators.observe(notify =&gt; {\n  const root = document.documentElement, f = () =&gt; notify(root.getAttribute(\"data-theme\") || \"light\");\n  f(); const m = new MutationObserver(f); m.observe(root, {attributes: true, attributeFilter: [\"data-theme\"]});\n  return () =&gt; m.disconnect();\n})\ncolour = {\n  theme; const css = getComputedStyle(document.documentElement);\n  return k =&gt; css.getPropertyValue(k).trim();\n}\n\ngrid = d3.range(0.0025, 1, 0.0025)\ncurves = grid.flatMap(x =&gt; [\n  {x, density: betaPdf(x, a, b), curve: \"prior\"},\n  {x, density: n &gt; 0 ? betaPdf(x, a + y, b + n - y) : betaPdf(x, a, b), curve: \"posterior\"}\n])\npostMean = (a + y) / (a + b + n)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nPlot.plot({\n  height: 320, marginLeft: 44, style: {fontFamily: \"Inter, sans-serif\", fontSize: \"13px\", color: colour(\"--muted\"), background: \"transparent\"},\n  x: {domain: [0, 1], label: \"conversion rate θ\", grid: false},\n  y: {label: \"density\", grid: true, nice: true},\n  marks: [\n    Plot.areaY(curves.filter(d =&gt; d.curve === \"posterior\"), {x: \"x\", y: \"density\", fill: colour(\"--post\"), fillOpacity: 0.15}),\n    Plot.lineY(curves.filter(d =&gt; d.curve === \"prior\"), {x: \"x\", y: \"density\", stroke: colour(\"--prior\"), strokeWidth: 2, strokeDasharray: \"6 4\"}),\n    Plot.lineY(curves.filter(d =&gt; d.curve === \"posterior\"), {x: \"x\", y: \"density\", stroke: colour(\"--post\"), strokeWidth: 2.5}),\n    n &gt; 0 ? Plot.ruleX([y / n], {stroke: colour(\"--like\"), strokeWidth: 1.5}) : null,\n    Plot.ruleY([0], {stroke: colour(\"--line\")})\n  ]\n})\n\n\n\n\n\n\n\nhtml`&lt;p class=\"ojs-legend\"&gt;&lt;span style=\"color: var(--prior)\"&gt;- - prior Beta(${a}, ${b})&lt;/span&gt;\n&lt;span style=\"color: var(--post)\"&gt;━ posterior Beta(${a + y}, ${b + n - y}), mean ${postMean.toFixed(3)}&lt;/span&gt;\n${n &gt; 0 ? html`&lt;span style=\"color: var(--like)\"&gt;│ raw rate ${y}/${n} = ${(y / n).toFixed(3)}&lt;/span&gt;` : \"\"}&lt;/p&gt;`\n\n\n\n\n\n\nThings to try: make the prior very strong (large a and b) and see how many visitors it takes to move the posterior away from it. Or set n = 0, and the posterior is just the prior."
+  },
+  {
+    "objectID": "blog/posts/beta-binomial/index.html#takeaways",
+    "href": "blog/posts/beta-binomial/index.html#takeaways",
+    "title": "Beta-binomial from scratch: the conjugate warm-up",
+    "section": "Takeaways",
+    "text": "Takeaways\n\nConjugacy gives the posterior in one line, and it shows what the prior is worth: a + b pseudo-observations.\nNUTS reproduces the analytic mean, sd and interval to two or three decimals. The small differences are Monte Carlo error.\nWhen the sampler matches a model you can solve by hand, you can trust it more on models you can’t."
   }
 ]

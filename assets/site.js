@@ -156,3 +156,58 @@ document.querySelectorAll('[data-thumb]').forEach(function (el) {
       nav.innerHTML = card(list[i + 1], 'prev', '← Previous post') + card(list[i - 1], 'next', 'Next post →');
     }).catch(function () {});
 })();
+
+// Plotly figures in posts: transparent background and site colours, so they follow
+// light and dark mode. Colours baked in at render time are mapped to theme variables.
+(function () {
+  if (!document.querySelector('.js-plotly-plot, .plotly-graph-div')) return;
+  var root = document.documentElement;
+  var MAP = [
+    [[30, 58, 138], '--post'], [[2, 132, 199], '--prior'], [[107, 114, 128], '--like'],
+    [[154, 161, 174], '--muted'], [[36, 36, 36], '--body'], [[42, 63, 95], '--body'],
+    [[237, 237, 237], '--rule'], [[217, 217, 217], '--rule'], [[229, 236, 246], '--rule'], [[0, 0, 0], '--ink']
+  ];
+  var BG = /^(paper_bgcolor|plot_bgcolor|bgcolor)$/;
+  function v(name) { return getComputedStyle(root).getPropertyValue(name).trim(); }
+  function rgb(s) {
+    s = String(s).trim().toLowerCase();
+    if (s === 'white') return [255, 255, 255, 1]; if (s === 'black') return [0, 0, 0, 1];
+    var m = s.match(/^#([0-9a-f]{6})$/); if (m) { var n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255, 1]; }
+    m = s.match(/^rgba?\(([^)]+)\)$/); if (m) { var p = m[1].split(',').map(parseFloat); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
+    return null;
+  }
+  function hex2rgb(h) { var c = rgb(h); return c ? c.slice(0, 3) : [0, 0, 0]; }
+  function mapColor(key, val) {
+    if (typeof val !== 'string') return val;
+    var c = rgb(val); if (!c) return val;
+    if (BG.test(key) || (c[0] === 255 && c[1] === 255 && c[2] === 255)) return BG.test(key) ? 'rgba(0,0,0,0)' : v('--surface') || val;
+    for (var i = 0; i < MAP.length; i++) {
+      var t = MAP[i][0];
+      if (Math.abs(t[0] - c[0]) + Math.abs(t[1] - c[1]) + Math.abs(t[2] - c[2]) < 12) {
+        var r = hex2rgb(v(MAP[i][1])); return 'rgba(' + r.join(',') + ',' + c[3] + ')';
+      }
+    }
+    return val;
+  }
+  function walk(o, key) {
+    if (Array.isArray(o)) return o.map(function (x) { return walk(x, key); });
+    if (o && typeof o === 'object') {
+      var out = {}; for (var k in o) out[k] = /color$/i.test(k) ? (Array.isArray(o[k]) ? o[k].map(function (x) { return mapColor(k, x); }) : mapColor(k, o[k])) : walk(o[k], k);
+      return out;
+    }
+    return o;
+  }
+  function apply(gd) {
+    if (!window.Plotly || !gd.data) return;
+    if (!gd._siteOrig) gd._siteOrig = { data: JSON.parse(JSON.stringify(gd.data)), layout: JSON.parse(JSON.stringify(gd.layout)) };
+    var layout = walk(gd._siteOrig.layout);
+    layout.paper_bgcolor = 'rgba(0,0,0,0)'; layout.plot_bgcolor = 'rgba(0,0,0,0)';
+    layout.font = Object.assign({}, layout.font, { family: 'Inter, sans-serif', color: v('--body') });
+    (layout.shapes || []).forEach(function (sh) { if (sh.type === 'line') { sh.line = Object.assign({ width: 1.5 }, sh.line); sh.opacity = 1; sh.layer = 'above'; } });
+    window.Plotly.react(gd, walk(gd._siteOrig.data), layout, { displayModeBar: false, responsive: true });
+  }
+  function all() { document.querySelectorAll('.js-plotly-plot').forEach(apply); }
+  var tries = 0;
+  (function wait() { if (window.Plotly && document.querySelector('.js-plotly-plot')) all(); else if (tries++ < 50) setTimeout(wait, 200); })();
+  new MutationObserver(all).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+})();
