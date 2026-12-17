@@ -505,3 +505,10 @@ body.code-hidden .code-peek:hover { color: var(--ink); border-color: var(--muted
 body.code-hidden .code-peek svg { width: 14px; height: 14px; }
 @media (max-width: 640px) { .post-actions { margin-left: 0; flex-basis: 100%; grid-column: 1 / -1; } }
 @media print { .post-actions, .code-peek { display: none !important; } }
+
+/* display math stays inside the text column: shrink a little to fit, then scroll sideways if still too wide */
+#quarto-document-content .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 6px 0; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+#quarto-document-content .katex-display::-webkit-scrollbar { height: 4px; }
+#quarto-document-content .katex-display::-webkit-scrollbar-thumb { background: var(--line); border-radius: 2px; }
+#quarto-document-content .katex { max-width: 100%; }
+@media print { #quarto-document-content .katex-display { overflow: visible; } }
