@@ -77,46 +77,11 @@
     { mtext(year); v(1pt); chip(kind, fill: post-tint, stroke: post-tint, color: post, font: mono, size: 6.5pt) })
 ]
 
-// Forecast fan, the motif from the landing page: history line, then 50/90/99% bands
-#let fan(w: 5.2cm, h: 2.1cm) = {
-  let nh = 26
-  let nf = 18
-  let n = nh + nf
-  let base(t) = 0.5 + 0.17 * calc.sin(t * 2 * calc.pi / 12) + 0.004 * t
-  let noise(t) = 0.035 * calc.sin(t * 1.9) + 0.02 * calc.sin(t * 3.7 + 1)
-  let x(t) = w * t / (n - 1)
-  let y(v) = h * (1 - v)
-  let band(z, fill) = {
-    let up = range(nh - 1, n).map(t => (x(t), y(base(t) + z * 0.045 * calc.sqrt(t - nh + 1.2))))
-    let lo = range(nh - 1, n).rev().map(t => (x(t), y(base(t) - z * 0.045 * calc.sqrt(t - nh + 1.2))))
-    place(polygon(fill: fill, stroke: none, ..up, ..lo))
-  }
-  box(width: w, height: h, {
-    band(2.6, post.transparentize(90%))
-    band(1.65, post.transparentize(82%))
-    band(0.67, post.transparentize(70%))
-    let poly(pts, stroke) = place(curve(stroke: stroke, curve.move(pts.first()), ..pts.slice(1).map(p => curve.line(p))))
-    poly(range(nh - 1, n).map(t => (x(t), y(base(t)))), (paint: post, thickness: 0.9pt, dash: "dashed"))
-    poly(range(0, nh).map(t => (x(t), y(base(t) + noise(t)))), 1.1pt + ink)
-    place(line(start: (x(nh - 1), 0pt), end: (x(nh - 1), h), stroke: (paint: line-c, thickness: 0.5pt, dash: "dotted")))
-  })
-}
-
 // ---- header ----
-#grid(columns: (1fr, auto), column-gutter: 16pt, align: (left + bottom, right + bottom),
-  [
-    #box(baseline: 1.5pt, curve(stroke: 1.4pt + post,
-      curve.move((0pt, 9.5pt)), curve.cubic((3.6pt, 9.5pt), (4pt, 0.5pt), (7pt, 0.5pt)),
-      curve.cubic((10pt, 0.5pt), (10.4pt, 9.5pt), (14pt, 9.5pt))))
-    #h(5pt) #label[Applied Statistician · Copenhagen]
-    #v(6pt)
-    #text(font: serif, size: 30pt, fill: ink, tracking: -0.01em)[Mads Christian Hansen]
-    #v(-2pt)
-    #text(font: serif, size: 13pt, style: "italic", fill: muted)[Pure mathematics, applied statistics, real decisions.]
-  ],
-  fan(),
-)
-#v(12pt)
+#text(font: serif, size: 30pt, fill: ink, tracking: -0.01em)[Mads Christian Hansen]
+#v(-4pt)
+#text(size: 11pt, fill: muted)[Applied Statistician · Copenhagen, Denmark]
+#v(8pt)
 #{
   set text(font: mono, size: 7.8pt, fill: muted)
   let sep = text(fill: line-c)[ #h(3pt)/#h(3pt) ]
