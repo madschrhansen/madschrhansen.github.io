@@ -160,21 +160,44 @@ import xarray as xr
 import arviz as az
 from arviz_base.labels import NoVarLabeller
 from arviz_plots import style
+from arviz_base import rcParams
+import plotly.io as pio
 
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="daft")
 
 TOL_MUTED = ["#332288", "#CC6677", "#44AA99", "#DDCC77", "#88CCEE", "#882255", "#117733", "#999933", "#AA4499"]
 TOL_MUTED_DARK = ["#A9A0F0", "#E08A99", "#5CC5B2", "#DDCC77", "#88CCEE", "#D9739F", "#4FB36A", "#C2C25A", "#D27DC4"]
 style.use("arviz-variat")
-mpl.rcParams["axes.prop_cycle"] = cycler(color=TOL_MUTED)
-mpl.rcParams["image.cmap"] = "cividis"
+rcParams["plot.backend"] = "plotly"                               # every ArviZ plot is interactive plotly
+pio.templates[pio.templates.default].layout.colorway = TOL_MUTED  # in Tol's muted palette
+mpl.rcParams["axes.prop_cycle"] = cycler(color=TOL_MUTED)         # PreliZ only draws with matplotlib
 
 THEMES = {  # background, text, axis lines, palette
     "light": ("#FFFFFF", "#374151", "#9CA3AF", TOL_MUTED),
     "dark": ("#161A22", "#C9CED8", "#4B5563", TOL_MUTED_DARK),
 }
 def show(name, make, alt):
-    """Draw a built-in ArviZ or PreliZ plot for both site themes and display it."""
+    """Display a built-in ArviZ (plotly) or PreliZ (matplotlib) plot."""
+    pc = make()
+    if pc is not None:                       # ArviZ: an interactive plotly figure, themed by the site
+        fig = pc.get_viz("figure")
+        fig.data = [t for t in fig.data      # ArviZ annotates some plots with test p-values; I don't report those
+                    if not str(getattr(t, "text", "") or "").startswith("p=")]
+        fig.layout.annotations = [a for a in fig.layout.annotations if not str(a.text or "").startswith("p=")]
+        for t in fig.data:                   # single precision is plenty on screen and halves the page weight
+            for k in ("x", "y"):
+                v = getattr(t, k, None)
+                if v is not None and np.asarray(v).dtype.kind == "f":
+                    setattr(t, k, np.asarray(v, dtype=np.float32))
+        fig.data = sorted(fig.data, key=lambda t: getattr(t, "mode", None) == "markers")  # data points on top
+        layout = fig.layout.to_plotly_json()
+        rows = len({tuple(v.get("domain", (0, 1))) for k, v in layout.items() if k.startswith("yaxis")}) or 1
+        fig.update_layout(width=None, autosize=True, height=60 + 260 * rows, title=None)
+        first = not getattr(show, "loaded", False)   # load plotly.js and MathJax once, with the first figure
+        display(HTML(fig.to_html(full_html=False, include_plotlyjs="cdn" if first else False,
+                                 include_mathjax="cdn" if first else False, config={"displayModeBar": False})))
+        show.loaded = True
+        return
     for theme, (bg, ink, axis, colours) in THEMES.items():
         rc = {"axes.prop_cycle": cycler(color=colours), "figure.facecolor": bg, "axes.facecolor": bg,
               "savefig.facecolor": bg, "text.color": ink, "axes.labelcolor": ink, "axes.titlecolor": ink,
@@ -399,14 +422,16 @@ def prior_check(name, model, refs, alt, grid, grid_args, expected=lambda d: d["m
     def dist_plot():
         pc = az.plot_ppc_dist(dt, group="prior_predictive", kind="ecdf", num_samples=50)
         az.add_lines(pc, refs)
+        return pc
     show(f"{name}-dist", dist_plot, f"{alt}: distribution of simulated weights, one line per prior draw")
     curve_draws = Predictive(model, num_samples=50)(jax.random.PRNGKey(SEED + 50), **grid_args)
     curves = az.from_dict({"prior": {"weight": np.asarray(expected(curve_draws))[None]}},   # add a chain dimension
                           coords={"height": grid}, dims={"weight": ["height"]})
     def curve_plot():
         pc = az.plot_parallel(curves, group="prior", var_names=["weight"], labeller=NoVarLabeller(),
-                              visuals={"line": {"alpha": 0.4}}, figure_kwargs={"figsize": (9, 4)})
+                              visuals={"line": {"alpha": 0.4}})
         az.add_lines(pc, refs, orientation="horizontal")
+        return pc
     show(f"{name}-curves", curve_plot, f"{alt}: expected weight over a height grid, one line per prior draw")
     return np.asarray(draws["weight"])
 
@@ -455,6 +480,7 @@ def recovery():
     pc = az.plot_dist(dt_sim, var_names=["alpha", "beta", "sigma"], ci_kind="eti", ci_prob=0.95)
     az.add_lines(pc, {"alpha": xr.DataArray(true["alpha"], dims="sex", coords={"sex": ["women", "men"]}),
                       "beta": true["beta"], "sigma": true["sigma"]})
+    return pc
 
 show("sim-recovery", recovery, "Posteriors from simulated data with the true values marked")
 ```
@@ -492,13 +518,15 @@ The posterior retrodictive check (more often called a posterior predictive check
 
 ```{python}
 def bands(dt):
-    return lambda: az.plot_lm(dt, x="height", y="weight", ci_kind="eti", ci_prob=(0.5, 0.95))
+    return lambda: az.plot_lm(dt, x="height", y="weight", ci_kind="eti", ci_prob=(0.5, 0.95),
+                              visuals={"ci_band": {"color": "#88CCEE"},           # light cyan bands, so the
+                                       "observed_scatter": {"color": "#332288", "alpha": 0.7}})  # indigo data stay visible
 
 show("ppc-1", bands(dt1), "Posterior predictive bands of adult weight across height")
 ```
 
 ::: {.plot-caption}
-Posterior predictive check for attempt 1: 50% and 95% predictive bands of weight across height, with the observed adults as grey points.
+Posterior predictive check for attempt 1: 50% and 95% predictive bands of weight across height, with the observed adults as indigo points.
 :::
 
 The bands follow the cloud and contain about the right share of points. The LOO-PIT check looks at each person in turn: the probability, under a model fitted without that person, of a weight below the one observed [@vehtari2017loo]. If the model is calibrated, these values are uniform, and ArviZ plots how far their empirical CDF strays from the uniform one, highlighting any stretch where the departure is larger than chance would explain.

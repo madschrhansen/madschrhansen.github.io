@@ -206,6 +206,11 @@ document.querySelectorAll('[data-thumb]').forEach(function (el) {
     var layout = walk(gd._siteOrig.layout);
     layout.paper_bgcolor = 'rgba(0,0,0,0)'; layout.plot_bgcolor = 'rgba(0,0,0,0)';
     layout.font = Object.assign({}, layout.font, { family: 'Inter, sans-serif', color: v('--body') });
+    if (window.innerWidth < 600) {                        // phones: smaller text so multi-panel figures fit,
+      layout.font.size = 10;                              // and no repeated axis titles under 3+ narrow panels
+      var xs = Object.keys(layout).filter(function (k) { return /^xaxis\d*$/.test(k); });
+      if (xs.length >= 3) xs.forEach(function (k) { layout[k] = Object.assign({}, layout[k], { title: { text: '' } }); });
+    }
     (layout.shapes || []).forEach(function (sh) { if (sh.type === 'line') { sh.line = Object.assign({ width: 1.5 }, sh.line); sh.opacity = 1; sh.layer = 'above'; } });
     window.Plotly.react(gd, walk(gd._siteOrig.data), layout, { displayModeBar: false, responsive: true });
   }
@@ -496,7 +501,8 @@ document.querySelectorAll('[data-thumb]').forEach(function (el) {
   document.querySelectorAll('#quarto-document-content .plot-caption').forEach(function (cap) {
     var cell = cap.previousElementSibling;
     while (cell && !cell.classList.contains('cell')) cell = cell.previousElementSibling;
-    var card = cell && cell.querySelector('.cell-output-display:has(.plotly-graph-div, .js-plotly-plot, .az-fig)');
+    var cards = cell ? Array.prototype.filter.call(cell.querySelectorAll('.cell-output-display:has(.plotly-graph-div, .js-plotly-plot, .az-fig)'), function (c) { return !c.querySelector('.plot-cap'); }) : [];
+    var card = cards[0];
     var text = cap.textContent.trim();
     if (!card) return;
     var fc = document.createElement('p'); fc.className = 'plot-cap'; fc.textContent = text;
