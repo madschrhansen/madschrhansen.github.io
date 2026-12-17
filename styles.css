@@ -601,3 +601,5 @@ body.code-hidden .code-peek svg { width: 14px; height: 14px; }
   .site-header .r-round { height: 34px; min-width: 34px; }
   .site-header .r-brand { font-size: 18px; gap: 8px; }
 }
+/* the search panel itself shows focus; no extra ring around the input */
+.site-search input:focus, .site-search input:focus-visible { outline: none !important; box-shadow: none !important; border: 0 !important; }
