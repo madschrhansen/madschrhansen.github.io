@@ -615,3 +615,12 @@ body.code-hidden .code-peek svg { width: 14px; height: 14px; }
 /* the search panel itself shows focus; no extra ring around the input */
 .site-search input:focus, .site-search input:focus-visible { outline: none !important; box-shadow: none !important; border: 0 !important; }
 @media (max-width: 640px) { #quarto-citation .cite-btn { padding: 0 9px; font-size: 12.5px; gap: 5px; } #quarto-citation .cite-actions { gap: 5px; } }
+
+/* post actions: icon-only round buttons with tooltips (labels stay for screen readers) */
+.post-actions { gap: 6px; }
+.post-actions .pdf-btn { width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 999px; border-color: var(--rule); background: transparent; color: var(--ink); }
+.post-actions .pdf-btn:hover { background: var(--surface); border-color: var(--line); }
+.post-actions .pdf-btn svg { width: 17px; height: 17px; }
+.post-actions .pdf-btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.post-actions .code-btn[aria-pressed="true"], .post-actions .nb-menu.is-open .nb-btn { background: var(--post-tint); border-color: var(--post-tint); color: var(--post-ink); }
+.post-actions .pdf-btn:focus-visible { outline: 2px solid var(--post); outline-offset: 2px; }

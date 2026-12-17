@@ -221,7 +221,8 @@ document.querySelectorAll('[data-thumb]').forEach(function (el) {
   var root = document.documentElement, prev = null;
   var b = document.createElement('button');
   b.type = 'button'; b.className = 'pdf-btn';
-  b.innerHTML = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path></svg>Save as PDF';
+  b.innerHTML = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"></path><rect x="3" y="9" width="18" height="8" rx="2"></rect><path d="M7 14h10v7H7z"></path></svg><span class="lbl">Save as PDF</span>';
+  b.title = 'Save as PDF'; b.setAttribute('aria-label', 'Save as PDF');
   var acts = document.createElement('div'); acts.className = 'post-actions';
   acts.appendChild(b); meta.appendChild(acts);
   function plots(w) {
@@ -262,7 +263,8 @@ document.querySelectorAll('[data-thumb]').forEach(function (el) {
   function set(hidden) {
     body.classList.toggle('code-hidden', hidden);
     t.setAttribute('aria-pressed', hidden ? 'true' : 'false');
-    t.innerHTML = icon + (hidden ? 'Show code' : 'Hide code');
+    var lbl = hidden ? 'Show code' : 'Hide code';
+    t.innerHTML = icon + '<span class="lbl">' + lbl + '</span>'; t.title = lbl; t.setAttribute('aria-label', lbl);
     document.querySelectorAll('.cell.code-open').forEach(function (c) { c.classList.remove('code-open'); });
     document.querySelectorAll('.code-peek').forEach(function (c) { c.setAttribute('aria-expanded', 'false'); c.lastChild.textContent = 'Show code'; });
     try { localStorage.setItem(KEY, hidden ? 'hidden' : 'shown'); } catch (e) {}
@@ -470,9 +472,9 @@ document.querySelectorAll('[data-thumb]').forEach(function (el) {
   fetch(file, { method: 'HEAD' }).then(function (r) {
     if (!r.ok) return;
     var box = document.createElement('div'); box.className = 'nb-menu';
-    box.innerHTML = '<button type="button" class="pdf-btn nb-btn" aria-haspopup="true" aria-expanded="false">' +
-      '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6z"></path><path d="M9 12l2 2-2 2M13 16h2"></path></svg>Notebook' +
-      '<svg class="chev" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>' +
+    box.innerHTML = '<button type="button" class="pdf-btn nb-btn" aria-haspopup="true" aria-expanded="false" title="Notebook: open in Colab or download" aria-label="Notebook">' +
+      '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6z"></path><path d="M9 12l2 2-2 2M13 16h2"></path></svg><span class="lbl">Notebook</span>' +
+      '</button>' +
       '<div class="nb-pop" role="menu">' +
       '<a role="menuitem" href="' + colab + '" target="_blank" rel="noopener"><span class="t">Open in Colab</span><span class="s">Run it in your browser, nothing to install</span></a>' +
       '<a role="menuitem" href="' + file + '" download="' + slug + '.ipynb"><span class="t">Download .ipynb</span><span class="s">For Jupyter or VS Code on your own machine</span></a></div>';
