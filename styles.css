@@ -630,7 +630,7 @@ body.code-hidden .code-peek svg { width: 14px; height: 14px; }
 [data-theme="dark"] { --tol-indigo:#A9A0F0; --tol-rose:#E08A99; --tol-teal:#5CC5B2; --tol-sand:#DDCC77; --tol-cyan:#88CCEE; --tol-wine:#D9739F; }
 
 /* model graphs (daft) are black on transparent: invert them in dark mode like the maths */
-#quarto-document-content .dag img { filter: var(--math); max-width: 420px; width: 100%; display: block; margin: 8px auto 20px; }
+#quarto-document-content .dag img { filter: var(--math); max-width: 420px; width: 100%; height: auto; aspect-ratio: auto; display: block; margin: 8px auto 20px; }
 
 /* Markdown tables in posts scroll sideways on narrow screens instead of widening the page */
 #quarto-document-content .md-table-wrap { max-width: 100%; overflow-x: auto; margin: 20px 0 28px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
