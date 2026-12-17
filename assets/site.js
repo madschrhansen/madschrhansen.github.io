@@ -271,3 +271,29 @@ document.querySelectorAll('[data-thumb]').forEach(function (el) {
   set(saved === 'hidden');
   t.addEventListener('click', function () { set(!body.classList.contains('code-hidden')); });
 })();
+
+// Posts: display equations wider than the text column are scaled down (to at most 80%) so they fit;
+// anything still too wide scrolls sideways inside its own box (see styles.css).
+(function () {
+  if (!/^\/blog\/posts\//.test(location.pathname)) return;
+  var MIN = 0.8;
+  function fit() {
+    document.querySelectorAll('#quarto-document-content .katex-display > .katex').forEach(function (k) {
+      var box = k.parentNode;
+      k.style.fontSize = '';
+      var avail = box.clientWidth, need = k.scrollWidth;
+      if (!avail || need <= avail) return;
+      var s = Math.max(MIN, (avail - 2) / need);
+      k.style.fontSize = (1.21 * s).toFixed(3) + 'em';
+    });
+  }
+  var t = null;
+  function soon() { clearTimeout(t); t = setTimeout(fit, 120); }
+  var tries = 0;
+  (function wait() { if (document.querySelector('.katex-display')) fit(); if (tries++ < 20) setTimeout(wait, 250); })();
+  window.addEventListener('load', fit);
+  window.addEventListener('resize', soon);
+  window.addEventListener('beforeprint', fit);
+  window.addEventListener('afterprint', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
