@@ -297,3 +297,46 @@ document.querySelectorAll('[data-thumb]').forEach(function (el) {
   window.addEventListener('afterprint', fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 })();
+
+// Posts: reading time in the title block (prose and math count, code and outputs do not)
+(function () {
+  if (!/^\/blog\/posts\/[^\/]+\/(index\.html)?$/.test(location.pathname)) return;
+  var meta = document.querySelector('#title-block-header .quarto-title-meta');
+  var main = document.querySelector('#quarto-document-content');
+  if (!meta || !main) return;
+  var copy = main.cloneNode(true);
+  copy.querySelectorAll('#title-block-header, pre, .cell-output, .cell-output-display, table, .series-nav, .post-end, .katex-mathml, script, style, .code-peek').forEach(function (n) { n.remove(); });
+  var words = (copy.textContent.match(/\S+/g) || []).length;
+  var codeLines = main.querySelectorAll('.cell-code code > span').length;
+  var min = Math.max(1, Math.round(words / 220 + codeLines / 40));
+  var item = document.createElement('div');
+  item.innerHTML = '<div class="quarto-title-meta-heading">Reading time</div><div class="quarto-title-meta-contents"><p>' + min + ' min</p></div>';
+  var acts = meta.querySelector('.post-actions');
+  meta.insertBefore(item, acts || null);
+})();
+
+// Series posts: point to the next part at the end of the post
+(function () {
+  var nav = document.querySelector('#quarto-document-content .series-nav');
+  var main = document.querySelector('#quarto-document-content');
+  if (!nav || !main) return;
+  var items = [].slice.call(nav.querySelectorAll('li'));
+  var i = items.findIndex(function (li) { return li.classList.contains('current'); });
+  if (i < 0) return;
+  var nxt = items[i + 1];
+  var box = document.createElement('div');
+  box.className = 'series-next';
+  var series = nav.querySelector('.sn-head a');
+  var seriesLink = series ? '<a href="' + series.getAttribute('href') + '">' + series.textContent + '</a>' : 'the series';
+  if (!nxt) {
+    box.innerHTML = '<span class="k">End of the series</span>That was the last part of ' + seriesLink + '.';
+  } else {
+    var t = nxt.querySelector('.t'), a = nxt.querySelector('a');
+    var n = nxt.querySelector('.n').textContent.replace(/^0/, '');
+    box.innerHTML = a
+      ? '<span class="k">Next in the series · Part ' + n + '</span><a href="' + a.getAttribute('href') + '">' + a.textContent + '</a>'
+      : '<span class="k">Next in the series · Part ' + n + '</span>' + t.textContent + ' is coming soon. Follow along on ' + seriesLink + '.';
+  }
+  var ref = main.querySelector(':scope > .post-end') || document.getElementById('quarto-appendix');
+  if (ref && ref.parentNode === main) main.insertBefore(box, ref); else main.appendChild(box);
+})();

@@ -8,16 +8,16 @@ jupyter: python3
 ---
 
 ```{=html}
-<div class="series-nav">
-  <span class="series-nav-label">Series · Bayesian forecasting from scratch</span>
+<nav class="series-nav" aria-label="Series: Bayesian forecasting from scratch">
+  <div class="sn-head"><span class="series-nav-label">Series · <a href="/blog/#series-h">Bayesian forecasting from scratch</a></span><span class="sn-count">Part 1 of 5</span></div>
   <ol>
-    <li class="current">Why a forecast needs a distribution</li>
-    <li>A local level model in NumPyro</li>
-    <li>Trend and seasonality</li>
-    <li>Hierarchical forecasts for many series</li>
-    <li>Checking and comparing forecasts</li>
+    <li class="current" aria-current="page"><span class="n">01</span><span class="t">Why a forecast needs a distribution</span></li>
+    <li class="soon"><span class="n">02</span><span class="t">A local level model in NumPyro</span><span class="tag">Soon</span></li>
+    <li class="soon"><span class="n">03</span><span class="t">Trend and seasonality</span><span class="tag">Soon</span></li>
+    <li class="soon"><span class="n">04</span><span class="t">Hierarchical forecasts for many series</span><span class="tag">Soon</span></li>
+    <li class="soon"><span class="n">05</span><span class="t">Checking and comparing forecasts</span><span class="tag">Soon</span></li>
   </ol>
-</div>
+</nav>
 ```
 
 ::: {.tldr}
