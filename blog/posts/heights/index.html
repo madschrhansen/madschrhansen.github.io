@@ -103,7 +103,7 @@ div.csl-indent {
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-9a3858c2df4329f0ae725c3158754c63.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-3aabb9e0babd0874f3c03660348ba68c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-939b179145bca891aa4c5cb5d1846f85.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -1128,7 +1128,7 @@ if (outputEl) {{
 <div class="plot-caption">
 <p>Posterior predictive check for the straight line fitted to everyone: the predictive bands are far too wide and the line runs above the lightest children, below the middle and above the heaviest adults.</p>
 </div>
-<p>The line overshoots the lightest children, undershoots everyone in the middle, and overshoots the heaviest adults again, so the residuals have a clear U shape. To compensate, <span class="math inline">\sigma</span> has inflated to about 9 cm, so the bands are too wide almost everywhere. The LOO-PIT curve shows the same thing from another angle: too many observations sit in the middle of their predictive distributions, the signature of a predictive distribution that is too wide.</p>
+<p>The line overshoots the lightest children, undershoots everyone in the middle, and overshoots the heaviest adults again, so the residuals have a clear U shape. To compensate, <span class="math inline">\sigma</span> has inflated to about 9 cm, so the bands are too wide almost everywhere. The LOO-PIT curve is a weaker witness here. It bends into a faint S, the direction you expect when predictive distributions are too wide, but it mostly stays inside the band: averaged over everyone, a too-wide band in the middle and too-narrow coverage at the ends partly cancel. The U-shaped residuals in the band plot are the clearer evidence.</p>
 <div id="32ce4d9c" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>pit_plot({<span class="st">"line, everyone"</span>: (dt1b, ROSE)})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
@@ -1161,7 +1161,7 @@ if (outputEl) {{
 </div>
 </div>
 <div class="plot-caption">
-<p>LOO-PIT for the straight line fitted to everyone. The S-shaped curve leaves the band, showing predictive distributions that are too wide.</p>
+<p>LOO-PIT for the straight line fitted to everyone. The curve bends into a faint S near the edge of the band, a mild sign of predictive distributions that are too wide.</p>
 </div>
 <p>This is retrodictive tension, and the fix shouldn’t be a statistical patch. The mechanism is growth. A child’s weight and height grow together, while an adult mostly gains or loses weight at a fixed height. Height per kilogram is therefore large for small bodies and small for large ones. Body size scales roughly as a power law, <span class="math inline">h \propto w^{b}</span>, which is linear on the log scale. Keeping height in centimetres so the models stay comparable, the natural next step is to replace weight by its logarithm.</p>
 </section>
@@ -1349,9 +1349,9 @@ if (outputEl) {{
 </div>
 </div>
 <div class="plot-caption">
-<p>LOO-PIT for both models on the full data. The log-weight model (indigo) stays near the diagonal; the straight line (rose) does not.</p>
+<p>LOO-PIT for both models on the full data. The log-weight model (indigo) stays on the diagonal; the straight line (rose) sags a little below it in the middle.</p>
 </div>
-<p>The LOO-PIT curve for attempt 2 is close to the diagonal. The retrodictive tension that motivated the change is gone.</p>
+<p>The LOO-PIT curve for attempt 2 sits on the diagonal, and more to the point the U-shaped residuals that motivated the change are gone.</p>
 </section>
 <section id="comparing-the-two" class="level3">
 <h3 class="anchored" data-anchor-id="comparing-the-two">Comparing the two</h3>
