@@ -122,6 +122,10 @@ fig.update_layout(template="simple_white", height=340, margin=dict(l=10, r=10, t
 fig
 ```
 
+::: {.plot-caption}
+The predictive distribution of next week's demand. The dashed line is the point forecast and the solid line is the 80% quantile, the stock level that minimises expected cost.
+:::
+
 ## What it costs
 
 Because we simulated the data, we know the true demand process and can check what each decision really costs on average.

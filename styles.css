@@ -540,3 +540,64 @@ body.code-hidden .code-peek svg { width: 14px; height: 14px; }
 #title-block-header .quarto-title-meta > .post-actions { margin-left: auto; align-self: flex-end; }
 #quarto-document-content .series-next + .post-end { margin-top: 20px; }
 @media (max-width: 640px) { #title-block-header.quarto-title-block .quarto-title-meta { column-gap: 32px !important; } #title-block-header .quarto-title-meta > .post-actions { margin-left: 0; } }
+
+/* site search (header button, Ctrl/Cmd K) */
+.site-search { position: fixed; inset: 0; z-index: 2000; display: none; align-items: flex-start; justify-content: center; padding: 12vh 20px 20px; background: color-mix(in srgb, var(--ink) 28%, transparent); backdrop-filter: blur(3px); }
+.site-search.is-open { display: flex; }
+.site-search .ss-panel { width: 100%; max-width: 640px; max-height: 72vh; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; box-shadow: 0 24px 60px -20px rgba(0,0,0,0.35); overflow: hidden; }
+.site-search .ss-bar { display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--rule); color: var(--muted); }
+.site-search input { flex: 1; height: 56px; border: 0; outline: 0; background: transparent; color: var(--ink); font: 400 17px Inter, sans-serif; }
+.site-search input::placeholder { color: var(--muted); }
+.site-search kbd { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); border: 1px solid var(--rule); border-radius: 6px; padding: 2px 6px; background: transparent; box-shadow: none; }
+.site-search .ss-results { overflow-y: auto; padding: 6px; margin: 0; list-style: none; }
+.site-search .ss-results li { margin: 0; }
+.site-search .ss-results a { display: block; padding: 10px 12px; border-radius: 10px; color: var(--body); text-decoration: none; }
+.site-search .ss-results a .t { display: block; font-weight: 600; color: var(--ink); font-size: 15px; }
+.site-search .ss-results a .s { display: block; font-size: 13px; color: var(--post); margin-top: 1px; }
+.site-search .ss-results a .x { display: block; font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.45; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.site-search .ss-results a mark { background: var(--post-tint); color: var(--post-ink); padding: 0 1px; border-radius: 3px; }
+.site-search .ss-results a.is-active, .site-search .ss-results a:hover { background: var(--tint); }
+.site-search .ss-empty { padding: 18px 16px; color: var(--muted); font-size: 14px; }
+.site-search .ss-foot { display: flex; gap: 14px; padding: 8px 16px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--muted); }
+@media (max-width: 640px) { .site-search { padding: 12px; } .site-search .ss-panel { max-height: 86vh; } .site-search .ss-foot { display: none; } }
+@media print { .site-search, #search-toggle { display: none !important; } }
+
+/* "Notebook" menu next to Hide code / Save as PDF */
+.nb-menu { position: relative; display: inline-flex; }
+.nb-menu .chev { margin-left: -2px; opacity: 0.6; transition: transform 150ms ease; }
+.nb-menu.is-open .chev { transform: rotate(180deg); }
+.nb-pop { display: none; position: absolute; top: calc(100% + 6px); right: 0; z-index: 50; min-width: 280px; padding: 6px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; box-shadow: 0 16px 40px -16px rgba(0,0,0,0.3); }
+.nb-menu.is-open .nb-pop { display: block; }
+.nb-pop a { display: block; padding: 9px 12px; border-radius: 8px; text-decoration: none; }
+.nb-pop a:hover, .nb-pop a:focus-visible { background: var(--tint); }
+.nb-pop .t { display: block; font: 600 14px Inter, sans-serif; color: var(--ink); }
+.nb-pop .s { display: block; font: 400 12.5px Inter, sans-serif; color: var(--muted); margin-top: 1px; }
+@media (max-width: 640px) { .nb-pop { left: 0; right: auto; } }
+@media print { .nb-menu { display: none !important; } }
+
+/* plot captions (inside the plot card) */
+#quarto-document-content .plot-cap { margin: 8px 6px 4px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+#quarto-document-content .plot-caption { font-size: 13.5px; color: var(--muted); margin: -16px 0 24px; }
+
+
+/* single-author site: the author line in post headers is redundant (it stays in the citation and meta tags) */
+#title-block-header .quarto-title-meta > div:has(> .quarto-title-meta-contents > p:not([class])) { display: none; }
+
+/* "Cite this post" at the end of posts */
+#quarto-appendix #quarto-citation { margin-top: 32px; padding: 20px 24px 22px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); }
+#quarto-appendix #quarto-citation h2 { margin-top: 0; font-size: 22px; }
+#quarto-appendix .quarto-appendix-secondary-label { font-size: 13px; font-weight: 500; color: var(--post); margin: 14px 0 6px; }
+#quarto-appendix .quarto-appendix-bibtex { position: relative; margin: 0; padding: 14px 16px; border-radius: 10px; font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+#quarto-appendix .quarto-appendix-citeas { padding-left: 0 !important; text-indent: 0 !important; font-size: 14.5px; margin: 0; background: transparent; border: 0; }
+#quarto-appendix .quarto-appendix-citeas a { word-break: break-all; }
+@media (max-width: 640px) { #quarto-appendix #quarto-citation { padding: 16px; } }
+
+/* search field: no native clear button */
+.site-search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+
+/* phones: four header buttons plus the name need a little less room each */
+@media (max-width: 420px) {
+  .site-header .r-tools { gap: 4px; right: 14px; }
+  .site-header .r-round { height: 34px; min-width: 34px; }
+  .site-header .r-brand { font-size: 18px; gap: 8px; }
+}

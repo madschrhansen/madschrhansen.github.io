@@ -114,6 +114,10 @@ fig.update_layout(template="simple_white", height=380, margin=dict(l=10, r=10, t
 fig
 ```
 
+::: {.plot-caption}
+Posterior median (solid line) and 94% interval (band) of the latent function, with the true function (dashed) and the 40 observations (points).
+:::
+
 The band widens in the gaps between observations and at the ends, where the GP falls back towards its prior. That is the behaviour you want from a forecast model with little data.
 
 For practical advice on choosing $m$ and $L$, see @riutort2023hsgp.

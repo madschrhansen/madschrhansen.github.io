@@ -91,6 +91,10 @@ fig.update_layout(template="simple_white", height=340, margin=dict(l=10, r=10, t
 fig
 ```
 
+::: {.plot-caption}
+The prior (dashed), the analytic Beta posterior (solid) and a histogram of the NUTS draws for the conversion rate θ.
+:::
+
 ## Try it yourself
 
 Move the sliders to change the prior and the data. The posterior is recomputed in your browser with the conjugate update, $\mathrm{Beta}(a + y,\; b + n - y)$.

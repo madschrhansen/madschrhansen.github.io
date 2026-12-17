@@ -305,12 +305,12 @@ document.querySelectorAll('[data-thumb]').forEach(function (el) {
   var main = document.querySelector('#quarto-document-content');
   if (!meta || !main) return;
   var copy = main.cloneNode(true);
-  copy.querySelectorAll('#title-block-header, pre, .cell-output, .cell-output-display, table, .series-nav, .post-end, .katex-mathml, script, style, .code-peek').forEach(function (n) { n.remove(); });
+  copy.querySelectorAll('#title-block-header, #quarto-appendix, pre, .cell-output, .cell-output-display, table, .series-nav, .post-end, .katex-mathml, script, style, .code-peek').forEach(function (n) { n.remove(); });
   var words = (copy.textContent.match(/\S+/g) || []).length;
   var codeLines = main.querySelectorAll('.cell-code code > span').length;
   var min = Math.max(1, Math.round(words / 220 + codeLines / 40));
   var item = document.createElement('div');
-  item.innerHTML = '<div class="quarto-title-meta-heading">Reading time</div><div class="quarto-title-meta-contents"><p>' + min + ' min</p></div>';
+  item.innerHTML = '<div class="quarto-title-meta-heading">Reading time</div><div class="quarto-title-meta-contents"><p class="reading-time">' + min + ' min</p></div>';
   var acts = meta.querySelector('.post-actions');
   meta.insertBefore(item, acts || null);
 })();
@@ -339,4 +339,176 @@ document.querySelectorAll('[data-thumb]').forEach(function (el) {
   }
   var ref = main.querySelector(':scope > .post-end') || document.getElementById('quarto-appendix');
   if (ref && ref.parentNode === main) main.insertBefore(box, ref); else main.appendChild(box);
+})();
+
+// Site search: header button or Ctrl/Cmd K or "/". Uses the search.json index Quarto writes.
+(function () {
+  var btn = document.getElementById('search-toggle');
+  if (!btn) return;
+  var da = location.pathname.indexOf('/da/') === 0;
+  var L = da ? { ph: 'Søg i indlæg og sider', none: 'Ingen resultater for', open: 'åbn', move: 'vælg', close: 'luk', label: 'Søg' }
+             : { ph: 'Search posts and pages', none: 'No results for', open: 'open', move: 'select', close: 'close', label: 'Search' };
+  btn.setAttribute('aria-label', L.label);
+  var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  btn.title = L.label + ' (' + (mac ? '⌘' : 'Ctrl ') + 'K)';
+  var wrap = document.createElement('div');
+  wrap.className = 'site-search'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', L.label);
+  wrap.innerHTML = '<div class="ss-panel"><div class="ss-bar"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>' +
+    '<input type="search" autocomplete="off" spellcheck="false" aria-label="' + L.label + '" placeholder="' + L.ph + '"><kbd>Esc</kbd></div>' +
+    '<ul class="ss-results" role="listbox"></ul>' +
+    '<div class="ss-foot"><span><kbd>↵</kbd> ' + L.open + '</span><span><kbd>↑</kbd> <kbd>↓</kbd> ' + L.move + '</span><span><kbd>Esc</kbd> ' + L.close + '</span></div></div>';
+  document.body.appendChild(wrap);
+  var input = wrap.querySelector('input'), list = wrap.querySelector('.ss-results');
+  var docs = null, active = 0, lastFocus = null;
+  var extra = [
+    { href: '/about.html', title: 'About', section: '', text: 'Mads Christian Hansen applied statistician Maersk Nordea University of Copenhagen PhD statistics Oxford career education' },
+    { href: '/publications.html', title: 'Publications', section: '', text: 'Papers theses projects Markov chains stochastic reaction networks quasi-stationary distributions Advances in Applied Probability' },
+    { href: '/blog/', title: 'Blog', section: '', text: 'All posts Bayesian data analysis series Bayesian forecasting from scratch' },
+    { href: '/assets/cv.pdf', title: 'CV (PDF)', section: '', text: 'Curriculum vitae resume experience education publications skills' }
+  ];
+  var extraDa = [
+    { href: '/da/about.html', title: 'Om mig', section: '', text: 'Mads Christian Hansen anvendt statistiker Maersk Nordea Københavns Universitet ph.d. statistik Oxford karriere uddannelse' },
+    { href: '/da/publications.html', title: 'Publikationer', section: '', text: 'Artikler specialer projekter Markovkæder stokastiske reaktionsnetværk kvasistationære fordelinger' },
+    { href: '/da/blog/', title: 'Blog', section: '', text: 'Alle indlæg Bayesiansk dataanalyse serie forecasting' },
+    { href: '/assets/cv.pdf', title: 'CV (PDF)', section: '', text: 'Curriculum vitae erfaring uddannelse publikationer kompetencer' }
+  ];
+  function clean(t) {
+    return (t || '').replace(/^Mads Chr\. Hansen\s+Home\s+About\s+Publications\s+Blog\s+CV\s+DA\s*/, '')
+      .replace(/\\(mathrm|mathcal|mathbf|operatorname|text)\{([^}]*)\}/g, '$2')   // TeX in the index: keep the letters
+      .replace(/\\(qquad|quad|big|Big|left|right|,|;|!)/g, ' ').replace(/\\/g, '')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function load() {
+    if (docs) return Promise.resolve(docs);
+    return fetch('/search.json').then(function (r) { return r.json(); }).then(function (d) {
+      var titles = {};
+      d.forEach(function (x) { titles[x.href.split('#')[0]] = x.title; });
+      docs = d.filter(function (x) { var isDaDoc = x.href.indexOf('da/') === 0; return da ? (isDaDoc || x.href.indexOf('blog/') === 0) : !isDaDoc; })
+        .map(function (x) { return { href: '/' + x.href.replace(/^\//, ''), title: titles[x.href.split('#')[0]] || x.title, section: x.section || '', text: clean(x.text) }; })
+        .filter(function (x) { return x.section || x.text.length > 20; })
+        .concat(da ? extraDa : extra);
+      return docs;
+    });
+  }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function hl(s, terms) {
+    var out = esc(s);
+    terms.forEach(function (t) { if (t.length > 1) out = out.replace(new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<mark>$1</mark>'); });
+    return out;
+  }
+  function snippet(text, terms) {
+    var low = text.toLowerCase(), i = -1;
+    terms.some(function (t) { i = low.indexOf(t); return i >= 0; });
+    if (i < 0) return text.slice(0, 160);
+    var a = Math.max(0, i - 50);
+    return (a > 0 ? '… ' : '') + text.slice(a, a + 170);
+  }
+  function search(q) {
+    var terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!terms.length) { list.innerHTML = ''; return; }
+    var best = {};
+    docs.forEach(function (d) {
+      var t = d.title.toLowerCase(), s = d.section.toLowerCase(), x = d.text.toLowerCase(), score = 0;
+      var all = terms.every(function (w) {
+        var hit = 0;
+        if (t.indexOf(w) >= 0) hit += 6;
+        if (s.indexOf(w) >= 0) hit += 3;
+        if (x.indexOf(w) >= 0) hit += 1 + Math.min(2, x.split(w).length - 2) * 0.3;
+        score += hit; return hit > 0;
+      });
+      if (!all) return;
+      var page = d.href.split('#')[0];
+      if (!best[page] || best[page].score < score) best[page] = { d: d, score: score };
+    });
+    var res = Object.keys(best).map(function (k) { return best[k]; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 8);
+    if (!res.length) { list.innerHTML = '<li class="ss-empty">' + L.none + ' “' + esc(q) + '”</li>'; return; }
+    list.innerHTML = res.map(function (r, i) {
+      var d = r.d;
+      return '<li><a role="option" href="' + d.href + '"' + (i === 0 ? ' class="is-active"' : '') + '><span class="t">' + hl(d.title, terms) + '</span>' +
+        (d.section ? '<span class="s">' + hl(d.section, terms) + '</span>' : '') + '<span class="x">' + hl(snippet(d.text, terms), terms) + '</span></a></li>';
+    }).join('');
+    active = 0;
+  }
+  function setActive(i) {
+    var a = list.querySelectorAll('a'); if (!a.length) return;
+    active = (i + a.length) % a.length;
+    a.forEach(function (el, j) { el.classList.toggle('is-active', j === active); });
+    a[active].scrollIntoView({ block: 'nearest' });
+  }
+  function open() {
+    lastFocus = document.activeElement;
+    wrap.classList.add('is-open'); document.documentElement.style.overflow = 'hidden';
+    input.value = ''; list.innerHTML = '';
+    load().then(function () { if (input.value) search(input.value); });
+    setTimeout(function () { input.focus(); }, 10);
+  }
+  function close() { wrap.classList.remove('is-open'); document.documentElement.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
+  btn.addEventListener('click', open);
+  wrap.addEventListener('mousedown', function (e) { if (e.target === wrap) close(); });
+  input.addEventListener('input', function () { if (docs) search(input.value); else load().then(function () { search(input.value); }); });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+    else if (e.key === 'Enter') { var a = list.querySelectorAll('a')[active]; if (a) { e.preventDefault(); location.href = a.href; } }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && wrap.classList.contains('is-open')) { close(); return; }
+    var typing = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') || (document.activeElement || {}).isContentEditable;
+    if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); wrap.classList.contains('is-open') ? close() : open(); }
+    else if (e.key === '/' && !typing && !wrap.classList.contains('is-open')) { e.preventDefault(); open(); }
+  });
+})();
+
+// Posts: "Notebook" menu with Open in Colab and a download of the post as a Jupyter notebook
+// (built by tools/make_notebooks.py into /assets/notebooks/<slug>.ipynb).
+(function () {
+  var m = location.pathname.match(/^\/blog\/posts\/([^\/]+)\/(index\.html)?$/);
+  var acts = document.querySelector('#title-block-header .post-actions');
+  if (!m || !acts) return;
+  var slug = m[1], file = '/assets/notebooks/' + slug + '.ipynb';
+  var colab = 'https://colab.research.google.com/github/madschrhansen/madschrhansen.github.io/blob/main/assets/notebooks/' + slug + '.ipynb';
+  fetch(file, { method: 'HEAD' }).then(function (r) {
+    if (!r.ok) return;
+    var box = document.createElement('div'); box.className = 'nb-menu';
+    box.innerHTML = '<button type="button" class="pdf-btn nb-btn" aria-haspopup="true" aria-expanded="false">' +
+      '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6z"></path><path d="M9 12l2 2-2 2M13 16h2"></path></svg>Notebook' +
+      '<svg class="chev" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>' +
+      '<div class="nb-pop" role="menu">' +
+      '<a role="menuitem" href="' + colab + '" target="_blank" rel="noopener"><span class="t">Open in Colab</span><span class="s">Run it in your browser, nothing to install</span></a>' +
+      '<a role="menuitem" href="' + file + '" download="' + slug + '.ipynb"><span class="t">Download .ipynb</span><span class="s">For Jupyter or VS Code on your own machine</span></a></div>';
+    acts.insertBefore(box, acts.querySelector('.pdf-btn:not(.code-btn)'));
+    var b = box.querySelector('button');
+    function set(open) { box.classList.toggle('is-open', open); b.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    b.addEventListener('click', function (e) { e.stopPropagation(); set(!box.classList.contains('is-open')); });
+    document.addEventListener('click', function (e) { if (!box.contains(e.target)) set(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+  });
+})();
+
+// Posts: a ".plot-caption" right after a plot cell becomes the plot's caption inside its card,
+// and its text becomes the plot's accessible name for screen readers.
+(function () {
+  document.querySelectorAll('#quarto-document-content .plot-caption').forEach(function (cap) {
+    var cell = cap.previousElementSibling;
+    while (cell && !cell.classList.contains('cell')) cell = cell.previousElementSibling;
+    var card = cell && cell.querySelector('.cell-output-display:has(.plotly-graph-div, .js-plotly-plot)');
+    var text = cap.textContent.trim();
+    if (!card) return;
+    var fc = document.createElement('p'); fc.className = 'plot-cap'; fc.textContent = text;
+    fc.id = 'plotcap-' + Math.random().toString(36).slice(2, 8);
+    card.appendChild(fc); cap.remove();
+    var gd = card.querySelector('.plotly-graph-div');
+    if (gd) { gd.setAttribute('role', 'img'); gd.setAttribute('aria-label', text); gd.setAttribute('aria-describedby', fc.id); }
+  });
+})();
+
+// Posts: friendlier wording for Quarto's citation appendix
+(function () {
+  var c = document.getElementById('quarto-citation');
+  if (!c) return;
+  var h = c.querySelector('h2'); if (h) h.textContent = 'Cite this post';
+  c.querySelectorAll('.quarto-appendix-secondary-label').forEach(function (l) {
+    if (/BibTeX/i.test(l.textContent)) l.textContent = 'BibTeX';
+    else if (/attribution/i.test(l.textContent)) l.textContent = 'Or as text';
+  });
 })();

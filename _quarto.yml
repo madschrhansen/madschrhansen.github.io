@@ -1,6 +1,8 @@
 project:
   type: website
   output-dir: _site
+  render:
+    - "**/*.qmd"      # notebooks in assets/notebooks are downloads, not pages
   resources:
     - "assets/**"
     - favicon.ico

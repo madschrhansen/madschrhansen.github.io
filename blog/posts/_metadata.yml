@@ -4,3 +4,9 @@ toc-title: "On this page"
 code-fold: false
 bibliography: ../references.bib
 link-citations: true
+author:
+  - name:
+      given: "Mads Christian"
+      family: "Hansen"
+citation: true
+google-scholar: true

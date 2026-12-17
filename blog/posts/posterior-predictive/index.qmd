@@ -99,6 +99,10 @@ fig.update_layout(barmode="overlay", template="simple_white", height=340,
 fig
 ```
 
+::: {.plot-caption}
+Variance of each replicated data set under the Poisson and the negative binomial model. The vertical line marks the variance of the observed data.
+:::
+
 ## The same check in ArviZ
 
 Graphical checks like this are discussed in @gabry2019visualization; ArviZ [@kumar2019arviz] implements them for NumPyro models.

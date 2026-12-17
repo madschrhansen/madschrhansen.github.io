@@ -87,6 +87,10 @@ fig.update_layout(barmode="overlay", template="simple_white", height=340,
 fig
 ```
 
+::: {.plot-caption}
+Simulated daily visits under the wide N(0, 10) priors and the informed priors, on a log10(visits + 1) scale.
+:::
+
 @gabry2019visualization show the same effect with a wide-prior model of air pollution and make prior predictive plots a standard step in the Bayesian workflow.
 
 ## Takeaways

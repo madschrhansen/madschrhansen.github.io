@@ -36,3 +36,7 @@ Danish versions of Home, About, Publications and the blog index live in `da/`. B
 All posts under `blog/posts/` share `blog/references.bib` (set in `blog/posts/_metadata.yml`).
 Add a BibTeX entry there, then cite it in a post with `[@key]` (in parentheses), `@key` (in the text)
 or `[@key, ch. 2]` (with a locator). A "References" section is added to the end of the post automatically.
+
+## Notebooks
+
+Each post has a runnable notebook in `assets/notebooks/` (linked from the post's Notebook menu and opened in Colab from the `main` branch). After editing a post, rebuild them with `python tools/make_notebooks.py` and commit the result.
