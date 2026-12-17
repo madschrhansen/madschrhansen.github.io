@@ -1,62 +1,160 @@
 ---
 title: "Height and weight: a Bayesian workflow, from adults to everyone"
-description: "A straight line for adults, a check that breaks it for children, and a log-weight model that holds up. Every step of the workflow, in NumPyro."
+description: "A causal sketch, a straight line for adults, a check that breaks it for children, and a log-weight model that holds up. Every step of the workflow, in NumPyro and ArviZ."
 date: 2026-12-17
 categories: [Workflow, Regression]
 image: /assets/social/heights.png
+resources:
+  - figures/*.png
 jupyter: python3
 ---
 
 ::: {.tldr}
-For adults, height rises by about 0.9 cm per kg, and a straight line with honest priors passes every check. Fitting the same line to children as well fails the posterior retrodictive check: the line is too flat for small bodies and too steep for large ones. Using the logarithm of weight fixes that and improves the expected log predictive density by about 326 points (standard error 19). One last check finds men about 2 cm taller than women at the same weight, and a sex offset removes that tension too.
+For adults, height rises by about 0.9 cm per kg, and a straight line with honest priors passes every check. Fitting the same line to children as well fails the posterior retrodictive check: the line is too flat for small bodies and too steep for large ones. Using the logarithm of weight fixes that and improves the expected log predictive density by about 326 points (standard error 19). One last check, suggested by the causal graph, finds men about 2 cm taller than women at the same weight, and a sex offset removes that tension too. None of these slopes is a causal effect of weight on height, and the graph says why.
 :::
 
 ## The question
 
 How does height depend on weight? It's a modest question, and that's what makes it a good one for going through the whole Bayesian workflow [@gelman2020workflow] without the model getting in the way. I'll start with adults, where I expect a straight line to be enough, take that model through every step, and then let the data tell me what breaks when children are added.
 
-The estimand for the first part is the average height difference between adults who differ by 1 kg in weight, in centimetres. For the second part it's the expected height at a given weight across all ages.
+The estimand for the first part is the average height difference between adults who differ by 1 kg in weight, in centimetres. For the second part it's the expected height at a given weight across all ages. Both are descriptive: they summarise how height and weight go together in this population, which is a different thing from what would happen to someone's height if their weight changed. The causal graph below makes that difference explicit.
 
 ## The data
 
 The data are a partial census of the Dobe area !Kung San, collected through interviews by Nancy Howell in the late 1960s [@howell2010lifehistories] and made popular by *Statistical Rethinking* [@mcelreath2020rethinking]. There are 544 people, with height in cm, weight in kg, age in years and an indicator for male.
 
 ```{python}
+import warnings
+warnings.filterwarnings("ignore", message="PyMC not installed")
+warnings.filterwarnings("ignore", category=FutureWarning)
+warnings.filterwarnings("ignore", category=UserWarning, module="IPython")
+import numpy as np
 import polars as pl
 
 URL = "https://raw.githubusercontent.com/rmcelreath/rethinking/master/data/Howell1.csv"
 df = pl.read_csv(URL, separator=";").with_columns(adult=pl.col("age") >= 18)
-df.describe()
+print(f"{df.height} people, {df['adult'].sum()} aged 18 or older, "
+      f"{df.null_count().sum_horizontal().item()} missing values, ages {df['age'].min():.0f} to {df['age'].max():.0f}")
 ```
 
-Nothing is missing, ages run from newborns to 88, and 352 people are 18 or older. Let's look at height against weight, with adults and children in different colours.
+### How the variables hang together
+
+Before looking at any association in the data, I want a causal graph of how these variables relate. It decides which variables enter the model and how to read the coefficients, even for a descriptive question like this one.
+
+- **Age → height** and **age → weight**: children grow in both, and adults change weight with age.
+- **Sex → height** and **sex → weight**: after puberty, men are taller and heavier on average.
+- **Height → weight**: a taller body has more mass to carry. The arrow points this way, not the other: gaining weight doesn't make an adult taller.
+- **U → height** and **U → weight**: nutrition, illness and workload in childhood affect both, and none of them is measured. U is drawn dashed.
+- **No arrow between age and sex.** This is the strongest assumption in the graph, and I'm not fully sure of it: if men and women in this population had different survival, the age distributions of the sexes would differ, which would add a path between them.
 
 ```{python}
-import numpy as np
-import plotly.graph_objects as go
+#| classes: dag
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+import daft
+import networkx as nx
 
-# Paul Tol's colour-blind-safe "muted" palette
-INDIGO, ROSE, TEAL, SAND, CYAN, WINE = "#332288", "#CC6677", "#44AA99", "#DDCC77", "#88CCEE", "#882255"
-GROUP = {"adults (18+)": INDIGO, "children (under 18)": ROSE}
+warnings.filterwarnings("ignore", category=RuntimeWarning, module="daft")
 
-def layout(fig, height=360, **kw):
-    fig.update_layout(template="simple_white", height=height, font_family="Inter",
-                      margin=dict(l=10, r=10, t=10, b=10), legend=dict(orientation="h", y=1.1), **kw)
-    return fig
+edges = [("A", "H"), ("A", "W"), ("S", "H"), ("S", "W"), ("H", "W"), ("U", "H"), ("U", "W")]
+unobserved = {"U"}
+g_causal = nx.DiGraph(edges)
+assert nx.is_directed_acyclic_graph(g_causal)
 
-fig = go.Figure()
-for name, adult in [("adults (18+)", True), ("children (under 18)", False)]:
-    d = df.filter(pl.col("adult") == adult)
-    fig.add_scatter(x=d["weight"], y=d["height"], mode="markers", name=name,
-                    marker=dict(color=GROUP[name], size=5, opacity=0.6))
-layout(fig, xaxis_title="weight (kg)", yaxis_title="height (cm)")
+def valid_backdoor(g, x, y, adjust):
+    """Backdoor criterion for the total effect of x on y."""
+    if set(adjust) & (nx.descendants(g, x) | unobserved):
+        return False
+    h = g.copy()
+    h.remove_edges_from(list(g.out_edges(x)))
+    return nx.is_d_separator(h, {x}, {y}, set(adjust))
+
+labels = {"A": "age", "S": "sex", "H": "height", "W": "weight", "U": "U"}
+pos = {"A": (1.0, 2.2), "S": (1.0, 0.8), "H": (2.5, 2.2), "W": (2.5, 0.8), "U": (3.8, 1.5)}
+dag = daft.PGM(dpi=150, node_unit=1.1)
+for n, (px, py) in pos.items():
+    hidden = n in unobserved
+    dag.add_node(n, labels[n], px, py, observed=not hidden,
+                 plot_params={"linestyle": "dashed"} if hidden else {})
+for a, b in edges:
+    dag.add_edge(a, b)
+dag.render()
+plt.gcf().patch.set_alpha(0)
+```
+
+What does the graph say about the estimands? There is no directed path from weight to height, so a regression slope of height on weight is not a causal effect of anything. It mixes the arrow from height to weight with the paths through age, sex and U. That's fine for a description of the population, which is what I'm after, as long as I don't read the slope as "gain a kilogram, grow 0.9 cm".
+
+```{python}
+print("directed path from weight to height:", nx.has_path(g_causal, "W", "H"))
+print("effect of height on weight identified by adjusting for {age, sex}:",
+      valid_backdoor(g_causal, "H", "W", {"A", "S"}))
+```
+
+If someone wanted the causal effect of height on weight, they would need to adjust for age, sex and U, and U isn't measured, so that effect isn't identified here. For the descriptive question, the graph still earns its place: age and sex both point into height and weight, so the height-weight relationship can differ by age and by sex. Splitting adults from children is a coarse way to condition on age, and sex is the next variable to check. Its one testable implication among measured variables is that age and sex are independent.
+
+```{python}
+age, male = df["age"].to_numpy(), df["male"].to_numpy()
+print(f"median age: women {np.median(age[male == 0]):.0f}, men {np.median(age[male == 1]):.0f}; "
+      f"share 18 or older: women {np.mean(age[male == 0] >= 18):.2f}, men {np.mean(age[male == 1] >= 18):.2f}")
+```
+
+The two sexes have similar age distributions, so the data don't contradict the missing arrow. That doesn't prove it.
+
+### A first look
+
+Every plot from here on is a built-in ArviZ or PreliZ plot in Paul Tol's colour-blind-safe muted palette. The only thing I add is a small wrapper that draws each one twice, for the light and dark themes of this site.
+
+```{python}
+from pathlib import Path
+from cycler import cycler
+from IPython.display import HTML, display
+import xarray as xr
+import arviz as az
+from arviz_plots import style
+
+TOL_MUTED = ["#332288", "#CC6677", "#44AA99", "#DDCC77", "#88CCEE", "#882255", "#117733", "#999933", "#AA4499"]
+TOL_MUTED_DARK = ["#A9A0F0", "#E08A99", "#5CC5B2", "#DDCC77", "#88CCEE", "#D9739F", "#4FB36A", "#C2C25A", "#D27DC4"]
+style.use("arviz-variat")
+mpl.rcParams["axes.prop_cycle"] = cycler(color=TOL_MUTED)
+mpl.rcParams["image.cmap"] = "cividis"
+
+THEMES = {  # background, text, axis lines, palette
+    "light": ("#FFFFFF", "#374151", "#9CA3AF", TOL_MUTED),
+    "dark": ("#161A22", "#C9CED8", "#4B5563", TOL_MUTED_DARK),
+}
+Path("figures").mkdir(exist_ok=True)
+
+def show(name, make, alt):
+    """Draw a built-in ArviZ or PreliZ plot for both site themes and display it."""
+    for theme, (bg, ink, axis, colours) in THEMES.items():
+        rc = {"axes.prop_cycle": cycler(color=colours), "figure.facecolor": bg, "axes.facecolor": bg,
+              "savefig.facecolor": bg, "text.color": ink, "axes.labelcolor": ink, "axes.titlecolor": ink,
+              "xtick.color": ink, "ytick.color": ink, "axes.edgecolor": axis}
+        with mpl.rc_context(rc):
+            make()
+            fig = plt.gcf()
+            w, h = fig.get_size_inches()     # shrink wide figures so their text stays readable on the page
+            if w > 9:
+                fig.set_size_inches(9, max(h * 9 / w, 3.0))
+            for ax in fig.axes:          # ArviZ annotates some plots with test p-values; I don't report those
+                for t in list(ax.texts):
+                    if t.get_text().startswith("p="):
+                        t.remove()
+            fig.savefig(f"figures/{name}-{theme}.png", dpi=144, bbox_inches="tight")
+            plt.close("all")
+    display(HTML(f'<div class="az-fig"><img class="fig-light" src="figures/{name}-light.png" alt="{alt}">'
+                 f'<img class="fig-dark" src="figures/{name}-dark.png" alt="{alt}"></div>'))
+
+raw = xr.Dataset({c: ("person", df[c].to_numpy().astype(float)) for c in ["height", "weight", "age"]})
+show("pair", lambda: az.plot_pair_focus(raw, focus_var="height", var_names=["weight", "age"], sample_dims="person"),
+     "Height against weight and against age for all 544 people")
 ```
 
 ::: {.plot-caption}
-Height against weight for all 544 people. Adults (indigo) form a roughly linear cloud; children (rose) follow a steeper, curved path below them.
+Height against weight (left) and age (right) for all 544 people. Against weight, the cloud bends: steep for light bodies, flat for heavy ones.
 :::
 
-The adults form a fairly straight, fairly narrow cloud. The children rise much more steeply, and the whole picture bends: the first kilograms of a small child come with a lot of height, the last kilograms of an adult with very little. Keep that bend in mind. I'll start with the part of the data where a line is most plausible.
+The left panel is the one this post is about. It bends: the first kilograms of a small child come with a lot of height, the last kilograms of an adult with very little. The right panel shows why: height climbs steeply with age until the late teens and then stops. Keep that bend in mind. I'll start with the part of the data where a line is most plausible.
 
 ## What I know before looking closely
 
@@ -69,17 +167,24 @@ Before fitting anything I want my prior knowledge written down in numbers, not j
 PreliZ [@icazatti2023preliz] turns each of these statements into the maximum-entropy distribution that satisfies it, so the priors carry exactly the information I stated and nothing more.
 
 ```{python}
-import warnings
-warnings.filterwarnings("ignore", message="PyMC not installed")
-warnings.filterwarnings("ignore", category=FutureWarning)
 import preliz as pz
 
-alpha_prior = pz.maxent(pz.Normal(), 140, 180, 0.95, plot=False)
-beta_prior = pz.maxent(pz.LogNormal(), 0.1, 3, 0.95, plot=False)
-sigma_prior = pz.maxent(pz.HalfNormal(), 0, 20, 0.95, plot=False)
-for name, d in [("alpha", alpha_prior), ("beta", beta_prior), ("sigma", sigma_prior)]:
-    print(f"{name:6s} {d}   2.5%, 50%, 97.5%: {np.round(d.ppf([0.025, 0.5, 0.975]), 2)}")
+def elicit_adults():
+    _, axes = plt.subplots(3, 1, figsize=(8, 7.5))
+    for ax, (d, lo, hi) in zip(axes, [(pz.Normal(), 140, 180), (pz.LogNormal(), 0.1, 3), (pz.HalfNormal(), 0, 20)]):
+        plt.sca(ax)
+        pz.maxent(d, lo, hi, 0.95, ax=ax, plot_kwargs={"legend": "title"})
+    plt.tight_layout()
+
+show("priors-adults", elicit_adults, "Maximum-entropy priors for alpha, beta and sigma")
+for d, lo, hi in [(pz.Normal(), 140, 180), (pz.LogNormal(), 0.1, 3), (pz.HalfNormal(), 0, 20)]:
+    pz.maxent(d, lo, hi, 0.95, plot=False)
+    print(d)
 ```
+
+::: {.plot-caption}
+The three maximum-entropy priors PreliZ finds for the adult statements: the expected height (top), the slope in cm per kg (middle) and the residual standard deviation (bottom). The dots mark the bounds that hold the stated 95%.
+:::
 
 I'll round these to $\alpha \sim \mathrm{Normal}(160, 10)$, $\beta \sim \mathrm{LogNormal}(0.1, 0.6)$ and $\sigma \sim \mathrm{HalfNormal}(10)$. PreliZ and NumPyro both parametrise the Normal by its standard deviation, the log-normal by the mean and sd of the log, and the half-normal by its scale, so these carry over unchanged.
 
@@ -93,7 +198,7 @@ $$
 h_i \sim \mathrm{Normal}(\mu_i, \sigma), \qquad \mu_i = \alpha + \beta\,(w_i - \bar w),
 $$
 
-where $\bar w$ is the average adult weight. Centring makes $\alpha$ the expected height of an adult of average weight, which is the quantity I had prior knowledge about, and it keeps $\alpha$ and $\beta$ nearly uncorrelated in the posterior.
+where $\bar w$ is the average adult weight. Centring makes $\alpha$ the expected height of an adult of average weight, which is the quantity I had prior knowledge about, and it keeps $\alpha$ and $\beta$ nearly uncorrelated in the posterior. Restricting to adults conditions on age, one of the two common causes in the causal graph. Sex, the other, I leave out for now on purpose: it's the simplest defensible model, and the checks will tell me if it matters.
 
 ### Prior model
 
@@ -117,15 +222,10 @@ and the posterior is proportional to it.
 | $\mu_i$ | expected height of person $i$ | `mu` (deterministic) | $\mathbb R$ | derived |
 | $h_i$ | observed height (cm) | `height` | $\mathbb R$ | likelihood |
 
-The graph below shows the same model: open circles are parameters, the shaded circle is observed, the small dot is the fixed covariate, and the square is the deterministic linear predictor. The plate repeats over people.
+The graph below shows the same model. This is the model graph, not the causal graph: open circles are parameters, the shaded circle is observed, the small dot is the fixed covariate, and the square is the deterministic linear predictor. The plate repeats over people.
 
 ```{python}
 #| classes: dag
-import matplotlib.pyplot as plt
-import daft
-
-warnings.filterwarnings("ignore", category=RuntimeWarning, module="daft")
-
 def draw_dag(x_label):
     pgm = daft.PGM(dpi=150)
     pgm.add_node("alpha", r"$\alpha$", 1.0, 3.0)
@@ -145,7 +245,7 @@ draw_dag(r"$w_i$")
 
 ### The model in NumPyro
 
-The model is written so that it simulates heights when `height=None`, which is what the prior predictive check and the simulated-data fit need.
+The model is written so that it simulates heights when `height=None`, which is what the prior predictive check and the simulated-data fit need. The helpers below fit a model with four chains, collect prior draws, posterior draws and posterior predictive draws into one ArviZ `DataTree`, and print the numeric diagnostics in one line.
 
 ```{python}
 import numpyro
@@ -153,15 +253,49 @@ numpyro.set_host_device_count(4)
 import jax
 import numpyro.distributions as dist
 from numpyro.infer import MCMC, NUTS, Predictive
-import arviz as az
+
+SEED = 2026
 
 def line(x, height=None, a=(160.0, 10.0), b=(0.1, 0.6), s=10.0):
     alpha = numpyro.sample("alpha", dist.Normal(*a))
     beta = numpyro.sample("beta", dist.LogNormal(*b))
     sigma = numpyro.sample("sigma", dist.HalfNormal(s))
     mu = numpyro.deterministic("mu", alpha + beta * x)
-    with numpyro.plate("obs", x.shape[0]):
+    with numpyro.plate("person", x.shape[0]):
         numpyro.sample("height", dist.Normal(mu, sigma), obs=height)
+
+def fit(model, seed, weight, **data):
+    mcmc = MCMC(NUTS(model), num_warmup=1000, num_samples=1000, num_chains=4, progress_bar=False)
+    mcmc.run(jax.random.PRNGKey(seed), extra_fields=("diverging", "energy"), **data)
+    args = {k: v for k, v in data.items() if k != "height"}
+    prior = Predictive(model, num_samples=1000)(jax.random.PRNGKey(seed + 100), **args)
+    ppc = Predictive(model, mcmc.get_samples())(jax.random.PRNGKey(seed + 200), **args)
+    dt = az.from_numpyro(
+        mcmc,
+        prior={k: np.asarray(v)[None] for k, v in prior.items()},   # "height" becomes the prior predictive
+        posterior_predictive={"height": np.asarray(ppc["height"]).reshape(4, 1000, -1)},
+        constant_data={"weight": weight},
+        dims={"height": ["person"], "mu": ["person"], "weight": ["person"]},
+        log_likelihood=True,
+    )
+    return mcmc, dt
+
+def ebfmi(mcmc):
+    e = np.asarray(mcmc.get_extra_fields(group_by_chain=True)["energy"])
+    return np.mean(np.diff(e, axis=1) ** 2, axis=1) / np.var(e, axis=1)
+
+def diagnostics(mcmc, dt, names):
+    s = az.summary(dt, var_names=names)
+    print(f"max R-hat {s['r_hat'].astype(float).max():.3f}, min bulk ESS {s['ess_bulk'].astype(float).min():.0f}, "
+          f"min tail ESS {s['ess_tail'].astype(float).min():.0f}, "
+          f"divergences {int(mcmc.get_extra_fields()['diverging'].sum())}, min E-BFMI {np.min(ebfmi(mcmc)):.2f}")
+
+def diagnostic_plots(name, dt, names):
+    show(f"{name}-rank", lambda: az.plot_rank(dt, var_names=names, method="envelope"),
+         "Rank plots per chain with 95% envelopes")
+    show(f"{name}-conv", lambda: az.plot_convergence_dist(dt, var_names=names),
+         "Distribution of R-hat, bulk ESS and tail ESS")
+    show(f"{name}-energy", lambda: az.plot_energy(dt), "Energy plot and E-BFMI per chain")
 
 adults = df.filter(pl.col("adult"))
 w_ad, h_ad = adults["weight"].to_numpy(), adults["height"].to_numpy()
@@ -172,202 +306,175 @@ print(f"{len(adults)} adults, average weight {w_bar:.1f} kg")
 
 ### Prior predictive check
 
-What do these priors claim before they see a single height? I draw 100 lines from the prior over the observed range of adult weights. As references, the dashed lines mark 50 cm, roughly a newborn, and 272 cm, the tallest person on record. A sensible prior keeps adult lines well inside that range.
+What do these priors claim before they see a single height? I simulate heights from the prior across the observed range of adult weights and plot the 50% and 95% bands. As references, the dashed lines mark 50 cm, roughly a newborn, and 272 cm, the tallest person on record. A sensible prior keeps simulated adults well inside that range. The observed heights stay out of this plot: the reference values come from what I know, not from the data.
 
 ```{python}
-SEED = 2026
-prior = Predictive(line, num_samples=1000)(jax.random.PRNGKey(SEED), x=x_ad)
-grid = np.linspace(w_ad.min(), w_ad.max(), 50)
+prior_only = Predictive(line, num_samples=1000)(jax.random.PRNGKey(SEED), x=x_ad)
+dt_prior1 = az.from_dict({
+    "prior_predictive": {"height": np.asarray(prior_only["height"])[None]},
+    "observed_data": {"height": h_ad},
+    "constant_data": {"weight": w_ad},
+}, dims={"height": ["person"], "weight": ["person"]})
 
-fig = go.Figure()
-for k in range(100):
-    fig.add_scatter(x=grid, y=prior["alpha"][k] + prior["beta"][k] * (grid - w_bar), mode="lines",
-                    line=dict(color=TEAL, width=1), opacity=0.35, showlegend=False, hoverinfo="skip")
-for y, label in [(50, "newborn"), (272, "tallest on record")]:
-    fig.add_hline(y=y, line_dash="dash", line_color="#6B7280", annotation_text=label, annotation_position="top left")
-layout(fig, xaxis_title="weight (kg)", yaxis_title="height (cm)", yaxis_range=[0, 300])
-```
+def prior_check(dt):
+    pc = az.plot_lm(dt, x="weight", y="height", group="prior_predictive", ci_kind="eti", ci_prob=(0.5, 0.95),
+                    visuals={"observed_scatter": False})
+    az.add_lines(pc, [50, 272], orientation="horizontal")
 
-::: {.plot-caption}
-One hundred regression lines drawn from the prior for adults, over the observed adult weights. The dashed lines mark 50 cm and 272 cm.
-:::
-
-```{python}
-ph = np.asarray(prior["height"])
+show("prior-pred-1", lambda: prior_check(dt_prior1), "Prior predictive bands of adult height across weight")
+ph = np.asarray(prior_only["height"])
 print(f"share of simulated adult heights below 100 cm: {np.mean(ph < 100):.2%}, above 220 cm: {np.mean(ph > 220):.2%}")
 ```
 
-Every line goes up, the lines fan out moderately, and essentially none of the simulated adults are shorter than a metre or taller than 2.2 m. The prior rules out the impossible without pretending to know the answer.
+::: {.plot-caption}
+Prior predictive check for adults: 50% and 95% bands of simulated height across the observed adult weights, with reference lines at 50 cm and 272 cm.
+:::
+
+The bands rise gently with weight, and essentially none of the simulated adults are shorter than a metre or taller than 2.2 m. The prior rules out the impossible without pretending to know the answer.
 
 ### Fitting simulated data first
 
-Before the real data, I check that the model can recover parameters it generated itself. I fix one draw of plausible values, simulate a data set of the same size from it, and fit.
+Before the real data, I check that the model can recover parameters it generated itself. I fix one set of plausible values, simulate a data set of the same size from it, and fit. The rank plots come first, because even a fit to simulated data has to pass its diagnostics before its posterior means anything.
 
 ```{python}
 true = {"alpha": 155.0, "beta": 0.9, "sigma": 5.0}
 sim = Predictive(line, params=true, num_samples=1)(jax.random.PRNGKey(SEED + 1), x=x_ad)["height"][0]
-
-def fit(model, seed, **data):
-    mcmc = MCMC(NUTS(model), num_warmup=1000, num_samples=1000, num_chains=4, progress_bar=False)
-    mcmc.run(jax.random.PRNGKey(seed), extra_fields=("diverging", "energy"), **data)
-    return mcmc
-
-def table(draws, names, prob=0.95):
-    rows = []
-    for n in names:
-        d = np.asarray(draws[n]).ravel()
-        lo, med, hi = np.quantile(d, [(1 - prob) / 2, 0.5, (1 + prob) / 2])
-        rows.append({"parameter": n, "median": round(float(med), 3), "2.5%": round(float(lo), 3), "97.5%": round(float(hi), 3)})
-    return pl.DataFrame(rows)
-
-sim_fit = fit(line, SEED + 2, x=x_ad, height=sim)
-table(sim_fit.get_samples(), ["alpha", "beta", "sigma"]).with_columns(true=pl.Series(list(true.values())))
+fit_sim, dt_sim = fit(line, SEED + 2, w_ad, x=x_ad, height=np.asarray(sim))
+diagnostics(fit_sim, dt_sim, ["alpha", "beta", "sigma"])
+show("sim-rank", lambda: az.plot_rank(dt_sim, var_names=["alpha", "beta", "sigma"], method="envelope"),
+     "Rank plots for the fit to simulated data")
 ```
+
+::: {.plot-caption}
+Rank plots for the fit to simulated data. Each line is one chain; all four stay inside the grey envelope.
+:::
+
+```{python}
+def recovery():
+    pc = az.plot_dist(dt_sim, var_names=["alpha", "beta", "sigma"], ci_kind="eti", ci_prob=0.95)
+    az.add_lines(pc, true)
+
+show("sim-recovery", recovery, "Posteriors from simulated data with the true values marked")
+```
+
+::: {.plot-caption}
+Posteriors from the fit to simulated data, with 95% equal-tailed intervals and the true values as vertical lines.
+:::
 
 All three true values sit inside their 95% intervals. For a model this standard I don't run full simulation-based calibration; one clean recovery is enough to trust that the code does what the maths says.
 
 ### Fitting the adults
 
 ```{python}
-fit1 = fit(line, SEED + 3, x=x_ad, height=h_ad)
-post1 = fit1.get_samples()
-ppc1 = Predictive(line, post1)(jax.random.PRNGKey(SEED + 4), x=x_ad)
-dt1 = az.from_numpyro(fit1, posterior_predictive={"height": ppc1["height"]}, log_likelihood=True)
+fit1, dt1 = fit(line, SEED + 3, w_ad, x=x_ad, height=h_ad)
 ```
 
 ### Computational diagnostics
 
-Nothing gets interpreted until the sampler has passed its checks: rank-normalised $\widehat R$ below 1.01, bulk and tail effective sample sizes above 400, no divergent transitions and an E-BFMI above 0.3 [@vehtari2021rhat].
+Nothing gets interpreted until the sampler has passed its checks: rank-normalised $\widehat R$ below 1.01, bulk and tail effective sample sizes above 400, no divergent transitions and an E-BFMI above 0.3 [@vehtari2021rhat]. Numbers alone don't count as a pass, so the rank plots come with them.
 
 ```{python}
-def ebfmi(mcmc):
-    e = np.asarray(mcmc.get_extra_fields(group_by_chain=True)["energy"])
-    return np.mean(np.diff(e, axis=1) ** 2, axis=1) / np.var(e, axis=1)
-
-def diagnostics(mcmc, dt, names):
-    s = az.summary(dt, var_names=names)
-    return pl.DataFrame({
-        "max R-hat": [float(s["r_hat"].astype(float).max())],
-        "min bulk ESS": [int(s["ess_bulk"].astype(float).min())],
-        "min tail ESS": [int(s["ess_tail"].astype(float).min())],
-        "divergences": [int(mcmc.get_extra_fields()["diverging"].sum())],
-        "min E-BFMI": [round(float(np.min(ebfmi(mcmc))), 2)],
-    })
-
 diagnostics(fit1, dt1, ["alpha", "beta", "sigma"])
+diagnostic_plots("fit1", dt1, ["alpha", "beta", "sigma"])
 ```
 
-All clean, so let's look at what the model says.
+::: {.plot-caption}
+Diagnostics for attempt 1 on adults: rank plots per chain with envelopes (top), the distributions of R-hat and effective sample sizes against their thresholds (middle), and the energy plot with E-BFMI per chain (bottom).
+:::
+
+Every chain wanders around zero inside its envelope, R-hat and the effective sample sizes sit far on the right side of their dashed thresholds, and the marginal and transition energy distributions overlap. All clean, so let's look at what the model says.
 
 ### Posterior retrodictive check
 
 The posterior retrodictive check (more often called a posterior predictive check) asks whether data simulated from the fitted model look like the data we have [@gabry2019visualization]. Here the most informative view is the one the question is about: the predictive distribution of height across weight, with the observed adults on top. The darker band holds 50% of the predicted heights, the lighter band 95%.
 
 ```{python}
-def band_plot(w, h, yrep, colour=INDIGO, extra=None):
-    order = np.argsort(w)
-    q = np.quantile(np.asarray(yrep), [0.025, 0.25, 0.5, 0.75, 0.975], axis=0)[:, order]
-    ws = w[order]
-    fig = go.Figure()
-    for lo, hi, op, name in [(0, 4, 0.18, "95% predictive"), (1, 3, 0.35, "50% predictive")]:
-        fig.add_scatter(x=np.r_[ws, ws[::-1]], y=np.r_[q[hi], q[lo][::-1]], fill="toself", mode="lines",
-                        line=dict(width=0), fillcolor=CYAN, opacity=op, name=name, hoverinfo="skip")
-    fig.add_scatter(x=ws, y=q[2], mode="lines", line=dict(color=colour, width=2), name="median")
-    fig.add_scatter(x=w, y=h, mode="markers", marker=dict(color="#6B7280", size=4, opacity=0.6), name="observed")
-    if extra: extra(fig)
-    return layout(fig, xaxis_title="weight (kg)", yaxis_title="height (cm)")
+def bands(dt):
+    return lambda: az.plot_lm(dt, x="weight", y="height", ci_kind="eti", ci_prob=(0.5, 0.95))
 
-band_plot(w_ad, h_ad, ppc1["height"])
+show("ppc-1", bands(dt1), "Posterior predictive bands of adult height across weight")
 ```
 
 ::: {.plot-caption}
-Posterior predictive check for adults: 50% and 95% predictive bands of height across weight from attempt 1, with the median line and the observed adults (grey points).
+Posterior predictive check for adults: 50% and 95% predictive bands of height across weight from attempt 1, with the observed adults as grey points.
 :::
 
-The bands follow the cloud and contain about the right share of points. A pointwise view complements this. The LOO-PIT value of a person is the probability, under a model fitted without that person, of seeing a height below the one actually observed [@vehtari2017loo]. If the model is calibrated, these values are uniform. Rather than plot their empirical CDF against the diagonal, where small departures are hard to see, I plot the difference between the two. A calibrated model gives a curve that wanders around zero and stays inside the band.
+The bands follow the cloud and contain about the right share of points. A pointwise view complements this. The LOO-PIT value of a person is the probability, under a model fitted without that person, of seeing a height below the one actually observed [@vehtari2017loo]. If the model is calibrated, these values are uniform. ArviZ plots the difference between their empirical CDF and the uniform CDF, so a calibrated model gives a curve that wanders around zero, and it highlights any stretch where the departure is larger than chance would explain.
 
 ```{python}
-def pit_plot(dts):
-    # Difference between the empirical CDF of the LOO-PIT values and the uniform CDF.
-    # Plotting the difference rather than the ECDF itself makes small departures visible.
-    grid = np.linspace(0, 1, 201)
-    fig = go.Figure()
-    n = None
-    for name, (dt, colour) in dts.items():
-        p = np.asarray(az.loo_pit(dt)["height"]).ravel()
-        n = len(p)
-        ecdf = (p[None, :] <= grid[:, None]).mean(axis=1)
-        fig.add_scatter(x=grid, y=ecdf - grid, mode="lines", line=dict(color=colour, width=2), name=name)
-        print(f"{name}: largest gap from uniform {np.abs(ecdf - grid).max():.3f}")
-    band = 1.36 / np.sqrt(n)            # approximate 95% Kolmogorov-Smirnov band
-    fig.add_scatter(x=[0, 1, 1, 0], y=[band, band, -band, -band], fill="toself", mode="lines",
-                    line=dict(width=0), fillcolor=SAND, opacity=0.35, name="95% band", hoverinfo="skip")
-    fig.add_hline(y=0, line=dict(color="#6B7280", dash="dash"))
-    return layout(fig, height=340, xaxis_title="LOO-PIT value", yaxis_title="ECDF minus uniform",
-                  xaxis_range=[0, 1])
-
-pit_plot({"attempt 1, adults": (dt1, INDIGO)})
+show("pit-1", lambda: az.plot_loo_pit(dt1), "LOO-PIT ECDF difference for attempt 1 on adults")
 ```
 
 ::: {.plot-caption}
-Empirical CDF of the LOO-PIT values minus the uniform CDF for attempt 1 on adults, with an approximate 95% band.
+LOO-PIT for attempt 1 on adults: empirical CDF of the LOO-PIT values minus the uniform CDF.
 :::
 
-The curve wanders around zero and stays well inside the band. No retrodictive tension worth acting on.
+The curve wanders around zero with no highlighted stretch. No retrodictive tension worth acting on.
 
 ### Inferences
 
 ```{python}
-summary1 = table(post1, ["alpha", "beta", "sigma"])
-p_steep = float(np.mean(np.asarray(post1["beta"]) > 1.0))
-summary1
+beta1 = np.asarray(dt1.posterior["beta"]).ravel()
+b_lo, b_med, b_hi = np.quantile(beta1, [0.025, 0.5, 0.975])
+s_med = float(np.median(np.asarray(dt1.posterior["sigma"])))
+p_steep = float(np.mean(beta1 > 1.0))
+show("post-1", lambda: az.plot_dist(dt1, var_names=["alpha", "beta", "sigma"], ci_kind="eti", ci_prob=0.95,
+                                    point_estimate="median"),
+     "Posterior distributions for attempt 1 on adults")
 ```
 
-```{python}
-#| echo: false
-b_med, b_lo, b_hi = summary1.filter(pl.col("parameter") == "beta").select("median", "2.5%", "97.5%").row(0)
-s_med = summary1.filter(pl.col("parameter") == "sigma")["median"][0]
-```
+::: {.plot-caption}
+Posteriors for attempt 1 on adults, with medians and 95% equal-tailed intervals.
+:::
 
-An adult who weighs 10 kg more than another is on average about `{python} f"{10 * b_med:.0f}"` cm taller (95% interval `{python} f"{10 * b_lo:.1f}"` to `{python} f"{10 * b_hi:.1f}"` cm). The posterior probability that the slope is above 1 cm per kg is `{python} f"{p_steep:.2f}"`. Around the line, individual heights scatter with a standard deviation of about `{python} f"{s_med:.1f}"` cm. Those numbers describe this population in the 1960s; I wouldn't carry the slope to another population without thinking about why it should transfer.
+An adult who weighs 10 kg more than another is on average about `{python} f"{10 * b_med:.0f}"` cm taller (95% interval `{python} f"{10 * b_lo:.1f}"` to `{python} f"{10 * b_hi:.1f}"` cm). The posterior probability that the slope is above 1 cm per kg is `{python} f"{p_steep:.2f}"`. Around the line, individual heights scatter with a standard deviation of about `{python} f"{s_med:.1f}"` cm. Those numbers describe this population in the 1960s; as the causal graph says, they're a description of who is tall and heavy together, not an effect of weight.
 
 ## The same line for everyone
 
-Now the full data set. Children change the meaning of $\alpha$, so I re-centre on the average weight of everyone and widen its prior: a population with many children averages well below adult height, so I'll say the average height at the average weight is between 110 and 170 cm with 95% probability, which PreliZ turns into $\mathrm{Normal}(140, 15)$. The slope and spread priors stay as they were. Everything else, the model code included, is unchanged.
+Now the full data set. Children change the meaning of $\alpha$, so I re-centre on the average weight of everyone and widen its prior: a population with many children averages well below adult height, so I'll say the average height at the average weight is between 110 and 170 cm with 95% probability. The slope and spread priors stay as they were. Everything else, the model code included, is unchanged.
 
 ```{python}
 w_all, h_all = df["weight"].to_numpy(), df["height"].to_numpy()
 x_all = w_all - w_all.mean()
 print(pz.maxent(pz.Normal(), 110, 170, 0.95, plot=False))
 
-fit1b = fit(line, SEED + 5, x=x_all, height=h_all, a=(140.0, 15.0))
-post1b = fit1b.get_samples()
-ppc1b = Predictive(line, post1b)(jax.random.PRNGKey(SEED + 6), x=x_all, a=(140.0, 15.0))
-dt1b = az.from_numpyro(fit1b, posterior_predictive={"height": ppc1b["height"]}, log_likelihood=True)
+fit1b, dt1b = fit(line, SEED + 5, w_all, x=x_all, height=h_all, a=(140.0, 15.0))
 diagnostics(fit1b, dt1b, ["alpha", "beta", "sigma"])
 ```
+
+PreliZ gives $\mathrm{Normal}(140, 15)$. The numeric diagnostics are clean, and so are the plots, which I've folded away.
+
+::: {.callout-note collapse="true"}
+## Diagnostic plots for the line on everyone
+
+```{python}
+diagnostic_plots("fit1b", dt1b, ["alpha", "beta", "sigma"])
+```
+:::
 
 The sampler is happy. The retrodictive check is not.
 
 ```{python}
-band_plot(w_all, h_all, ppc1b["height"])
+show("ppc-1b", bands(dt1b), "Posterior predictive bands for the straight line fitted to everyone")
 ```
 
 ::: {.plot-caption}
 Posterior predictive check for the straight line fitted to everyone: the predictive bands are far too wide and the line runs above the lightest children, below the middle and above the heaviest adults.
 :::
 
-The line overshoots the lightest children, undershoots everyone in the middle, and overshoots the heaviest adults again, so the residuals have a clear U shape. To compensate, $\sigma$ has inflated to about `{python} f"{np.median(post1b['sigma']):.0f}"` cm, so the bands are too wide almost everywhere. The LOO-PIT curve is a weaker witness here. It has a clear shape: too many values near 0 and 1, from the children and heavy adults that the line misses, and too few around the middle. But averaged over all 544 people it stays just inside the band, so on its own it would not have raised an alarm. The U-shaped residuals in the band plot are the clearer evidence, which is a good reminder that a single calibration summary can hide structured misfit.
+The line overshoots the lightest children, undershoots everyone in the middle, and overshoots the heaviest adults again, so the residuals have a clear U shape. To compensate, $\sigma$ has inflated to about `{python} f"{np.median(np.asarray(dt1b.posterior['sigma'])):.0f}"` cm, so the bands are too wide almost everywhere.
 
 ```{python}
-pit_plot({"line, everyone": (dt1b, ROSE)})
+show("pit-1b", lambda: az.plot_loo_pit(dt1b), "LOO-PIT ECDF difference for the line on everyone")
 ```
 
 ::: {.plot-caption}
-LOO-PIT difference plot for the straight line fitted to everyone. Excess values near 0 and 1 and a dip in the middle, close to the edge of the band but not outside it.
+LOO-PIT for the straight line fitted to everyone: too many values near 0 and 1 and too few in the middle.
 :::
 
-This is retrodictive tension, and the fix shouldn't be a statistical patch. The mechanism is growth. A child's weight and height grow together, while an adult mostly gains or loses weight at a fixed height. Height per kilogram is therefore large for small bodies and small for large ones. Body size scales roughly as a power law, $h \propto w^{b}$, which is linear on the log scale. Keeping height in centimetres so the models stay comparable, the natural next step is to replace weight by its logarithm.
+The LOO-PIT curve tells the same story from another angle. It climbs early and late, from the children and heavy adults that the line misses, and sags in the middle. It's a weaker witness than the band plot, though, because averaging over all 544 people lets a too-wide band in the middle partly cancel the misses at the ends. The U-shaped residuals are the clearer evidence, a good reminder that one calibration summary can hide structured misfit.
+
+This is retrodictive tension, and the fix shouldn't be a statistical patch. The mechanism is growth, the age arrows of the causal graph. A child's weight and height grow together, while an adult mostly gains or loses weight at a fixed height. Height per kilogram is therefore large for small bodies and small for large ones. Body size scales roughly as a power law, $h \propto w^{b}$, which is linear on the log scale. Keeping height in centimetres so the models stay comparable, the natural next step is to replace weight by its logarithm.
 
 ## Attempt 2: height grows with log weight
 
@@ -377,11 +484,21 @@ $$
 h_i \sim \mathrm{Normal}(\mu_i, \sigma), \qquad \mu_i = \alpha + \beta\,(\log w_i - \overline{\log w}).
 $$
 
-Only the predictor changes, so the DAG is the one above with $\log w_i$ in place of $w_i$. The slope now means centimetres per unit of log weight, so $\beta \log 2$ is the height difference between two people when one weighs twice as much as the other. A 10 kg toddler is around 80 cm and a 60 kg adult around 165 cm, about 85 cm over $\log 6 \approx 1.8$, which suggests a slope of roughly 45. I'll say $\beta$ is between 10 and 100 with 95% probability, and PreliZ gives a log-normal for that.
+Only the predictor changes, so the model graph is the one above with $\log w_i$ in place of $w_i$. The slope now means centimetres per unit of log weight, so $\beta \log 2$ is the height difference between two people when one weighs twice as much as the other. A 10 kg toddler is around 80 cm and a 60 kg adult around 165 cm, about 85 cm over $\log 6 \approx 1.8$, which suggests a slope of roughly 45. I'll say $\beta$ is between 10 and 100 with 95% probability.
 
 ```{python}
+def elicit_beta2():
+    plt.figure(figsize=(8, 2.8))
+    pz.maxent(pz.LogNormal(), 10, 100, 0.95, plot_kwargs={"legend": "title"})
+
+show("prior-beta-2", elicit_beta2,
+     "Maximum-entropy log-normal prior for the log-weight slope")
 print(pz.maxent(pz.LogNormal(), 10, 100, 0.95, plot=False))
 ```
+
+::: {.plot-caption}
+The log-normal prior PreliZ finds for a slope between 10 and 100 cm per unit of log weight with 95% probability.
+:::
 
 $$
 \alpha \sim \mathrm{Normal}(140, 15), \qquad \beta \sim \mathrm{LogNormal}(3.8, 0.5), \qquad \sigma \sim \mathrm{HalfNormal}(10).
@@ -399,51 +516,54 @@ priors2 = dict(a=(140.0, 15.0), b=(3.8, 0.5))
 
 ```{python}
 prior2 = Predictive(line, num_samples=1000)(jax.random.PRNGKey(SEED + 7), x=x_log, **priors2)
-grid = np.linspace(w_all.min(), w_all.max(), 80)
-fig = go.Figure()
-for k in range(100):
-    fig.add_scatter(x=grid, y=prior2["alpha"][k] + prior2["beta"][k] * (np.log(grid) - lw.mean()), mode="lines",
-                    line=dict(color=TEAL, width=1), opacity=0.35, showlegend=False, hoverinfo="skip")
-for y, label in [(50, "newborn"), (272, "tallest on record")]:
-    fig.add_hline(y=y, line_dash="dash", line_color="#6B7280", annotation_text=label, annotation_position="top left")
-layout(fig, xaxis_title="weight (kg)", yaxis_title="height (cm)", yaxis_range=[-50, 300])
+dt_prior2 = az.from_dict({
+    "prior_predictive": {"height": np.asarray(prior2["height"])[None]},
+    "observed_data": {"height": h_all},
+    "constant_data": {"weight": w_all},
+}, dims={"height": ["person"], "weight": ["person"]})
+show("prior-pred-2", lambda: prior_check(dt_prior2), "Prior predictive bands for attempt 2 across all weights")
 ```
 
 ::: {.plot-caption}
-One hundred prior curves for attempt 2 across the full weight range, with the 50 cm and 272 cm references.
+Prior predictive check for attempt 2: 50% and 95% bands of simulated height across the full weight range, with the 50 cm and 272 cm references.
 :::
 
-The curves bend the right way. Some go below 50 cm at the lightest weights and a few above 200 cm at the heaviest, so the prior is wide but not absurd for the middle of the data, where most of the information is. I'm comfortable with that; the likelihood will do the rest.
+The bands bend the right way, rising fast at low weights and flattening out. The lower band dips below 50 cm at the lightest weights, so the prior is wide at the edges, but it's sensible in the middle of the data, where most of the information is. I'm comfortable with that; the likelihood will do the rest.
 
 ### Fit, diagnostics and retrodictive checks
 
 ```{python}
-fit2 = fit(line, SEED + 8, x=x_log, height=h_all, **priors2)
-post2 = fit2.get_samples()
-ppc2 = Predictive(line, post2)(jax.random.PRNGKey(SEED + 9), x=x_log, **priors2)
-dt2 = az.from_numpyro(fit2, posterior_predictive={"height": ppc2["height"]}, log_likelihood=True)
+fit2, dt2 = fit(line, SEED + 8, w_all, x=x_log, height=h_all, **priors2)
 diagnostics(fit2, dt2, ["alpha", "beta", "sigma"])
 ```
 
+::: {.callout-note collapse="true"}
+## Diagnostic plots for attempt 2
+
 ```{python}
-band_plot(w_all, h_all, ppc2["height"])
+diagnostic_plots("fit2", dt2, ["alpha", "beta", "sigma"])
+```
+:::
+
+```{python}
+show("ppc-2", bands(dt2), "Posterior predictive bands for the log-weight model")
 ```
 
 ::: {.plot-caption}
 Posterior predictive check for attempt 2: predictive bands of height from the log-weight model follow the curved cloud for children and adults alike.
 :::
 
-The curve now follows the data from the lightest child to the heaviest adult, and the bands are narrow again: $\sigma$ is back to about `{python} f"{np.median(post2['sigma']):.1f}"` cm, close to what attempt 1 found for adults alone.
+The curve now follows the data from the lightest child to the heaviest adult, and the bands are narrow again: $\sigma$ is back to about `{python} f"{np.median(np.asarray(dt2.posterior['sigma'])):.1f}"` cm, close to what attempt 1 found for adults alone.
 
 ```{python}
-pit_plot({"line, everyone": (dt1b, ROSE), "log weight, everyone": (dt2, INDIGO)})
+show("pit-2", lambda: az.plot_loo_pit(dt2), "LOO-PIT ECDF difference for the log-weight model")
 ```
 
 ::: {.plot-caption}
-LOO-PIT difference plot for both models on the full data. The log-weight model (indigo) stays near zero; the straight line (rose) shows the bumps at the ends and the dip in the middle.
+LOO-PIT for attempt 2: the curve stays close to zero across the whole range.
 :::
 
-The LOO-PIT curve for attempt 2 loses the bumps at the ends and the dip in the middle, and more to the point the U-shaped residuals that motivated the change are gone.
+The bumps at the ends and the sag in the middle are gone, and more to the point, so are the U-shaped residuals that motivated the change.
 
 ### Comparing the two
 
@@ -451,80 +571,86 @@ Both models predict height in centimetres for the same 544 people, so their expe
 
 ```{python}
 loo = {"attempt 2: log weight": az.loo(dt2, pointwise=True), "attempt 1: line": az.loo(dt1b, pointwise=True)}
-d = np.asarray(loo["attempt 1: line"].elpd_i - loo["attempt 2: log weight"].elpd_i).ravel()
+d = np.asarray(loo["attempt 2: log weight"].elpd_i - loo["attempt 1: line"].elpd_i).ravel()
 elpd_diff, elpd_se = float(d.sum()), float(np.sqrt(d.size * d.var()))
-pl.DataFrame({
-    "model": list(loo),
-    "elpd_loo": [round(l.elpd, 1) for l in loo.values()],
-    "se": [round(l.se, 1) for l in loo.values()],
-    "elpd_diff": [0.0, round(elpd_diff, 1)],
-    "se_diff": [0.0, round(elpd_se, 1)],
-    "p_loo": [round(l.p, 1) for l in loo.values()],
-    "max Pareto k": [round(float(np.max(l.pareto_k)), 2) for l in loo.values()],
-})
-```
-
-```{python}
-#| echo: false
-elpd_diff = abs(elpd_diff)
 k_max = max(float(np.max(l.pareto_k)) for l in loo.values())
+print(f"ELPD gain of attempt 2: {elpd_diff:.1f} (se {elpd_se:.1f}); "
+      f"p_loo {loo['attempt 2: log weight'].p:.1f} and {loo['attempt 1: line'].p:.1f}; max Pareto k {k_max:.2f}")
+cmp12 = az.compare({"attempt 2: log weight": dt2, "attempt 1: line": dt1b})
+show("compare-12", lambda: az.plot_compare(cmp12), "PSIS-LOO comparison of attempts 1 and 2")
 ```
 
-The log-weight model is better by about `{python} f"{elpd_diff:.0f}"` points of ELPD with a standard error of `{python} f"{elpd_se:.0f}"`, a difference of more than `{python} f"{elpd_diff / elpd_se:.0f}"` standard errors. The largest Pareto $k$ across both fits is `{python} f"{k_max:.2f}"`, well under 0.7, so the LOO estimates are reliable. A better score alone wouldn't be a reason to keep the change, but here it agrees with the retrodictive checks and with the growth mechanism, so attempt 2 is the model I'll keep.
+::: {.plot-caption}
+PSIS-LOO comparison on the full data: expected log predictive density with its standard error, relative to the better model.
+:::
+
+The log-weight model is better by about `{python} f"{elpd_diff:.0f}"` points of ELPD with a standard error of `{python} f"{elpd_se:.0f}"`, a difference of more than `{python} f"{elpd_diff / elpd_se:.0f}"` standard errors. The effective number of parameters is close to the actual three for attempt 2, and the largest Pareto $k$ across both fits is `{python} f"{k_max:.2f}"`, well under 0.7, so the LOO estimates are reliable. A better score alone wouldn't be a reason to keep the change, but here it agrees with the retrodictive checks and with the growth mechanism, so attempt 2 is the model I'll keep.
 
 ### Sensitivity to the prior
 
-Finally, how much do the conclusions depend on the priors? Power-scaling sensitivity [@kallioinen2024psense] perturbs the prior and the likelihood slightly and measures how much the posterior moves. It needs the log prior of every draw, which I compute from the same distributions as the model.
+How much do the conclusions depend on the priors? Power-scaling sensitivity [@kallioinen2024psense] raises the prior and the likelihood to powers slightly above and below one and watches how much the posterior moves. It needs the log prior of every draw, which I compute from the same distributions as the model.
 
 ```{python}
-import xarray as xr
-
-def add_log_prior(dt, post, a, b, s=10.0):
-    lp = {
-        "alpha": dist.Normal(*a).log_prob(post["alpha"]),
-        "beta": dist.LogNormal(*b).log_prob(post["beta"]),
-        "sigma": dist.HalfNormal(s).log_prob(post["sigma"]),
-    }
-    dt["log_prior"] = xr.Dataset({k: (("chain", "draw"), np.asarray(v).reshape(4, -1)) for k, v in lp.items()},
-                                 coords={"chain": np.arange(4), "draw": np.arange(1000)})
+def add_log_prior(dt, a, b, s=10.0):
+    p = dt.posterior
+    lp = (dist.Normal(*a).log_prob(np.asarray(p["alpha"]))
+          + dist.LogNormal(*b).log_prob(np.asarray(p["beta"]))
+          + dist.HalfNormal(s).log_prob(np.asarray(p["sigma"])))
+    dt["log_prior"] = xr.Dataset({"log_prior": (("chain", "draw"), np.asarray(lp))},
+                                 coords={"chain": p.chain.values, "draw": p.draw.values})
     return dt
 
-dt2 = add_log_prior(dt2, post2, **priors2)
-az.psense_summary(dt2, var_names=["alpha", "beta", "sigma"])
+dt2 = add_log_prior(dt2, **priors2)
+ps = az.psense_summary(dt2, var_names=["alpha", "beta", "sigma"])
+print(f"largest prior sensitivity {ps['prior'].max():.3f}, largest likelihood sensitivity {ps['likelihood'].max():.3f}")
+
+# plot_psense_dist uses a dimension called "alpha" for the power-scaling factor,
+# so the intercept is renamed for this one plot
+dt2_ps = dt2.copy()
+dt2_ps["posterior"] = dt2.posterior.to_dataset().rename(alpha="intercept")
+show("psense-2", lambda: az.plot_psense_dist(dt2_ps, var_names=["intercept", "beta", "sigma"], kind="ecdf"),
+     "Power-scaling sensitivity of the attempt 2 posteriors")
 ```
 
-```{python}
-#| echo: false
-b2 = table(post2, ["beta"]).row(0, named=True)
-```
+::: {.plot-caption}
+Power-scaling sensitivity for attempt 2: posterior ECDFs when the prior (top) or the likelihood (bottom) is scaled slightly down and up. Lines that lie on top of each other mean little sensitivity.
+:::
 
-None of the parameters is flagged: with 544 observations the likelihood dominates, and the priors only keep the model away from impossible values, which is what I wanted from them.
+Scaling the prior barely moves anything, while scaling the likelihood does, which is the healthy pattern: with 544 observations the likelihood dominates, and the priors only keep the model away from impossible values, which is what I wanted from them.
 
 ### One more retrodictive check
 
-The bands above look right on average, but two features of the data are worth checking directly: whether the scatter around the curve is the same for children and adults, as the single $\sigma$ assumes, and whether men and women sit on the same curve. For each posterior draw I compute the residual standard deviation and the mean residual in each group, once for the observed heights and once for heights simulated from the model. If the model captures a feature, the observed value falls inside the range of the simulated ones.
+The bands above look right on average, but the causal graph points at two features worth checking directly. Age points into both height and weight, so the scatter around the curve might differ between children and adults, while the model assumes a single $\sigma$. Sex also points into both, so men and women might sit on different curves. I put each group's heights, observed and simulated, into its own variable and ask ArviZ for the test statistic that targets each assumption: the standard deviation for children and adults, and the mean for women and men. If the model captures a feature, the observed value (the vertical line) falls inside the distribution of simulated values.
 
 ```{python}
-mu2 = np.asarray(post2["mu"])                     # (draws, people)
-yrep2 = np.asarray(ppc2["height"])
 groups = {
     "children": ~df["adult"].to_numpy(), "adults": df["adult"].to_numpy(),
-    "women": df["male"].to_numpy() == 0, "men": df["male"].to_numpy() == 1,
+    "women": male == 0, "men": male == 1,
 }
-rows = []
-for stat, f in [("residual sd", np.std), ("mean residual", np.mean)]:
-    for g, m in groups.items():
-        obs = f(h_all[m] - mu2[:, m], axis=1)
-        rep = f(yrep2[:, m] - mu2[:, m], axis=1)
-        lo, hi = np.quantile(rep, [0.025, 0.975])
-        rows.append({"statistic": stat, "group": g, "observed (median)": round(float(np.median(obs)), 2),
-                     "simulated 2.5%": round(float(lo), 2), "simulated 97.5%": round(float(hi), 2),
-                     "P(simulated > observed)": round(float(np.mean(rep > obs)), 2)})
-checks = pl.DataFrame(rows)
-checks
+
+def by_group(dt, names):
+    pp, obs = dt.posterior_predictive["height"], dt.observed_data["height"]
+    out = {}
+    for g in names:
+        idx = np.flatnonzero(groups[g])
+        out[g] = (pp.isel(person=idx).rename(person=f"{g}_person"),
+                  obs.isel(person=idx).rename(person=f"{g}_person"))
+    return xr.DataTree.from_dict({
+        "posterior_predictive": xr.Dataset({g: v[0] for g, v in out.items()}),
+        "observed_data": xr.Dataset({g: v[1] for g, v in out.items()}),
+    })
+
+show("tstat-sd-2", lambda: az.plot_ppc_tstat(by_group(dt2, ["children", "adults"]), t_stat="std"),
+     "Standard deviation of height, observed against simulated, for children and adults")
+show("tstat-mean-2", lambda: az.plot_ppc_tstat(by_group(dt2, ["women", "men"]), t_stat="mean"),
+     "Mean height, observed against simulated, for women and men")
 ```
 
-The residual standard deviation is consistent with the simulations in every group, so a single $\sigma$ for children and adults is fine. The mean residuals are not: women are on average about 1 cm *below* the curve and men about 1 cm *above* it, and both observed values fall outside the range the model produces. It's a small effect next to a $\sigma$ of 5 cm, but it's systematic and it has an obvious mechanism: at the same weight, men in most populations are a little taller than women. That's worth one more attempt.
+::: {.plot-caption}
+Group checks for attempt 2. Top: standard deviation of height for children and adults. Bottom: mean height for women and men. The distributions are simulated from the model; the vertical lines are the observed values.
+:::
+
+The standard deviations match in both age groups, so a single $\sigma$ for children and adults is fine. The means don't: women are shorter than the model expects for their weights and men taller, and both observed values sit in the tails of the simulated distributions. It's a small effect next to a $\sigma$ of 5 cm, but it's systematic and it has an obvious mechanism, the sex arrow in the causal graph: at the same weight, men in most populations are a little taller than women. That's worth one more attempt.
 
 ## Attempt 3: men and women
 
@@ -534,7 +660,7 @@ $$
 h_i \sim \mathrm{Normal}(\mu_i, \sigma), \qquad \mu_i = \alpha + \gamma\, m_i + \beta\,(\log w_i - \overline{\log w}), \qquad \gamma \sim \mathrm{Normal}(0, 5),
 $$
 
-where $m_i$ is 1 for men and 0 for women, so $\alpha$ is now the expected height of a woman of average log weight. The prior on $\gamma$ puts 95% of its mass within ±10 cm, which allows any sex difference at fixed weight that I'd consider plausible without favouring a direction. The other priors are unchanged.
+where $m_i$ is 1 for men and 0 for women, so $\alpha$ is now the expected height of a woman of average log weight. The prior on $\gamma$ puts 95% of its mass within ±10 cm, which allows any sex difference at fixed weight that I'd consider plausible without favouring a direction. The other priors are unchanged. In the causal graph, sex is a common cause of height and weight; including it describes the height-weight relationship within each sex, which is still a description, not an effect.
 
 ```{python}
 #| classes: dag
@@ -564,79 +690,102 @@ def line_sex(x, male, height=None, a=(140.0, 15.0), b=(3.8, 0.5), s=10.0):
     beta = numpyro.sample("beta", dist.LogNormal(*b))
     sigma = numpyro.sample("sigma", dist.HalfNormal(s))
     mu = numpyro.deterministic("mu", alpha + gamma * male + beta * x)
-    with numpyro.plate("obs", x.shape[0]):
+    with numpyro.plate("person", x.shape[0]):
         numpyro.sample("height", dist.Normal(mu, sigma), obs=height)
 
-male = df["male"].to_numpy().astype(float)
-fit3 = fit(line_sex, SEED + 10, x=x_log, male=male, height=h_all)
-post3 = fit3.get_samples()
-ppc3 = Predictive(line_sex, post3)(jax.random.PRNGKey(SEED + 11), x=x_log, male=male)
-dt3 = az.from_numpyro(fit3, posterior_predictive={"height": ppc3["height"]}, log_likelihood=True)
+fit3, dt3 = fit(line_sex, SEED + 10, w_all, x=x_log, male=male.astype(float), height=h_all)
 diagnostics(fit3, dt3, ["alpha", "gamma", "beta", "sigma"])
 ```
 
-The prior predictive check for this model differs from attempt 2 only by a shift of a few centimetres between two curves, so I won't repeat the plot. The diagnostics are clean again. Does the extra parameter remove the tension?
+The prior predictive check for this model differs from attempt 2 only by a shift of a few centimetres between two curves, so I won't repeat the plot. The diagnostics are clean again.
+
+::: {.callout-note collapse="true"}
+## Diagnostic plots for attempt 3
 
 ```{python}
-mu3, yrep3 = np.asarray(post3["mu"]), np.asarray(ppc3["height"])
-rows = []
-for g in ["women", "men"]:
-    m = groups[g]
-    obs = np.mean(h_all[m] - mu3[:, m], axis=1)
-    rep = np.mean(yrep3[:, m] - mu3[:, m], axis=1)
-    lo, hi = np.quantile(rep, [0.025, 0.975])
-    rows.append({"statistic": "mean residual", "group": g, "observed (median)": round(float(np.median(obs)), 2),
-                 "simulated 2.5%": round(float(lo), 2), "simulated 97.5%": round(float(hi), 2),
-                 "P(simulated > observed)": round(float(np.mean(rep > obs)), 2)})
-pl.DataFrame(rows)
+diagnostic_plots("fit3", dt3, ["alpha", "gamma", "beta", "sigma"])
 ```
+:::
+
+Does the extra parameter remove the tension?
+
+```{python}
+show("tstat-mean-3", lambda: az.plot_ppc_tstat(by_group(dt3, ["women", "men"]), t_stat="mean"),
+     "Mean height, observed against simulated, for women and men under attempt 3")
+```
+
+::: {.plot-caption}
+Mean height of women and men under attempt 3: the observed values now sit in the middle of the simulated distributions.
+:::
+
+It does: the observed means of women and men now sit in the middle of what the model simulates. Here is the whole ladder on the full data, compared with PSIS-LOO.
 
 ```{python}
 loo["attempt 3: log weight + sex"] = az.loo(dt3, pointwise=True)
-d3 = np.asarray(loo["attempt 2: log weight"].elpd_i - loo["attempt 3: log weight + sex"].elpd_i).ravel()
-diff3, se3 = float(-d3.sum()), float(np.sqrt(d3.size * d3.var()))
-g = table(post3, ["gamma"]).row(0, named=True)
-p_gamma = float(np.mean(np.asarray(post3["gamma"]) > 0))
-print(f"elpd gain of attempt 3 over attempt 2: {diff3:.1f} (se {se3:.1f}); "
+d3 = np.asarray(loo["attempt 3: log weight + sex"].elpd_i - loo["attempt 2: log weight"].elpd_i).ravel()
+diff3, se3 = float(d3.sum()), float(np.sqrt(d3.size * d3.var()))
+print(f"ELPD gain of attempt 3 over attempt 2: {diff3:.1f} (se {se3:.1f}); "
       f"max Pareto k {float(np.max(loo['attempt 3: log weight + sex'].pareto_k)):.2f}")
-table(post3, ["alpha", "gamma", "beta", "sigma"])
+cmp = az.compare({"attempt 3: log weight + sex": dt3, "attempt 2: log weight": dt2, "attempt 1: line": dt1b})
+show("compare-all", lambda: az.plot_compare(cmp), "PSIS-LOO comparison of all three models on the full data")
 ```
 
-With the offset in place, the mean residuals of women and men sit right in the middle of their simulated ranges. At the same weight, men are about `{python} f"{g['median']:.1f}"` cm taller than women (95% interval `{python} f"{g['2.5%']:.1f}"` to `{python} f"{g['97.5%']:.1f}"` cm), and the posterior probability that the offset is positive is `{python} f"{p_gamma:.3f}"`. The ELPD gain over attempt 2 is `{python} f"{diff3:.1f}"` with a standard error of `{python} f"{se3:.1f}"`, about `{python} f"{diff3 / se3:.0f}"` standard errors. That's modest on its own, but the component fixes a named tension, has a clear mechanism and leaves the other parameters almost unchanged, so I'll keep it. The slope on log weight and $\sigma$ barely move, which tells me the earlier conclusions didn't depend on leaving sex out.
+::: {.plot-caption}
+PSIS-LOO comparison of the three models fitted to everyone, relative to attempt 3.
+:::
+
+```{python}
+gamma3 = np.asarray(dt3.posterior["gamma"]).ravel()
+g_lo, g_med, g_hi = np.quantile(gamma3, [0.025, 0.5, 0.975])
+p_gamma = float(np.mean(gamma3 > 0))
+```
+
+At the same weight, men are about `{python} f"{g_med:.1f}"` cm taller than women (95% interval `{python} f"{g_lo:.1f}"` to `{python} f"{g_hi:.1f}"` cm), and the posterior probability that the offset is positive is `{python} f"{p_gamma:.3f}"`. The ELPD gain over attempt 2 is `{python} f"{diff3:.1f}"` with a standard error of `{python} f"{se3:.1f}"`, about `{python} f"{diff3 / se3:.0f}"` standard errors. That's modest on its own, but the component fixes a named tension, follows an arrow in the causal graph and leaves the other parameters almost unchanged, so I'll keep it.
 
 | Model | Added component | Motivation | Diagnostics | ELPD vs previous | Tension resolved? | Kept? |
 |---|---|---|---|---|---|---|
 | 1, adults | straight line in weight | simplest defensible model | clean | (adults only) | no tension found | yes, for adults |
 | 1, everyone | same line on all ages | the question | clean | baseline | U-shaped misfit, σ inflated | no |
 | 2 | log weight instead of weight | growth: height per kg falls with size | clean | +`{python} f"{elpd_diff:.0f}"` (se `{python} f"{elpd_se:.0f}"`) | yes | yes |
-| 3 | offset for men | residuals by sex outside simulated range | clean | +`{python} f"{diff3:.1f}"` (se `{python} f"{se3:.1f}"`) | yes | yes |
+| 3 | offset for men | mean height by sex outside simulated range | clean | +`{python} f"{diff3:.1f}"` (se `{python} f"{se3:.1f}"`) | yes | yes |
 
 ## What the model says
 
+The quantities worth reporting are the height difference that goes with doubling weight, $\beta \log 2$, and the offset for men, $\gamma$. I compute the first from every posterior draw and store it next to the parameters, so ArviZ can summarise both together.
+
 ```{python}
-#| echo: false
-b3 = table(post3, ["beta"]).row(0, named=True)
-slope_adult = b3["median"] / w_bar
+dt3.posterior["doubling"] = np.log(2) * dt3.posterior["beta"]
+d_lo, d_med, d_hi = np.quantile(np.asarray(dt3.posterior["doubling"]).ravel(), [0.025, 0.5, 0.975])
+slope_adult = float(np.median(np.asarray(dt3.posterior["beta"]))) / w_bar
+show("post-3", lambda: az.plot_dist(dt3, var_names=["doubling", "gamma", "sigma"], ci_kind="eti", ci_prob=0.95,
+                                    point_estimate="median"),
+     "Posterior distributions of the reported quantities under attempt 3")
 ```
 
-Under the final model, doubling a person's weight goes with about `{python} f"{np.log(2) * b3['median']:.1f}"` cm more height on average (95% interval `{python} f"{np.log(2) * b3['2.5%']:.1f}"` to `{python} f"{np.log(2) * b3['97.5%']:.1f}"` cm), and men are about `{python} f"{g['median']:.0f}"` cm taller than women of the same weight. Around the curve, individual heights scatter with a standard deviation of about `{python} f"{np.median(post3['sigma']):.0f}"` cm. At the average adult weight of `{python} f"{w_bar:.0f}"` kg, the slope of the curve is about `{python} f"{slope_adult:.2f}"` cm per kg, a little steeper than the `{python} f"{b_med:.2f}"` the adult-only straight line found. The two agree in spirit; the line is a local summary of the curve over the narrow range of adult weights.
+::: {.plot-caption}
+Attempt 3: posteriors of the height difference that goes with doubling weight, the offset for men and the residual standard deviation, all in cm, with medians and 95% equal-tailed intervals.
+:::
+
+Under the final model, doubling a person's weight goes with about `{python} f"{d_med:.1f}"` cm more height on average (95% interval `{python} f"{d_lo:.1f}"` to `{python} f"{d_hi:.1f}"` cm), and men are about `{python} f"{g_med:.0f}"` cm taller than women of the same weight. Around the curve, individual heights scatter with a standard deviation of about `{python} f"{np.median(np.asarray(dt3.posterior['sigma'])):.0f}"` cm. At the average adult weight of `{python} f"{w_bar:.0f}"` kg, the slope of the curve is about `{python} f"{slope_adult:.2f}"` cm per kg, a little steeper than the `{python} f"{b_med:.2f}"` the adult-only straight line found. The two agree in spirit; the line is a local summary of the curve over the narrow range of adult weights.
 
 ## What's left
 
-The data are a cross-section: the curve describes how height and weight relate across people at one time, not how any one child grows. A single residual standard deviation passed the check above, but I only checked it for two coarse groups; a model where the spread changes smoothly with age might still do better. And all of this is about one population in the 1960s. I wouldn't carry the numbers to another population without a reason to think the relationship transfers.
+The data are a cross-section: the curve describes how height and weight relate across people at one time, not how any one child grows. The causal graph says none of these slopes is an effect of weight, and the effect of height on weight would need the unmeasured childhood conditions to be identified. A single residual standard deviation passed the check above, but I only checked it for two coarse age groups; a model where the spread changes smoothly with age might still do better. And all of this is about one population in the 1960s. I wouldn't carry the numbers to another population without a reason to think the relationship transfers.
 
 ## Takeaways
 
+- Draw the causal graph first, even for a descriptive question. Here it said the slope isn't an effect, and it pointed at age and sex as the variables to check.
 - Write prior knowledge down as numbers and let a tool like PreliZ turn it into distributions. Then check the priors by simulating from them.
 - A model that samples perfectly can still be wrong. Attempt 1 on the full data had clean diagnostics and a clear U-shaped misfit.
 - When a check fails, look for the mechanism. Here it was growth, which pointed to the logarithm of weight rather than an arbitrary polynomial.
 - Compare models on the same outcome with LOO, and keep a change only when the checks, the score and the subject matter agree.
-- Choose checks that target what the model assumes. Average fit looked fine for attempt 2; residuals by sex did not.
+- Choose checks that target what the model assumes. Average fit looked fine for attempt 2; mean height by sex did not.
 
 ## Computing environment
 
 ```{python}
-import scipy, plotly, preliz
-print(f"numpyro {numpyro.__version__}, jax {jax.__version__}, arviz {az.__version__}, preliz {preliz.__version__}, "
-      f"polars {pl.__version__}, plotly {plotly.__version__}; 4 chains x 1000 warm-up + 1000 draws; seed {SEED}")
+import arviz_plots, preliz
+print(f"numpyro {numpyro.__version__}, jax {jax.__version__}, arviz {az.__version__}, arviz-plots {arviz_plots.__version__}, "
+      f"preliz {preliz.__version__}, polars {pl.__version__}, networkx {nx.__version__}, daft {daft.__version__}; "
+      f"4 chains x 1000 warm-up + 1000 draws; seed {SEED}")
 ```

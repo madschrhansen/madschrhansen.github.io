@@ -453,7 +453,7 @@ body:not(.mock-body) #quarto-content.page-layout-article > #quarto-margin-sideba
 }
 
 /* Plotly figures in posts: a rounded card like the rest of the site */
-#quarto-document-content .cell-output-display:has(.js-plotly-plot, .plotly-graph-div) {
+#quarto-document-content .cell-output-display:has(.js-plotly-plot, .plotly-graph-div, .az-fig) {
   border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); padding: 16px 12px 8px; margin: 20px 0 28px; overflow: hidden;
 }
 #quarto-document-content .js-plotly-plot .plotly .main-svg { background: transparent !important; }
@@ -636,3 +636,21 @@ body.code-hidden .code-peek svg { width: 14px; height: 14px; }
 #quarto-document-content .md-table-wrap { max-width: 100%; overflow-x: auto; margin: 20px 0 28px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 #quarto-document-content .md-table-wrap > table { margin: 0; }
 @media (max-width: 600px) { #quarto-document-content .md-table-wrap table { font-size: 0.86em; } }
+
+/* ArviZ/PreliZ figures rendered once per theme */
+#quarto-document-content .az-fig img { display: block; width: 100%; height: auto; margin: 0 auto; }
+#quarto-document-content .az-fig .fig-dark { display: none; }
+[data-theme="dark"] #quarto-document-content .az-fig .fig-light { display: none; }
+[data-theme="dark"] #quarto-document-content .az-fig .fig-dark { display: block; }
+@media print {
+  #quarto-document-content .az-fig .fig-light { display: block !important; }
+  #quarto-document-content .az-fig .fig-dark { display: none !important; }
+}
+
+/* Collapsible notes (folded diagnostics) follow the theme */
+#quarto-document-content .callout { border: 1px solid var(--rule) !important; border-left: 4px solid var(--post) !important; border-radius: 12px; overflow: hidden; margin: 20px 0 28px; }
+#quarto-document-content .callout .callout-header { background: var(--tint) !important; color: var(--ink); border: 0; }
+#quarto-document-content .callout .callout-title-container { color: var(--ink); font-size: 14px; font-weight: 500; }
+#quarto-document-content .callout .callout-icon::before { filter: var(--math); }
+#quarto-document-content .callout .callout-btn-toggle .bi::before { color: var(--muted); }
+#quarto-document-content .callout .callout-body-container { background: var(--surface); }
