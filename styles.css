@@ -460,7 +460,7 @@ body:not(.mock-body) #quarto-content.page-layout-article > #quarto-margin-sideba
 
 /* "Save as PDF" button on posts */
 #title-block-header .quarto-title-meta { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
-.pdf-btn { flex: 0 0 auto; width: auto; margin-left: auto; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 500 14px Inter, sans-serif; cursor: pointer; transition: background 150ms ease, border-color 150ms ease; }
+.pdf-btn { flex: 0 0 auto; width: auto; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 500 14px Inter, sans-serif; cursor: pointer; transition: background 150ms ease, border-color 150ms ease; }
 .pdf-btn:hover { background: var(--tint); border-color: var(--muted); }
 
 /* print / PDF layout for posts */
@@ -494,3 +494,14 @@ body:not(.mock-body) #quarto-content.page-layout-article > #quarto-margin-sideba
   #quarto-document-content .cell-output-display:has(> div > table, > table) { overflow: visible; }
   #quarto-document-content .cell-output-display table { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* post action buttons and the code toggle */
+.post-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.code-peek { display: none; }
+body.code-hidden #quarto-document-content .cell > .code-copy-outer-scaffold { display: none; }
+body.code-hidden #quarto-document-content .cell.code-open > .code-copy-outer-scaffold { display: block; }
+body.code-hidden .code-peek { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; margin: 4px 0 8px; border-radius: 999px; border: 1px solid var(--rule); background: transparent; color: var(--muted); font: 500 12px 'JetBrains Mono', monospace; cursor: pointer; transition: color 150ms ease, border-color 150ms ease, background 150ms ease; }
+body.code-hidden .code-peek:hover { color: var(--ink); border-color: var(--muted); background: var(--surface); }
+body.code-hidden .code-peek svg { width: 14px; height: 14px; }
+@media (max-width: 640px) { .post-actions { margin-left: 0; flex-basis: 100%; grid-column: 1 / -1; } }
+@media print { .post-actions, .code-peek { display: none !important; } }
