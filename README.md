@@ -7,7 +7,7 @@ A [Quarto](https://quarto.org) website: home, about, publications and a blog of 
 - `publications.yml`: one entry per paper; the Publications page is generated from it.
 - `blog/posts/<slug>/index.qmd` (or `.ipynb`): one folder per post.
 - `theme.scss`, `theme-dark.scss`, `styles.css`: light and dark colours and fonts (prior sky #0284C7, posterior navy #1E3A8A).
-- Edit the CV in `cv/cv.typ` and rebuild it with `quarto typst compile --font-path cv/fonts cv/cv.typ assets/cv.pdf`. Put your portrait at `assets/portrait.jpg` (update `about.qmd`).
+- Edit the CV in `cv/cv.typ` and rebuild it with `quarto typst compile --root . --font-path cv/fonts cv/cv.typ assets/cv.pdf`. Put your portrait at `assets/portrait.jpg` (update `about.qmd`).
 
 ## Preview and publish
 ```bash
