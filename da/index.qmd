@@ -25,7 +25,7 @@ listing:
 <div style="grid-column: span 7; display: flex; flex-direction: column; gap: 28px">
 <span class="r-label r-enter" style="--d: 0ms">Mads Christian Hansen · Anvendt statistiker</span>
 <h1 id="hero-h" class="r-h1" style="font-size: clamp(40px, 4.4vw, 64px)"><span class="r-line"><span>Bayesiansk tænkning,</span></span> <span class="r-line"><span>moderne beregning,</span></span> <span class="r-line"><span>virkelige beslutninger</span></span></h1>
-<p class="r-lead r-enter">Jeg har en ph.d. i statistik fra Københavns Universitet og bygger prognosemodeller til daglig. Her skriver jeg hele analyser op: priorer, sampling, modelkontrol og beslutningen til sidst.</p>
+<p class="r-lead r-enter">Jeg bygger probabilistiske modeller, der sætter et ærligt interval på fremtiden. På bloggen gennemgår jeg hele analyser, fra den første prior til den endelige beslutning.</p>
 <div class="r-row r-enter" style="--d: 510ms"><a class="r-btn r-btn-primary" href="/da/blog/">Læs bloggen<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a><a class="r-btn r-btn-secondary" href="/da/publications.html">Se publikationer</a></div>
 </div>
 <div class="r-hmc r-enter" data-hmc aria-hidden="true" style="grid-column: 8 / span 5; --d: 300ms"><canvas></canvas></div>

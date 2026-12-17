@@ -24,7 +24,7 @@ listing:
 <div style="grid-column: span 7; display: flex; flex-direction: column; gap: 28px">
 <span class="r-label r-enter" style="--d: 0ms">Mads Christian Hansen · Applied Statistician</span>
 <h1 id="hero-h" class="r-h1" style="font-size: clamp(40px, 4.4vw, 64px)"><span class="r-line"><span>Bayesian thinking,</span></span> <span class="r-line"><span>modern computation,</span></span> <span class="r-line"><span>real decisions</span></span></h1>
-<p class="r-lead r-enter">I have a PhD in statistics from the University of Copenhagen and build forecasting models for a living. Here I write up whole analyses: priors, sampling, checks and the decision at the end.</p>
+<p class="r-lead r-enter">I build probabilistic models that put an honest range on the future. On this blog I work through whole analyses, from the first prior to the final decision.</p>
 <div class="r-row r-enter" style="--d: 510ms"><a class="r-btn r-btn-primary" href="/blog/">Read the blog<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a><a class="r-btn r-btn-secondary" href="/publications.html">See publications</a></div>
 </div>
 <div class="r-hmc r-enter" data-hmc aria-hidden="true" style="grid-column: 8 / span 5; --d: 300ms"><canvas></canvas></div>
