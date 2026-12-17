@@ -165,7 +165,10 @@ document.querySelectorAll('[data-thumb]').forEach(function (el) {
   var MAP = [
     [[30, 58, 138], '--post'], [[2, 132, 199], '--prior'], [[107, 114, 128], '--like'],
     [[154, 161, 174], '--muted'], [[36, 36, 36], '--body'], [[42, 63, 95], '--body'],
-    [[237, 237, 237], '--rule'], [[217, 217, 217], '--rule'], [[229, 236, 246], '--rule'], [[0, 0, 0], '--ink']
+    [[237, 237, 237], '--rule'], [[217, 217, 217], '--rule'], [[229, 236, 246], '--rule'], [[0, 0, 0], '--ink'],
+    // Paul Tol "muted" palette, with lighter variants in dark mode (see styles.css)
+    [[51, 34, 136], '--tol-indigo'], [[204, 102, 119], '--tol-rose'], [[68, 170, 153], '--tol-teal'],
+    [[221, 204, 119], '--tol-sand'], [[136, 204, 238], '--tol-cyan'], [[136, 34, 85], '--tol-wine']
   ];
   var BG = /^(paper_bgcolor|plot_bgcolor|bgcolor)$/;
   function v(name) { return getComputedStyle(root).getPropertyValue(name).trim(); }
@@ -535,5 +538,14 @@ document.querySelectorAll('[data-thumb]').forEach(function (el) {
     var open = c.classList.toggle('is-open');
     more.setAttribute('aria-expanded', open ? 'true' : 'false');
     more.querySelector('span').textContent = open ? 'Hide' : 'Show';
+  });
+})();
+
+// Wrap markdown tables so they scroll on narrow screens
+(function () {
+  document.querySelectorAll('#quarto-document-content table').forEach(function (t) {
+    if (t.closest('.cell-output-display, .md-table-wrap')) return;
+    var w = document.createElement('div'); w.className = 'md-table-wrap';
+    t.parentNode.insertBefore(w, t); w.appendChild(t);
   });
 })();

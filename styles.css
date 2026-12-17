@@ -67,7 +67,7 @@ h1.title { font-family: Newsreader, Georgia, serif; font-weight: 500; font-size:
 div.sourceCode, pre.sourceCode { background: var(--code-bg) !important; border: 0; border-radius: 10px; }
 div.sourceCode pre, pre.sourceCode { color: #E6E9EF; padding: 18px 20px; font-size: 14px; line-height: 1.65; }
 code { font-family: 'JetBrains Mono', ui-monospace, monospace; }
-p code:not(.sourceCode), li code:not(.sourceCode) { color: var(--post-ink); background: var(--post-tint); padding: 1px 6px; border-radius: 4px; font-size: 0.85em; }
+p code:not(.sourceCode), li code:not(.sourceCode), td code:not(.sourceCode) { color: var(--post-ink); background: var(--post-tint); padding: 1px 6px; border-radius: 4px; font-size: 0.85em; }
 .code-copy-button { background: var(--code-head) !important; }
 .cell-output pre { background: var(--tint); color: var(--ink); border-radius: 8px; padding: 14px 18px; font-size: 14px; }
 /* tables */
@@ -624,3 +624,15 @@ body.code-hidden .code-peek svg { width: 14px; height: 14px; }
 .post-actions .pdf-btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .post-actions .code-btn[aria-pressed="true"], .post-actions .nb-menu.is-open .nb-btn { background: var(--post-tint); border-color: var(--post-tint); color: var(--post-ink); }
 .post-actions .pdf-btn:focus-visible { outline: 2px solid var(--post); outline-offset: 2px; }
+
+/* Paul Tol "muted" colours for post figures; indigo and wine are lifted in dark mode so they stay visible */
+:root { --tol-indigo:#332288; --tol-rose:#CC6677; --tol-teal:#44AA99; --tol-sand:#DDCC77; --tol-cyan:#88CCEE; --tol-wine:#882255; }
+[data-theme="dark"] { --tol-indigo:#A9A0F0; --tol-rose:#E08A99; --tol-teal:#5CC5B2; --tol-sand:#DDCC77; --tol-cyan:#88CCEE; --tol-wine:#D9739F; }
+
+/* model graphs (daft) are black on transparent: invert them in dark mode like the maths */
+#quarto-document-content .dag img { filter: var(--math); max-width: 420px; width: 100%; display: block; margin: 8px auto 20px; }
+
+/* Markdown tables in posts scroll sideways on narrow screens instead of widening the page */
+#quarto-document-content .md-table-wrap { max-width: 100%; overflow-x: auto; margin: 20px 0 28px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+#quarto-document-content .md-table-wrap > table { margin: 0; }
+@media (max-width: 600px) { #quarto-document-content .md-table-wrap table { font-size: 0.86em; } }

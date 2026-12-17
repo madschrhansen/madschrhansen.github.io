@@ -2,6 +2,7 @@
   {
     "listing": "/da/blog/index.html",
     "items": [
+      "/blog/posts/heights/index.html",
       "/blog/posts/forecast-distribution/index.html",
       "/blog/posts/gaussian-process/index.html",
       "/blog/posts/loo-comparison/index.html",
@@ -14,6 +15,7 @@
   {
     "listing": "/blog/index.html",
     "items": [
+      "/blog/posts/heights/index.html",
       "/blog/posts/forecast-distribution/index.html",
       "/blog/posts/gaussian-process/index.html",
       "/blog/posts/loo-comparison/index.html",
@@ -26,6 +28,7 @@
   {
     "listing": "/da/index.html",
     "items": [
+      "/blog/posts/heights/index.html",
       "/blog/posts/forecast-distribution/index.html",
       "/blog/posts/gaussian-process/index.html",
       "/blog/posts/loo-comparison/index.html",
@@ -38,6 +41,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/blog/posts/heights/index.html",
       "/blog/posts/forecast-distribution/index.html",
       "/blog/posts/gaussian-process/index.html",
       "/blog/posts/loo-comparison/index.html",
