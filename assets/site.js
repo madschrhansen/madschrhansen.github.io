@@ -496,7 +496,7 @@ document.querySelectorAll('[data-thumb]').forEach(function (el) {
   document.querySelectorAll('#quarto-document-content .plot-caption').forEach(function (cap) {
     var cell = cap.previousElementSibling;
     while (cell && !cell.classList.contains('cell')) cell = cell.previousElementSibling;
-    var card = cell && cell.querySelector('.cell-output-display:has(.plotly-graph-div, .js-plotly-plot)');
+    var card = cell && cell.querySelector('.cell-output-display:has(.plotly-graph-div, .js-plotly-plot, .az-fig)');
     var text = cap.textContent.trim();
     if (!card) return;
     var fc = document.createElement('p'); fc.className = 'plot-cap'; fc.textContent = text;
