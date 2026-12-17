@@ -222,7 +222,8 @@ document.querySelectorAll('[data-thumb]').forEach(function (el) {
   var b = document.createElement('button');
   b.type = 'button'; b.className = 'pdf-btn';
   b.innerHTML = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path></svg>Save as PDF';
-  meta.appendChild(b);
+  var acts = document.createElement('div'); acts.className = 'post-actions';
+  acts.appendChild(b); meta.appendChild(acts);
   function plots(w) {
     if (!window.Plotly) return;
     document.querySelectorAll('.js-plotly-plot').forEach(function (gd) {
@@ -234,4 +235,39 @@ document.querySelectorAll('[data-thumb]').forEach(function (el) {
   b.addEventListener('click', function () { toLight(); setTimeout(function () { window.print(); }, 500); });
   window.addEventListener('beforeprint', function () { if (prev === null) toLight(); });
   window.addEventListener('afterprint', restore);
+})();
+
+// Posts: hide or show all code cells with one toggle (remembered), and open single cells while hidden.
+(function () {
+  if (!/^\/blog\/posts\/[^\/]+\/(index\.html)?$/.test(location.pathname)) return;
+  var acts = document.querySelector('#title-block-header .post-actions');
+  var cells = document.querySelectorAll('#quarto-document-content .cell > .code-copy-outer-scaffold');
+  if (!acts || !cells.length) return;
+  var body = document.body, KEY = 'post-code';
+  var icon = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>';
+  var t = document.createElement('button');
+  t.type = 'button'; t.className = 'pdf-btn code-btn';
+  acts.insertBefore(t, acts.firstChild);
+  cells.forEach(function (sc) {
+    var c = document.createElement('button');
+    c.type = 'button'; c.className = 'code-peek'; c.setAttribute('aria-expanded', 'false');
+    c.innerHTML = icon + '<span>Show code</span>';
+    c.addEventListener('click', function () {
+      var open = sc.parentNode.classList.toggle('code-open');
+      c.setAttribute('aria-expanded', open ? 'true' : 'false');
+      c.lastChild.textContent = open ? 'Hide code' : 'Show code';
+    });
+    sc.parentNode.insertBefore(c, sc);
+  });
+  function set(hidden) {
+    body.classList.toggle('code-hidden', hidden);
+    t.setAttribute('aria-pressed', hidden ? 'true' : 'false');
+    t.innerHTML = icon + (hidden ? 'Show code' : 'Hide code');
+    document.querySelectorAll('.cell.code-open').forEach(function (c) { c.classList.remove('code-open'); });
+    document.querySelectorAll('.code-peek').forEach(function (c) { c.setAttribute('aria-expanded', 'false'); c.lastChild.textContent = 'Show code'; });
+    try { localStorage.setItem(KEY, hidden ? 'hidden' : 'shown'); } catch (e) {}
+  }
+  var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  set(saved === 'hidden');
+  t.addEventListener('click', function () { set(!body.classList.contains('code-hidden')); });
 })();
