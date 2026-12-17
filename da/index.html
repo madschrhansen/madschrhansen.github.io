@@ -87,9 +87,9 @@ ul.task-list li input[type="checkbox"] {
     }
 
     const options = {
-      valueNames: ['listing-project','listing-website','listing-format','listing-execute','listing-engines','listing-language','listing-image','listing-toc','listing-toc-title','listing-code-fold','listing-bibliography','listing-link-citations','listing-title','listing-description','listing-date','listing-categories','listing-jupyter','listing-path','listing-outputHref','listing-date-modified','listing-author','listing-filename','listing-file-modified','listing-reading-time','listing-word-count',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-date-modified-sort'] },{ data: ['listing-file-modified-sort'] },{ data: ['listing-reading-time-sort'] },{ data: ['listing-word-count-sort'] }],
+      valueNames: ['listing-project','listing-website','listing-format','listing-execute','listing-engines','listing-language','listing-image','listing-toc','listing-toc-title','listing-code-fold','listing-bibliography','listing-link-citations','listing-author','listing-citation','listing-google-scholar','listing-title','listing-description','listing-date','listing-categories','listing-jupyter','listing-path','listing-outputHref','listing-date-modified','listing-filename','listing-file-modified','listing-reading-time','listing-word-count',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-date-modified-sort'] },{ data: ['listing-file-modified-sort'] },{ data: ['listing-reading-time-sort'] },{ data: ['listing-word-count-sort'] }],
       
-      searchColumns: ["listing-project","listing-website","listing-format","listing-execute","listing-engines","listing-language","listing-image","listing-toc","listing-toc-title","listing-code-fold","listing-bibliography","listing-link-citations","listing-title","listing-description","listing-date","listing-categories","listing-jupyter","listing-path","listing-outputHref","listing-date-modified","listing-author","listing-filename","listing-file-modified","listing-reading-time","listing-word-count"],
+      searchColumns: ["listing-project","listing-website","listing-format","listing-execute","listing-engines","listing-language","listing-image","listing-toc","listing-toc-title","listing-code-fold","listing-bibliography","listing-link-citations","listing-author","listing-citation","listing-google-scholar","listing-title","listing-description","listing-date","listing-categories","listing-jupyter","listing-path","listing-outputHref","listing-date-modified","listing-filename","listing-file-modified","listing-reading-time","listing-word-count"],
     };
 
     window['quarto-listings'] = window['quarto-listings'] || {};
@@ -190,6 +190,7 @@ window.Quarto = {
 <a class="r-ul" href="#" data-nav="blog">Blog</a>
 <a class="r-ul" href="../assets/cv.pdf" rel="noopener" target="_blank">CV</a>
 <span class="r-tools">
+<button id="search-toggle" class="r-round" type="button" aria-label="Search" title="Search (Ctrl K)" style="padding: 0"><svg aria-hidden="true" width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button>
 <a id="lang-switch" class="r-round" href="../da/" aria-label="Skift til dansk" title="Skift til dansk">DA</a>
 <button id="menu-toggle" class="r-round" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-menu" style="padding: 0">
 <svg class="icon-menu" aria-hidden="true" width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><svg class="icon-close" aria-hidden="true" width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
@@ -250,7 +251,7 @@ window.Quarto = {
 
 <div class="post-grid">
 
-  <a href="../blog/posts/forecast-distribution/index.html" class="post-card r-card" data-cat="Forecasting" data-index="0" data-categories="Rm9yZWNhc3Rpbmc=" data-listing-date-sort="1797292800000" data-listing-file-modified-sort="1797499396394" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1005">
+  <a href="../blog/posts/forecast-distribution/index.html" class="post-card r-card" data-cat="Forecasting" data-index="0" data-categories="Rm9yZWNhc3Rpbmc=" data-listing-date-sort="1797292800000" data-listing-file-modified-sort="1797500249172" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1034">
     <div class="r-card-media">
       <div data-thumb="fc" style="height: 96px"></div>
     </div>
@@ -261,7 +262,7 @@ window.Quarto = {
     </div>
   </a>
 
-  <a href="../blog/posts/gaussian-process/index.html" class="post-card r-card" data-cat="Gaussian processes" data-index="1" data-categories="R2F1c3NpYW4lMjBwcm9jZXNzZXM=" data-listing-date-sort="1796774400000" data-listing-file-modified-sort="1797499396394" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="749">
+  <a href="../blog/posts/gaussian-process/index.html" class="post-card r-card" data-cat="Gaussian processes" data-index="1" data-categories="R2F1c3NpYW4lMjBwcm9jZXNzZXM=" data-listing-date-sort="1796774400000" data-listing-file-modified-sort="1797500249172" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="771">
     <div class="r-card-media">
       <div data-thumb="gp" style="height: 96px"></div>
     </div>
@@ -272,7 +273,7 @@ window.Quarto = {
     </div>
   </a>
 
-  <a href="../blog/posts/loo-comparison/index.html" class="post-card r-card" data-cat="Model comparison" data-index="2" data-categories="TW9kZWwlMjBjb21wYXJpc29u" data-listing-date-sort="1796169600000" data-listing-file-modified-sort="1797499396394" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="658">
+  <a href="../blog/posts/loo-comparison/index.html" class="post-card r-card" data-cat="Model comparison" data-index="2" data-categories="TW9kZWwlMjBjb21wYXJpc29u" data-listing-date-sort="1796169600000" data-listing-file-modified-sort="1797500249172" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="658">
     <div class="r-card-media">
       <div data-thumb="loo" style="height: 96px"></div>
     </div>

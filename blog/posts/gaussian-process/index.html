@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="author" content="Mads Christian Hansen">
 <meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Kernels, length-scale priors and the HSGP approximation in NumPyro.">
 
@@ -206,6 +207,17 @@ window.Quarto = {
 <meta name="twitter:description" content="Kernels, length-scale priors and the HSGP approximation in NumPyro.">
 <meta name="twitter:image" content="https://madschrhansen.github.io/assets/social/gaussian-process.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="citation_title" content="Gaussian processes for small, noisy time series">
+<meta name="citation_author" content="Mads Christian Hansen">
+<meta name="citation_publication_date" content="2026-12-09">
+<meta name="citation_cover_date" content="2026-12-09">
+<meta name="citation_year" content="2026">
+<meta name="citation_online_date" content="2026-12-09">
+<meta name="citation_fulltext_html_url" content="https://madschrhansen.github.io/blog/posts/gaussian-process/">
+<meta name="citation_language" content="en">
+<meta name="citation_reference" content="citation_title=Gaussian processes for machine learning; citation_author=Carl Edward Rasmussen; citation_author=Christopher K. I. Williams; citation_publication_date=2006; citation_cover_date=2006; citation_year=2006;">
+<meta name="citation_reference" content="citation_title=Hilbert space methods for reduced-rank Gaussian process regression; citation_author=Arno Solin; citation_author=Simo Särkkä; citation_publication_date=2020; citation_cover_date=2020; citation_year=2020; citation_issue=2; citation_doi=10.1007/s11222-019-09886-w; citation_volume=30; citation_firstpage=419; citation_lastpage=446; citation_journal_title=Statistics and Computing;">
+<meta name="citation_reference" content="citation_title=Practical Hilbert space approximate Bayesian Gaussian processes for probabilistic programming; citation_author=Gabriel Riutort-Mayol; citation_author=Paul-Christian Bürkner; citation_author=Michael R. Andersen; citation_author=Arno Solin; citation_author=Aki Vehtari; citation_publication_date=2023; citation_cover_date=2023; citation_year=2023; citation_issue=1; citation_doi=10.1007/s11222-022-10167-2; citation_volume=33; citation_firstpage=17; citation_journal_title=Statistics and Computing;">
 </head>
 
 <body class="quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
@@ -244,6 +256,7 @@ window.Quarto = {
 <a class="r-ul" href="#" data-nav="blog">Blog</a>
 <a class="r-ul" href="../../../assets/cv.pdf" rel="noopener" target="_blank">CV</a>
 <span class="r-tools">
+<button id="search-toggle" class="r-round" type="button" aria-label="Search" title="Search (Ctrl K)" style="padding: 0"><svg aria-hidden="true" width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button>
 <a id="lang-switch" class="r-round" href="../../../da/" aria-label="Skift til dansk" title="Skift til dansk">DA</a>
 <button id="menu-toggle" class="r-round" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-menu" style="padding: 0">
 <svg class="icon-menu" aria-hidden="true" width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><svg class="icon-close" aria-hidden="true" width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
@@ -274,6 +287,12 @@ window.Quarto = {
 
 <div class="quarto-title-meta">
 
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Mads Christian Hansen </p>
+          </div>
+  </div>
     
     <div>
     <div class="quarto-title-meta-heading">Published</div>
@@ -472,6 +491,9 @@ if (outputEl) {{
                         })                };            </script>        </div>
 </div>
 </div>
+<div class="plot-caption">
+<p>Posterior median (solid line) and 94% interval (band) of the latent function, with the true function (dashed) and the 40 observations (points).</p>
+</div>
 <p>The band widens in the gaps between observations and at the ends, where the GP falls back towards its prior. That is the behaviour you want from a forecast model with little data.</p>
 <p>For practical advice on choosing <span class="math inline">m</span> and <span class="math inline">L</span>, see <span class="citation" data-cites="riutort2023hsgp">Riutort-Mayol et al. (<a href="#ref-riutort2023hsgp" role="doc-biblioref">2023</a>)</span>.</p>
 </section>
@@ -497,7 +519,17 @@ Riutort-Mayol, Gabriel, Paul-Christian Bürkner, Michael R. Andersen, Arno Solin
 <div id="ref-solin2020hilbert" class="csl-entry" role="listitem">
 Solin, Arno, and Simo Särkkä. 2020. <span>“<span>Hilbert</span> Space Methods for Reduced-Rank <span>Gaussian</span> Process Regression.”</span> <em>Statistics and Computing</em> 30 (2): 419–46. <a href="https://doi.org/10.1007/s11222-019-09886-w">https://doi.org/10.1007/s11222-019-09886-w</a>.
 </div>
-</div></section></div></main> <!-- /main -->
+</div></section><section class="quarto-appendix-contents" id="quarto-citation"><h2 class="anchored quarto-appendix-heading">Citation</h2><div><div class="quarto-appendix-secondary-label">BibTeX citation:</div><div class="code-copy-outer-scaffold"><pre class="sourceCode quarto-appendix-bibtex code-with-copy"><code class="sourceCode bibtex">@online{hansen2026,
+  author = {Hansen, Mads Christian},
+  title = {Gaussian Processes for Small, Noisy Time Series},
+  date = {2026-12-09},
+  url = {https://madschrhansen.github.io/blog/posts/gaussian-process/},
+  langid = {en}
+}
+</code></pre><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div><div class="quarto-appendix-secondary-label">For attribution, please cite this work as:</div><div id="ref-hansen2026" class="csl-entry quarto-appendix-citeas" role="listitem">
+Hansen, Mads Christian. 2026. <span>“Gaussian Processes for Small, Noisy
+Time Series.”</span> December 9. <a href="https://madschrhansen.github.io/blog/posts/gaussian-process/">https://madschrhansen.github.io/blog/posts/gaussian-process/</a>.
+</div></div></section></div></main> <!-- /main -->
 <footer class="site-footer">
 <div class="r-foot">
 <div>

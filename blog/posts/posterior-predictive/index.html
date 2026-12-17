@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="author" content="Mads Christian Hansen">
 <meta name="dcterms.date" content="2026-11-25">
 <meta name="description" content="Choosing test statistics, reading PPC plots in ArviZ, and when to go back to the model.">
 
@@ -206,6 +207,17 @@ window.Quarto = {
 <meta name="twitter:description" content="Choosing test statistics, reading PPC plots in ArviZ, and when to go back to the model.">
 <meta name="twitter:image" content="https://madschrhansen.github.io/assets/social/posterior-predictive.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="citation_title" content="Posterior predictive checks that actually catch problems">
+<meta name="citation_author" content="Mads Christian Hansen">
+<meta name="citation_publication_date" content="2026-11-25">
+<meta name="citation_cover_date" content="2026-11-25">
+<meta name="citation_year" content="2026">
+<meta name="citation_online_date" content="2026-11-25">
+<meta name="citation_fulltext_html_url" content="https://madschrhansen.github.io/blog/posts/posterior-predictive/">
+<meta name="citation_language" content="en">
+<meta name="citation_reference" content="citation_title=Bayesian data analysis; citation_author=Andrew Gelman; citation_author=John B. Carlin; citation_author=Hal S. Stern; citation_author=David B. Dunson; citation_author=Aki Vehtari; citation_author=Donald B. Rubin; citation_publication_date=2013; citation_cover_date=2013; citation_year=2013; citation_doi=10.1201/b16018;">
+<meta name="citation_reference" content="citation_title=Visualization in Bayesian workflow; citation_author=Jonah Gabry; citation_author=Daniel Simpson; citation_author=Aki Vehtari; citation_author=Michael Betancourt; citation_author=Andrew Gelman; citation_publication_date=2019; citation_cover_date=2019; citation_year=2019; citation_issue=2; citation_doi=10.1111/rssa.12378; citation_volume=182; citation_firstpage=389; citation_lastpage=402; citation_journal_title=Journal of the Royal Statistical Society: Series A (Statistics in Society);">
+<meta name="citation_reference" content="citation_title=ArviZ a unified library for exploratory analysis of Bayesian models in Python; citation_author=Ravin Kumar; citation_author=Colin Carroll; citation_author=Ari Hartikainen; citation_author=Osvaldo Martin; citation_publication_date=2019; citation_cover_date=2019; citation_year=2019; citation_issue=33; citation_doi=10.21105/joss.01143; citation_volume=4; citation_firstpage=1143; citation_journal_title=Journal of Open Source Software;">
 </head>
 
 <body class="quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
@@ -243,6 +255,7 @@ window.Quarto = {
 <a class="r-ul" href="#" data-nav="blog">Blog</a>
 <a class="r-ul" href="../../../assets/cv.pdf" rel="noopener" target="_blank">CV</a>
 <span class="r-tools">
+<button id="search-toggle" class="r-round" type="button" aria-label="Search" title="Search (Ctrl K)" style="padding: 0"><svg aria-hidden="true" width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button>
 <a id="lang-switch" class="r-round" href="../../../da/" aria-label="Skift til dansk" title="Skift til dansk">DA</a>
 <button id="menu-toggle" class="r-round" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-menu" style="padding: 0">
 <svg class="icon-menu" aria-hidden="true" width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><svg class="icon-close" aria-hidden="true" width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
@@ -273,6 +286,12 @@ window.Quarto = {
 
 <div class="quarto-title-meta">
 
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Mads Christian Hansen </p>
+          </div>
+  </div>
     
     <div>
     <div class="quarto-title-meta-heading">Published</div>
@@ -457,6 +476,9 @@ if (outputEl) {{
                         })                };            </script>        </div>
 </div>
 </div>
+<div class="plot-caption">
+<p>Variance of each replicated data set under the Poisson and the negative binomial model. The vertical line marks the variance of the observed data.</p>
+</div>
 </section>
 <section id="the-same-check-in-arviz" class="level2">
 <h2 class="anchored" data-anchor-id="the-same-check-in-arviz">The same check in ArviZ</h2>
@@ -491,7 +513,17 @@ Gelman, Andrew, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and 
 <div id="ref-kumar2019arviz" class="csl-entry" role="listitem">
 Kumar, Ravin, Colin Carroll, Ari Hartikainen, and Osvaldo Martin. 2019. <span>“<span>ArviZ</span> a Unified Library for Exploratory Analysis of <span>Bayesian</span> Models in <span>Python</span>.”</span> <em>Journal of Open Source Software</em> 4 (33): 1143. <a href="https://doi.org/10.21105/joss.01143">https://doi.org/10.21105/joss.01143</a>.
 </div>
-</div></section></div></main> <!-- /main -->
+</div></section><section class="quarto-appendix-contents" id="quarto-citation"><h2 class="anchored quarto-appendix-heading">Citation</h2><div><div class="quarto-appendix-secondary-label">BibTeX citation:</div><div class="code-copy-outer-scaffold"><pre class="sourceCode quarto-appendix-bibtex code-with-copy"><code class="sourceCode bibtex">@online{hansen2026,
+  author = {Hansen, Mads Christian},
+  title = {Posterior Predictive Checks That Actually Catch Problems},
+  date = {2026-11-25},
+  url = {https://madschrhansen.github.io/blog/posts/posterior-predictive/},
+  langid = {en}
+}
+</code></pre><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div><div class="quarto-appendix-secondary-label">For attribution, please cite this work as:</div><div id="ref-hansen2026" class="csl-entry quarto-appendix-citeas" role="listitem">
+Hansen, Mads Christian. 2026. <span>“Posterior Predictive Checks That
+Actually Catch Problems.”</span> November 25. <a href="https://madschrhansen.github.io/blog/posts/posterior-predictive/">https://madschrhansen.github.io/blog/posts/posterior-predictive/</a>.
+</div></div></section></div></main> <!-- /main -->
 <footer class="site-footer">
 <div class="r-foot">
 <div>
