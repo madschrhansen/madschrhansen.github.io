@@ -502,13 +502,36 @@ document.querySelectorAll('[data-thumb]').forEach(function (el) {
   });
 })();
 
-// Posts: friendlier wording for Quarto's citation appendix
+// Posts: Quarto's citation appendix as one compact row. Copy buttons for BibTeX and plain text,
+// the full citation folds out on demand (and always prints).
 (function () {
   var c = document.getElementById('quarto-citation');
   if (!c) return;
-  var h = c.querySelector('h2'); if (h) h.textContent = 'Cite this post';
+  var h = c.querySelector('h2'), pre = c.querySelector('.quarto-appendix-bibtex'), txt = c.querySelector('.quarto-appendix-citeas');
+  if (!pre || !txt) return;
+  var bib = pre.querySelector('code').textContent.trim(), plain = txt.textContent.replace(/\s+/g, ' ').trim();
   c.querySelectorAll('.quarto-appendix-secondary-label').forEach(function (l) {
-    if (/BibTeX/i.test(l.textContent)) l.textContent = 'BibTeX';
-    else if (/attribution/i.test(l.textContent)) l.textContent = 'Or as text';
+    l.textContent = /BibTeX/i.test(l.textContent) ? 'BibTeX' : 'As text';
+  });
+  var body = h.nextElementSibling; body.classList.add('cite-body');
+  var bar = document.createElement('div'); bar.className = 'cite-bar';
+  var copyIcon = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>';
+  bar.innerHTML = '<span class="cite-title">Cite this post</span><span class="cite-actions">' +
+    '<button type="button" class="cite-btn" data-copy="bib">' + copyIcon + '<span>Copy BibTeX</span></button>' +
+    '<button type="button" class="cite-btn" data-copy="txt">' + copyIcon + '<span>Copy text</span></button>' +
+    '<button type="button" class="cite-btn cite-more" aria-expanded="false"><span>Show</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button></span>';
+  h.replaceWith(bar);
+  bar.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.getAttribute('data-copy') === 'bib' ? bib : plain, label = b.querySelector('span'), was = label.textContent;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { label.textContent = 'Copied'; }, function () { label.textContent = 'Copy failed'; })
+        .then(function () { setTimeout(function () { label.textContent = was; }, 1600); });
+    });
+  });
+  var more = bar.querySelector('.cite-more');
+  more.addEventListener('click', function () {
+    var open = c.classList.toggle('is-open');
+    more.setAttribute('aria-expanded', open ? 'true' : 'false');
+    more.querySelector('span').textContent = open ? 'Hide' : 'Show';
   });
 })();
