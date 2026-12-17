@@ -211,3 +211,27 @@ document.querySelectorAll('[data-thumb]').forEach(function (el) {
   (function wait() { if (window.Plotly && document.querySelector('.js-plotly-plot')) all(); else if (tries++ < 50) setTimeout(wait, 200); })();
   new MutationObserver(all).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 })();
+
+// Posts: "Save as PDF" opens the browser's print dialog with a clean print layout.
+// In dark mode the page switches to light for printing and back afterwards.
+(function () {
+  if (!/^\/blog\/posts\/[^\/]+\/(index\.html)?$/.test(location.pathname)) return;
+  var meta = document.querySelector('#title-block-header .quarto-title-meta');
+  if (!meta) return;
+  var root = document.documentElement, prev = null;
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'pdf-btn';
+  b.innerHTML = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path></svg>Save as PDF';
+  meta.appendChild(b);
+  function plots(w) {
+    if (!window.Plotly) return;
+    document.querySelectorAll('.js-plotly-plot').forEach(function (gd) {
+      window.Plotly.relayout(gd, w ? { width: w, autosize: false } : { width: null, autosize: true });
+    });
+  }
+  function toLight() { prev = root.getAttribute('data-theme') || 'light'; if (prev === 'dark') root.setAttribute('data-theme', 'light'); plots(640); }
+  function restore() { if (prev === 'dark') root.setAttribute('data-theme', 'dark'); prev = null; plots(0); }
+  b.addEventListener('click', function () { toLight(); setTimeout(function () { window.print(); }, 500); });
+  window.addEventListener('beforeprint', function () { if (prev === null) toLight(); });
+  window.addEventListener('afterprint', restore);
+})();
