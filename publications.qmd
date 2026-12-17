@@ -62,7 +62,7 @@ body-classes: mock-body
 </article>
 <article class="r-pub" data-kind="Thesis">
 <span class="y">2011</span>
-<div class="b"><span class="k">Thesis</span><h2>Towards Seifert fibrations</h2><span class="m"><strong>M. C. Hansen</strong> · <em>Bachelor's thesis, University of Copenhagen</em></span></div>
+<div class="b"><span class="k">Thesis</span><h2>Towards Seifert fibrations</h2><span class="m"><strong>M. C. Hansen</strong> · <em>Bachelor's thesis, University of Copenhagen</em></span><span class="l"><a class="r-link" href="/assets/papers/hansen-2011-towards-seifert-fibrations.pdf" target="_blank" rel="noopener">PDF</a></span></div>
 </article>
 </div>
 </div>
