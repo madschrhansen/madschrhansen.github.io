@@ -49,47 +49,88 @@ Before looking at any association in the data, I draw how I think these variable
 - **No arrow between age and sex.** If men and women had different survival, the age distributions of the sexes would differ. I'll check this one against the data.
 
 ```{python}
-#| classes: dag
-import matplotlib as mpl
-import matplotlib.pyplot as plt
-import daft
-import networkx as nx
+import graphviz
+from pathlib import Path
+from IPython.display import HTML, display
 
-warnings.filterwarnings("ignore", category=RuntimeWarning, module="daft")
+Path("figures").mkdir(exist_ok=True)
 
+def show_pair(name, alt):
+    """Display figures/<name>-light.png and figures/<name>-dark.png, one per site theme."""
+    display(HTML(f'<div class="az-fig"><img class="fig-light" src="figures/{name}-light.png" alt="{alt}">'
+                 f'<img class="fig-dark" src="figures/{name}-dark.png" alt="{alt}"></div>'))
+
+NODES = {"A": ("age", 0, 1.4), "S": ("sex", 0, 0), "H": ("height", 1.8, 1.4), "W": ("weight", 1.8, 0),
+         "U": ("U", 3.3, 0.7)}
 edges = [("A", "H"), ("A", "W"), ("S", "H"), ("S", "W"), ("H", "W"), ("U", "H"), ("U", "W")]
-g_causal = nx.DiGraph(edges)
-assert nx.is_directed_acyclic_graph(g_causal)
+unmeasured = {"U"}
 
-labels = {"A": "age", "S": "sex", "H": "height", "W": "weight", "U": "U"}
-pos = {"A": (1.0, 2.2), "S": (1.0, 0.8), "H": (2.5, 2.2), "W": (2.5, 0.8), "U": (3.8, 1.5)}
-dag = daft.PGM(dpi=150, node_unit=1.1)
-for n, (px, py) in pos.items():
-    hidden = n == "U"
-    dag.add_node(n, labels[n], px, py, observed=not hidden,
-                 plot_params={"linestyle": "dashed"} if hidden else {})
-for a, b in edges:
-    dag.add_edge(a, b)
-dag.render()
-plt.gcf().patch.set_alpha(0)
+def causal_graph(bg, ink, fill):
+    g = graphviz.Digraph(engine="neato", graph_attr={"bgcolor": bg, "dpi": "144", "pad": "0.25"},
+                         node_attr={"fontname": "Helvetica", "fontsize": "12", "fontcolor": ink, "color": ink,
+                                    "width": "0.95", "height": "0.5", "penwidth": "1.2"},
+                         edge_attr={"color": ink, "arrowsize": "0.7", "penwidth": "1.2"})
+    for n, (label, x, y) in NODES.items():
+        hidden = n in unmeasured                     # measured variables shaded, unmeasured dashed and open
+        g.node(n, label, pos=f"{x},{y}!", style="dashed" if hidden else "filled", fillcolor=fill)
+    for a, b in edges:
+        g.edge(a, b)
+    return g
+
+for theme, colours in {"light": ("#FFFFFF", "#374151", "#E0E7FF"), "dark": ("#161A22", "#C9CED8", "#1E2A4A")}.items():
+    causal_graph(*colours).render(f"figures/causal-dag-{theme}", format="png", cleanup=True)
+show_pair("causal-dag", "Causal graph: age and sex point to height and weight, height points to weight, "
+                        "and an unmeasured U points to both")
 ```
+
+::: {.plot-caption}
+The causal graph, drawn with Graphviz. Measured variables are shaded; the unmeasured childhood conditions U are dashed.
+:::
 
 Which variables do I need to adjust for? Height's effect on weight is mixed up with three backdoor paths: through age, through sex and through U. The backdoor criterion says which sets of measured variables close them all. I check it on the graph above, and on the rival graph without U.
 
 ```{python}
-def valid_backdoor(g, x, y, adjust, unobserved):
-    """Backdoor criterion for the total effect of x on y."""
-    if set(adjust) & (nx.descendants(g, x) | unobserved):
-        return False                       # no descendants of x, no unmeasured variables
-    h = g.copy()
-    h.remove_edges_from(list(g.out_edges(x)))
-    return nx.is_d_separator(h, {x}, {y}, set(adjust))
+def descendants(edges, x):
+    out, todo = set(), [x]
+    while todo:
+        n = todo.pop()
+        for a, b in edges:
+            if a == n and b not in out:
+                out.add(b)
+                todo.append(b)
+    return out
 
-g_noU = g_causal.copy()
-g_noU.remove_node("U")
+def d_separated(edges, x, y, given):
+    """x and y are d-separated by `given` if they are disconnected in the moral graph of their ancestors."""
+    keep = {x, y} | set(given)
+    keep |= {a for a, _ in edges if descendants(edges, a) & keep}       # add all ancestors
+    sub = [(a, b) for a, b in edges if a in keep and b in keep]
+    links = {n: set() for n in keep}
+    for a, b in sub:
+        links[a].add(b)
+        links[b].add(a)
+    for child in keep:                      # marry the parents of every node
+        parents = [a for a, b in sub if b == child]
+        for p in parents:
+            links[p].update(q for q in parents if q != p)
+    seen, stack = {x}, [x]
+    while stack:
+        for m in links[stack.pop()] - set(given) - seen:
+            seen.add(m)
+            stack.append(m)
+    return y not in seen
+
+def valid_backdoor(edges, x, y, adjust, unobserved):
+    """Backdoor criterion for the total effect of x on y."""
+    if set(adjust) & (descendants(edges, x) | unobserved):
+        return False                       # no descendants of x, no unmeasured variables
+    return d_separated([(a, b) for a, b in edges if a != x], x, y, adjust)
+
+assert not any(n in descendants(edges, n) for n in NODES)       # the graph is acyclic
+edges_noU = [(a, b) for a, b in edges if "U" not in (a, b)]
 for adjust in [set(), {"S"}, {"A"}, {"A", "S"}]:
-    print(f"adjust for {', '.join(sorted(adjust)) or 'nothing':10}  with U: {valid_backdoor(g_causal, 'H', 'W', adjust, {'U'})!s:5}  "
-          f"without U: {valid_backdoor(g_noU, 'H', 'W', adjust, set())}")
+    print(f"adjust for {', '.join(sorted(adjust)) or 'nothing':10}  with U: {valid_backdoor(edges, 'H', 'W', adjust, unmeasured)!s:5}  "
+          f"without U: {valid_backdoor(edges_noU, 'H', 'W', adjust, set())}")
 ```
 
 With U in the graph, no set of measured variables identifies the effect: U opens a path from height to weight that I can't close. So the whole analysis rests on an assumption I'll state once and keep in view: **childhood conditions don't affect weight except through height**, or not enough to matter. Under that assumption the rival graph applies, and adjusting for age and sex is exactly enough. If it's wrong, the estimates below are biased, most likely upwards, since good childhood nutrition makes people both taller and heavier.
@@ -108,15 +149,18 @@ The two sexes have similar age distributions, so the data don't contradict the g
 
 ### A first look
 
-Every plot from here on is a built-in ArviZ or PreliZ plot in Paul Tol's colour-blind-safe muted palette. The only thing I add is a small wrapper that draws each one twice, for the light and dark themes of this site.
+Every plot from here on is a built-in ArviZ or PreliZ plot in Paul Tol's colour-blind-safe muted palette. The only thing I add is a small wrapper that draws each one twice, for the light and dark themes of this site. The causal graph above is the one exception: it's drawn with Graphviz, and the model graphs below with daft, since neither library draws graphs.
 
 ```{python}
-from pathlib import Path
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+import daft
 from cycler import cycler
-from IPython.display import HTML, display
 import xarray as xr
 import arviz as az
 from arviz_plots import style
+
+warnings.filterwarnings("ignore", category=RuntimeWarning, module="daft")
 
 TOL_MUTED = ["#332288", "#CC6677", "#44AA99", "#DDCC77", "#88CCEE", "#882255", "#117733", "#999933", "#AA4499"]
 TOL_MUTED_DARK = ["#A9A0F0", "#E08A99", "#5CC5B2", "#DDCC77", "#88CCEE", "#D9739F", "#4FB36A", "#C2C25A", "#D27DC4"]
@@ -128,8 +172,6 @@ THEMES = {  # background, text, axis lines, palette
     "light": ("#FFFFFF", "#374151", "#9CA3AF", TOL_MUTED),
     "dark": ("#161A22", "#C9CED8", "#4B5563", TOL_MUTED_DARK),
 }
-Path("figures").mkdir(exist_ok=True)
-
 def show(name, make, alt):
     """Draw a built-in ArviZ or PreliZ plot for both site themes and display it."""
     for theme, (bg, ink, axis, colours) in THEMES.items():
@@ -148,8 +190,7 @@ def show(name, make, alt):
                         t.remove()
             fig.savefig(f"figures/{name}-{theme}.png", dpi=144, bbox_inches="tight")
             plt.close("all")
-    display(HTML(f'<div class="az-fig"><img class="fig-light" src="figures/{name}-light.png" alt="{alt}">'
-                 f'<img class="fig-dark" src="figures/{name}-dark.png" alt="{alt}"></div>'))
+    show_pair(name, alt)
 
 raw = xr.Dataset({c: ("person", df[c].to_numpy().astype(float)) for c in ["weight", "height", "age"]})
 show("pair", lambda: az.plot_pair_focus(raw, focus_var="weight", var_names=["height", "age"], sample_dims="person"),
@@ -850,6 +891,6 @@ The data are also a cross-section: they compare different people, not the same p
 ```{python}
 import arviz_plots, preliz
 print(f"numpyro {numpyro.__version__}, jax {jax.__version__}, arviz {az.__version__}, arviz-plots {arviz_plots.__version__}, "
-      f"preliz {preliz.__version__}, polars {pl.__version__}, networkx {nx.__version__}, daft {daft.__version__}; "
+      f"preliz {preliz.__version__}, polars {pl.__version__}, graphviz {graphviz.__version__}, daft {daft.__version__}; "
       f"4 chains x 1000 warm-up + 1000 draws; seed {SEED}")
 ```
