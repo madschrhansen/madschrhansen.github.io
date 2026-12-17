@@ -103,7 +103,7 @@ div.csl-indent {
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-9a3858c2df4329f0ae725c3158754c63.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-eac7364016749c7ff864a11e7d5f0544.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-3aabb9e0babd0874f3c03660348ba68c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -348,7 +348,7 @@ window.Quarto = {
 <section id="the-data" class="level2">
 <h2 class="anchored" data-anchor-id="the-data">The data</h2>
 <p>The data are a partial census of the Dobe area !Kung San, collected through interviews by Nancy Howell in the late 1960s <span class="citation" data-cites="howell2010lifehistories">(<a href="#ref-howell2010lifehistories" role="doc-biblioref">Howell 2010</a>)</span> and made popular by <em>Statistical Rethinking</em> <span class="citation" data-cites="mcelreath2020rethinking">(<a href="#ref-mcelreath2020rethinking" role="doc-biblioref">McElreath 2020</a>)</span>. There are 544 people, with height in cm, weight in kg, age in years and an indicator for male.</p>
-<div id="93cd7fa5" class="cell" data-execution_count="1">
+<div id="8af5b35c" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> warnings</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>warnings.filterwarnings(<span class="st">"ignore"</span>, message<span class="op">=</span><span class="st">"PyMC not installed"</span>)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>warnings.filterwarnings(<span class="st">"ignore"</span>, category<span class="op">=</span><span class="pp">FutureWarning</span>)</span>
@@ -375,7 +375,7 @@ window.Quarto = {
 <li><strong>U → height</strong> and <strong>U → weight</strong>: nutrition, illness and workload in childhood affect both, and none of them is measured. U is drawn dashed.</li>
 <li><strong>No arrow between age and sex.</strong> If men and women had different survival, the age distributions of the sexes would differ. I’ll check this one against the data.</li>
 </ul>
-<div id="509c6a7b" class="cell" data-execution_count="2">
+<div id="92510fc7" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> graphviz</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> HTML, display</span>
@@ -393,7 +393,7 @@ window.Quarto = {
 <span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>unmeasured <span class="op">=</span> {<span class="st">"U"</span>}</span>
 <span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> causal_graph(bg, ink, fill):</span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    g <span class="op">=</span> graphviz.Digraph(engine<span class="op">=</span><span class="st">"neato"</span>, graph_attr<span class="op">=</span>{<span class="st">"bgcolor"</span>: bg, <span class="st">"dpi"</span>: <span class="st">"144"</span>, <span class="st">"pad"</span>: <span class="st">"0.25"</span>},</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    g <span class="op">=</span> graphviz.Digraph(engine<span class="op">=</span><span class="st">"neato"</span>, graph_attr<span class="op">=</span>{<span class="st">"bgcolor"</span>: bg, <span class="st">"dpi"</span>: <span class="st">"400"</span>, <span class="st">"pad"</span>: <span class="st">"0.25"</span>},</span>
 <span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>                         node_attr<span class="op">=</span>{<span class="st">"fontname"</span>: <span class="st">"Helvetica"</span>, <span class="st">"fontsize"</span>: <span class="st">"12"</span>, <span class="st">"fontcolor"</span>: ink, <span class="st">"color"</span>: ink,</span>
 <span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>                                    <span class="st">"width"</span>: <span class="st">"0.95"</span>, <span class="st">"height"</span>: <span class="st">"0.5"</span>, <span class="st">"penwidth"</span>: <span class="st">"1.2"</span>},</span>
 <span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>                         edge_attr<span class="op">=</span>{<span class="st">"color"</span>: ink, <span class="st">"arrowsize"</span>: <span class="st">"0.7"</span>, <span class="st">"penwidth"</span>: <span class="st">"1.2"</span>})</span>
@@ -416,7 +416,7 @@ window.Quarto = {
 <p>The causal graph, drawn with Graphviz. Measured variables are shaded; the unmeasured childhood conditions U are dashed.</p>
 </div>
 <p>Which variables do I need to adjust for? Height’s effect on weight is mixed up with three backdoor paths: through age, through sex and through U. The backdoor criterion says which sets of measured variables close them all. I check it on the graph above, and on the rival graph without U.</p>
-<div id="7699588d" class="cell" data-execution_count="3">
+<div id="031a35b0" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> descendants(edges, x):</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    out, todo <span class="op">=</span> <span class="bu">set</span>(), [x]</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> todo:</span>
@@ -468,7 +468,7 @@ adjust for A, S        with U: False  without U: True</code></pre>
 <p>With U in the graph, no set of measured variables identifies the effect: U opens a path from height to weight that I can’t close. So the whole analysis rests on an assumption I’ll state once and keep in view: <strong>childhood conditions don’t affect weight except through height</strong>, or not enough to matter. Under that assumption the rival graph applies, and adjusting for age and sex is exactly enough. If it’s wrong, the estimates below are biased, most likely upwards, since good childhood nutrition makes people both taller and heavier.</p>
 <p>One more thing the graph says: sex is a confounder, but it also has its own path to weight. The sex coefficient in a model that adjusts for height is therefore the direct effect of sex at a fixed height, not its total effect, which also runs through height. I’ll report it as that.</p>
 <p>The graph has one testable implication among measured variables: age and sex are independent.</p>
-<div id="37c0ef45" class="cell" data-execution_count="4">
+<div id="967ed99e" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>age, male <span class="op">=</span> df[<span class="st">"age"</span>].to_numpy(), df[<span class="st">"male"</span>].to_numpy()</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"median age: women </span><span class="sc">{</span>np<span class="sc">.</span>median(age[male <span class="op">==</span> <span class="dv">0</span>])<span class="sc">:.0f}</span><span class="ss">, men </span><span class="sc">{</span>np<span class="sc">.</span>median(age[male <span class="op">==</span> <span class="dv">1</span>])<span class="sc">:.0f}</span><span class="ss">; "</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"share 18 or older: women </span><span class="sc">{</span>np<span class="sc">.</span>mean(age[male <span class="op">==</span> <span class="dv">0</span>] <span class="op">&gt;=</span> <span class="dv">18</span>)<span class="sc">:.2f}</span><span class="ss">, men </span><span class="sc">{</span>np<span class="sc">.</span>mean(age[male <span class="op">==</span> <span class="dv">1</span>] <span class="op">&gt;=</span> <span class="dv">18</span>)<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -481,50 +481,51 @@ adjust for A, S        with U: False  without U: True</code></pre>
 <section id="a-first-look" class="level3">
 <h3 class="anchored" data-anchor-id="a-first-look">A first look</h3>
 <p>Every plot from here on is a built-in ArviZ or PreliZ plot in Paul Tol’s colour-blind-safe muted palette. The only thing I add is a small wrapper that draws each one twice, for the light and dark themes of this site. The causal graph above is the one exception: it’s drawn with Graphviz, and the model graphs below with daft, since neither library draws graphs.</p>
-<div id="066c9b70" class="cell" data-execution_count="5">
+<div id="62a2f76d" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib <span class="im">as</span> mpl</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> daft</span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> cycler <span class="im">import</span> cycler</span>
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> xarray <span class="im">as</span> xr</span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> arviz <span class="im">as</span> az</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> arviz_plots <span class="im">import</span> style</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>warnings.filterwarnings(<span class="st">"ignore"</span>, category<span class="op">=</span><span class="pp">RuntimeWarning</span>, module<span class="op">=</span><span class="st">"daft"</span>)</span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>TOL_MUTED <span class="op">=</span> [<span class="st">"#332288"</span>, <span class="st">"#CC6677"</span>, <span class="st">"#44AA99"</span>, <span class="st">"#DDCC77"</span>, <span class="st">"#88CCEE"</span>, <span class="st">"#882255"</span>, <span class="st">"#117733"</span>, <span class="st">"#999933"</span>, <span class="st">"#AA4499"</span>]</span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>TOL_MUTED_DARK <span class="op">=</span> [<span class="st">"#A9A0F0"</span>, <span class="st">"#E08A99"</span>, <span class="st">"#5CC5B2"</span>, <span class="st">"#DDCC77"</span>, <span class="st">"#88CCEE"</span>, <span class="st">"#D9739F"</span>, <span class="st">"#4FB36A"</span>, <span class="st">"#C2C25A"</span>, <span class="st">"#D27DC4"</span>]</span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>style.use(<span class="st">"arviz-variat"</span>)</span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>mpl.rcParams[<span class="st">"axes.prop_cycle"</span>] <span class="op">=</span> cycler(color<span class="op">=</span>TOL_MUTED)</span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>mpl.rcParams[<span class="st">"image.cmap"</span>] <span class="op">=</span> <span class="st">"cividis"</span></span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>THEMES <span class="op">=</span> {  <span class="co"># background, text, axis lines, palette</span></span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"light"</span>: (<span class="st">"#FFFFFF"</span>, <span class="st">"#374151"</span>, <span class="st">"#9CA3AF"</span>, TOL_MUTED),</span>
-<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"dark"</span>: (<span class="st">"#161A22"</span>, <span class="st">"#C9CED8"</span>, <span class="st">"#4B5563"</span>, TOL_MUTED_DARK),</span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> show(name, make, alt):</span>
-<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Draw a built-in ArviZ or PreliZ plot for both site themes and display it."""</span></span>
-<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> theme, (bg, ink, axis, colours) <span class="kw">in</span> THEMES.items():</span>
-<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>        rc <span class="op">=</span> {<span class="st">"axes.prop_cycle"</span>: cycler(color<span class="op">=</span>colours), <span class="st">"figure.facecolor"</span>: bg, <span class="st">"axes.facecolor"</span>: bg,</span>
-<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>              <span class="st">"savefig.facecolor"</span>: bg, <span class="st">"text.color"</span>: ink, <span class="st">"axes.labelcolor"</span>: ink, <span class="st">"axes.titlecolor"</span>: ink,</span>
-<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>              <span class="st">"xtick.color"</span>: ink, <span class="st">"ytick.color"</span>: ink, <span class="st">"axes.edgecolor"</span>: axis}</span>
-<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">with</span> mpl.rc_context(rc):</span>
-<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>            make()</span>
-<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>            fig <span class="op">=</span> plt.gcf()</span>
-<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>            w, h <span class="op">=</span> fig.get_size_inches()     <span class="co"># shrink wide figures so their text stays readable on the page</span></span>
-<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> w <span class="op">&gt;</span> <span class="dv">9</span>:</span>
-<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>                fig.set_size_inches(<span class="dv">9</span>, <span class="bu">max</span>(h <span class="op">*</span> <span class="dv">9</span> <span class="op">/</span> w, <span class="fl">3.0</span>))</span>
-<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> ax <span class="kw">in</span> fig.axes:              <span class="co"># ArviZ annotates some plots with test p-values; I don't report those</span></span>
-<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>                <span class="cf">for</span> t <span class="kw">in</span> <span class="bu">list</span>(ax.texts):</span>
-<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">if</span> t.get_text().startswith(<span class="st">"p="</span>):</span>
-<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>                        t.remove()</span>
-<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>            fig.savefig(<span class="ss">f"figures/</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">-</span><span class="sc">{</span>theme<span class="sc">}</span><span class="ss">.png"</span>, dpi<span class="op">=</span><span class="dv">144</span>, bbox_inches<span class="op">=</span><span class="st">"tight"</span>)</span>
-<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>            plt.close(<span class="st">"all"</span>)</span>
-<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>    show_pair(name, alt)</span>
-<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a>raw <span class="op">=</span> xr.Dataset({c: (<span class="st">"person"</span>, df[c].to_numpy().astype(<span class="bu">float</span>)) <span class="cf">for</span> c <span class="kw">in</span> [<span class="st">"weight"</span>, <span class="st">"height"</span>, <span class="st">"age"</span>]})</span>
-<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a>show(<span class="st">"pair"</span>, <span class="kw">lambda</span>: az.plot_pair_focus(raw, focus_var<span class="op">=</span><span class="st">"weight"</span>, var_names<span class="op">=</span>[<span class="st">"height"</span>, <span class="st">"age"</span>], sample_dims<span class="op">=</span><span class="st">"person"</span>),</span>
-<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>     <span class="st">"Weight against height and against age for all 544 people"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> arviz_base.labels <span class="im">import</span> NoVarLabeller</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> arviz_plots <span class="im">import</span> style</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>warnings.filterwarnings(<span class="st">"ignore"</span>, category<span class="op">=</span><span class="pp">RuntimeWarning</span>, module<span class="op">=</span><span class="st">"daft"</span>)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>TOL_MUTED <span class="op">=</span> [<span class="st">"#332288"</span>, <span class="st">"#CC6677"</span>, <span class="st">"#44AA99"</span>, <span class="st">"#DDCC77"</span>, <span class="st">"#88CCEE"</span>, <span class="st">"#882255"</span>, <span class="st">"#117733"</span>, <span class="st">"#999933"</span>, <span class="st">"#AA4499"</span>]</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>TOL_MUTED_DARK <span class="op">=</span> [<span class="st">"#A9A0F0"</span>, <span class="st">"#E08A99"</span>, <span class="st">"#5CC5B2"</span>, <span class="st">"#DDCC77"</span>, <span class="st">"#88CCEE"</span>, <span class="st">"#D9739F"</span>, <span class="st">"#4FB36A"</span>, <span class="st">"#C2C25A"</span>, <span class="st">"#D27DC4"</span>]</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>style.use(<span class="st">"arviz-variat"</span>)</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>mpl.rcParams[<span class="st">"axes.prop_cycle"</span>] <span class="op">=</span> cycler(color<span class="op">=</span>TOL_MUTED)</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>mpl.rcParams[<span class="st">"image.cmap"</span>] <span class="op">=</span> <span class="st">"cividis"</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>THEMES <span class="op">=</span> {  <span class="co"># background, text, axis lines, palette</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"light"</span>: (<span class="st">"#FFFFFF"</span>, <span class="st">"#374151"</span>, <span class="st">"#9CA3AF"</span>, TOL_MUTED),</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"dark"</span>: (<span class="st">"#161A22"</span>, <span class="st">"#C9CED8"</span>, <span class="st">"#4B5563"</span>, TOL_MUTED_DARK),</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> show(name, make, alt):</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Draw a built-in ArviZ or PreliZ plot for both site themes and display it."""</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> theme, (bg, ink, axis, colours) <span class="kw">in</span> THEMES.items():</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>        rc <span class="op">=</span> {<span class="st">"axes.prop_cycle"</span>: cycler(color<span class="op">=</span>colours), <span class="st">"figure.facecolor"</span>: bg, <span class="st">"axes.facecolor"</span>: bg,</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>              <span class="st">"savefig.facecolor"</span>: bg, <span class="st">"text.color"</span>: ink, <span class="st">"axes.labelcolor"</span>: ink, <span class="st">"axes.titlecolor"</span>: ink,</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>              <span class="st">"xtick.color"</span>: ink, <span class="st">"ytick.color"</span>: ink, <span class="st">"axes.edgecolor"</span>: axis}</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>        <span class="cf">with</span> mpl.rc_context(rc):</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>            make()</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>            fig <span class="op">=</span> plt.gcf()</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>            w, h <span class="op">=</span> fig.get_size_inches()     <span class="co"># shrink wide figures so their text stays readable on the page</span></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> w <span class="op">&gt;</span> <span class="dv">9</span>:</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>                fig.set_size_inches(<span class="dv">9</span>, <span class="bu">max</span>(h <span class="op">*</span> <span class="dv">9</span> <span class="op">/</span> w, <span class="fl">3.0</span>))</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> ax <span class="kw">in</span> fig.axes:              <span class="co"># ArviZ annotates some plots with test p-values; I don't report those</span></span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>                <span class="cf">for</span> t <span class="kw">in</span> <span class="bu">list</span>(ax.texts):</span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">if</span> t.get_text().startswith(<span class="st">"p="</span>):</span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>                        t.remove()</span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>            fig.savefig(<span class="ss">f"figures/</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">-</span><span class="sc">{</span>theme<span class="sc">}</span><span class="ss">.png"</span>, dpi<span class="op">=</span><span class="dv">144</span>, bbox_inches<span class="op">=</span><span class="st">"tight"</span>)</span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>            plt.close(<span class="st">"all"</span>)</span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>    show_pair(name, alt)</span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a>raw <span class="op">=</span> xr.Dataset({c: (<span class="st">"person"</span>, df[c].to_numpy().astype(<span class="bu">float</span>)) <span class="cf">for</span> c <span class="kw">in</span> [<span class="st">"weight"</span>, <span class="st">"height"</span>, <span class="st">"age"</span>]})</span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>show(<span class="st">"pair"</span>, <span class="kw">lambda</span>: az.plot_pair_focus(raw, focus_var<span class="op">=</span><span class="st">"weight"</span>, var_names<span class="op">=</span>[<span class="st">"height"</span>, <span class="st">"age"</span>], sample_dims<span class="op">=</span><span class="st">"person"</span>),</span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>     <span class="st">"Weight against height and against age for all 544 people"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div class="az-fig"><img class="fig-light" src="figures/pair-light.png" alt="Weight against height and against age for all 544 people"><img class="fig-dark" src="figures/pair-dark.png" alt="Weight against height and against age for all 544 people"></div>
 </div>
@@ -544,7 +545,7 @@ adjust for A, S        with U: False  without U: True</code></pre>
 <li><strong>Spread.</strong> Adults of the same height, sex and age differ in weight by a few kilograms, rarely by more than 15. I’ll put 95% of the residual standard deviation below 15 kg.</li>
 </ul>
 <p>PreliZ <span class="citation" data-cites="icazatti2023preliz">(<a href="#ref-icazatti2023preliz" role="doc-biblioref">Icazatti et al. 2023</a>)</span> turns each of these statements into the maximum-entropy distribution that satisfies it, so the priors carry exactly the information I stated and nothing more.</p>
-<div id="d001e00c" class="cell" data-execution_count="6">
+<div id="a55d4e3f" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> preliz <span class="im">as</span> pz</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> elicit(name, statements, alt):</span>
@@ -653,7 +654,7 @@ p(\mathbf w, \alpha, \beta, \sigma) = \prod_{s}\mathrm{Normal}(\alpha_s \mid 55,
 </tbody>
 </table>
 <p>The model graph below shows the same model. Unlike the causal graph, its nodes are parameters and data: open circles are parameters, the shaded circle is observed, small dots are fixed covariates, and the square is the deterministic linear predictor. The plates repeat over people and over the two sexes.</p>
-<div id="fe25ed42" class="cell dag" data-execution_count="7">
+<div id="873dec9d" class="cell dag" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> draw_model(age<span class="op">=</span><span class="va">False</span>, h_label<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="vs">h_i</span><span class="dv">$</span><span class="vs">"</span>):</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    pgm <span class="op">=</span> daft.PGM(dpi<span class="op">=</span><span class="dv">150</span>)</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    pgm.add_node(<span class="st">"alpha"</span>, <span class="vs">r"</span><span class="dv">$</span><span class="ch">\a</span><span class="vs">lpha_s</span><span class="dv">$</span><span class="vs">"</span>, <span class="fl">0.9</span>, <span class="fl">3.1</span>)</span>
@@ -689,7 +690,7 @@ p(\mathbf w, \alpha, \beta, \sigma) = \prod_{s}\mathrm{Normal}(\alpha_s \mid 55,
 <section id="the-model-in-numpyro" class="level3">
 <h3 class="anchored" data-anchor-id="the-model-in-numpyro">The model in NumPyro</h3>
 <p>The model is written so that it simulates weights when <code>weight=None</code>, which is what the prior predictive check and the simulated-data fit need. The helpers below fit a model with four chains, collect prior, posterior and posterior predictive draws into one ArviZ <code>DataTree</code>, and print the numeric diagnostics in one line.</p>
-<div id="e631df0f" class="cell" data-execution_count="8">
+<div id="8576fd11" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpyro</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>numpyro.set_host_device_count(<span class="dv">4</span>)</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> jax</span>
@@ -700,57 +701,59 @@ p(\mathbf w, \alpha, \beta, \sigma) = \prod_{s}\mathrm{Normal}(\alpha_s \mid 55,
 <span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>SEED <span class="op">=</span> <span class="dv">2026</span></span>
 <span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> line(x, sex, Z<span class="op">=</span><span class="va">None</span>, weight<span class="op">=</span><span class="va">None</span>, g<span class="op">=</span><span class="fl">2.0</span>):</span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    alpha <span class="op">=</span> numpyro.sample(<span class="st">"alpha"</span>, dist.Normal(<span class="fl">55.0</span>, <span class="fl">10.0</span>).expand([<span class="dv">2</span>]))</span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    beta <span class="op">=</span> numpyro.sample(<span class="st">"beta"</span>, dist.LogNormal(<span class="op">-</span><span class="fl">0.3</span>, <span class="fl">0.6</span>))</span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    sigma <span class="op">=</span> numpyro.sample(<span class="st">"sigma"</span>, dist.HalfNormal(<span class="fl">7.5</span>))</span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    mu <span class="op">=</span> alpha[sex] <span class="op">+</span> beta <span class="op">*</span> x</span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> Z <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:                                  <span class="co"># age terms, used from attempt 2 on</span></span>
-<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>        gamma <span class="op">=</span> numpyro.sample(<span class="st">"gamma"</span>, dist.Normal(<span class="fl">0.0</span>, g).expand([Z.shape[<span class="dv">1</span>]]))</span>
-<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>        mu <span class="op">=</span> mu <span class="op">+</span> Z <span class="op">@</span> gamma</span>
-<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>    mu <span class="op">=</span> numpyro.deterministic(<span class="st">"mu"</span>, mu)</span>
-<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> numpyro.plate(<span class="st">"person"</span>, x.shape[<span class="dv">0</span>]):</span>
-<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>        numpyro.sample(<span class="st">"weight"</span>, dist.Normal(mu, sigma), obs<span class="op">=</span>weight)</span>
-<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fit(model, seed, height, <span class="op">**</span>data):</span>
-<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>    mcmc <span class="op">=</span> MCMC(NUTS(model), num_warmup<span class="op">=</span><span class="dv">1000</span>, num_samples<span class="op">=</span><span class="dv">1000</span>, num_chains<span class="op">=</span><span class="dv">4</span>, progress_bar<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>    mcmc.run(jax.random.PRNGKey(seed), extra_fields<span class="op">=</span>(<span class="st">"diverging"</span>, <span class="st">"energy"</span>), <span class="op">**</span>data)</span>
-<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>    args <span class="op">=</span> {k: v <span class="cf">for</span> k, v <span class="kw">in</span> data.items() <span class="cf">if</span> k <span class="op">!=</span> <span class="st">"weight"</span>}</span>
-<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>    prior <span class="op">=</span> Predictive(model, num_samples<span class="op">=</span><span class="dv">1000</span>)(jax.random.PRNGKey(seed <span class="op">+</span> <span class="dv">100</span>), <span class="op">**</span>args)</span>
-<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>    ppc <span class="op">=</span> Predictive(model, mcmc.get_samples())(jax.random.PRNGKey(seed <span class="op">+</span> <span class="dv">200</span>), <span class="op">**</span>args)</span>
-<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>    dt <span class="op">=</span> az.from_numpyro(</span>
-<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>        mcmc,</span>
-<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>        prior<span class="op">=</span>{k: np.asarray(v)[<span class="va">None</span>] <span class="cf">for</span> k, v <span class="kw">in</span> prior.items()},   <span class="co"># "weight" becomes the prior predictive</span></span>
-<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>        posterior_predictive<span class="op">=</span>{<span class="st">"weight"</span>: np.asarray(ppc[<span class="st">"weight"</span>]).reshape(<span class="dv">4</span>, <span class="dv">1000</span>, <span class="op">-</span><span class="dv">1</span>)},</span>
-<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>        constant_data<span class="op">=</span>{<span class="st">"height"</span>: height},</span>
-<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>        coords<span class="op">=</span>{<span class="st">"sex"</span>: [<span class="st">"women"</span>, <span class="st">"men"</span>]},</span>
-<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>        dims<span class="op">=</span>{<span class="st">"weight"</span>: [<span class="st">"person"</span>], <span class="st">"mu"</span>: [<span class="st">"person"</span>], <span class="st">"height"</span>: [<span class="st">"person"</span>], <span class="st">"alpha"</span>: [<span class="st">"sex"</span>]},</span>
-<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a>        log_likelihood<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> mcmc, dt</span>
-<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ebfmi(mcmc):</span>
-<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a>    e <span class="op">=</span> np.asarray(mcmc.get_extra_fields(group_by_chain<span class="op">=</span><span class="va">True</span>)[<span class="st">"energy"</span>])</span>
-<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.mean(np.diff(e, axis<span class="op">=</span><span class="dv">1</span>) <span class="op">**</span> <span class="dv">2</span>, axis<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> np.var(e, axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-43"><a href="#cb12-43" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> diagnostics(mcmc, dt, names):</span>
-<span id="cb12-44"><a href="#cb12-44" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> az.summary(dt, var_names<span class="op">=</span>names)</span>
-<span id="cb12-45"><a href="#cb12-45" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"max R-hat </span><span class="sc">{</span>s[<span class="st">'r_hat'</span>]<span class="sc">.</span>astype(<span class="bu">float</span>)<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.3f}</span><span class="ss">, min bulk ESS </span><span class="sc">{</span>s[<span class="st">'ess_bulk'</span>]<span class="sc">.</span>astype(<span class="bu">float</span>)<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:.0f}</span><span class="ss">, "</span></span>
-<span id="cb12-46"><a href="#cb12-46" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"min tail ESS </span><span class="sc">{</span>s[<span class="st">'ess_tail'</span>]<span class="sc">.</span>astype(<span class="bu">float</span>)<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:.0f}</span><span class="ss">, "</span></span>
-<span id="cb12-47"><a href="#cb12-47" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"divergences </span><span class="sc">{</span><span class="bu">int</span>(mcmc.get_extra_fields()[<span class="st">'diverging'</span>].<span class="bu">sum</span>())<span class="sc">}</span><span class="ss">, min E-BFMI </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">min</span>(ebfmi(mcmc))<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
-<span id="cb12-48"><a href="#cb12-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-49"><a href="#cb12-49" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> diagnostic_plots(name, dt, names):</span>
-<span id="cb12-50"><a href="#cb12-50" aria-hidden="true" tabindex="-1"></a>    show(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">-rank"</span>, <span class="kw">lambda</span>: az.plot_rank(dt, var_names<span class="op">=</span>names, method<span class="op">=</span><span class="st">"envelope"</span>),</span>
-<span id="cb12-51"><a href="#cb12-51" aria-hidden="true" tabindex="-1"></a>         <span class="st">"Rank plots per chain with 95</span><span class="sc">% e</span><span class="st">nvelopes"</span>)</span>
-<span id="cb12-52"><a href="#cb12-52" aria-hidden="true" tabindex="-1"></a>    show(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">-conv"</span>, <span class="kw">lambda</span>: az.plot_convergence_dist(dt, var_names<span class="op">=</span>names),</span>
-<span id="cb12-53"><a href="#cb12-53" aria-hidden="true" tabindex="-1"></a>         <span class="st">"Distribution of R-hat, bulk ESS and tail ESS"</span>)</span>
-<span id="cb12-54"><a href="#cb12-54" aria-hidden="true" tabindex="-1"></a>    show(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">-energy"</span>, <span class="kw">lambda</span>: az.plot_energy(dt), <span class="st">"Energy plot and E-BFMI per chain"</span>)</span>
-<span id="cb12-55"><a href="#cb12-55" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-56"><a href="#cb12-56" aria-hidden="true" tabindex="-1"></a>adults <span class="op">=</span> df.<span class="bu">filter</span>(pl.col(<span class="st">"adult"</span>))</span>
-<span id="cb12-57"><a href="#cb12-57" aria-hidden="true" tabindex="-1"></a>h_ad, w_ad <span class="op">=</span> adults[<span class="st">"height"</span>].to_numpy(), adults[<span class="st">"weight"</span>].to_numpy()</span>
-<span id="cb12-58"><a href="#cb12-58" aria-hidden="true" tabindex="-1"></a>s_ad, a_ad <span class="op">=</span> adults[<span class="st">"male"</span>].to_numpy(), adults[<span class="st">"age"</span>].to_numpy()</span>
-<span id="cb12-59"><a href="#cb12-59" aria-hidden="true" tabindex="-1"></a>h_bar <span class="op">=</span> h_ad.mean()</span>
-<span id="cb12-60"><a href="#cb12-60" aria-hidden="true" tabindex="-1"></a>x_ad <span class="op">=</span> h_ad <span class="op">-</span> h_bar</span>
-<span id="cb12-61"><a href="#cb12-61" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(adults)<span class="sc">}</span><span class="ss"> adults, average height </span><span class="sc">{</span>h_bar<span class="sc">:.1f}</span><span class="ss"> cm"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> numpyro.plate(<span class="st">"sex"</span>, <span class="dv">2</span>):</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>        alpha <span class="op">=</span> numpyro.sample(<span class="st">"alpha"</span>, dist.Normal(<span class="fl">55.0</span>, <span class="fl">10.0</span>))</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    beta <span class="op">=</span> numpyro.sample(<span class="st">"beta"</span>, dist.LogNormal(<span class="op">-</span><span class="fl">0.3</span>, <span class="fl">0.6</span>))</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    sigma <span class="op">=</span> numpyro.sample(<span class="st">"sigma"</span>, dist.HalfNormal(<span class="fl">7.5</span>))</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    eta <span class="op">=</span> alpha[sex] <span class="op">+</span> beta <span class="op">*</span> x</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> Z <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:                                  <span class="co"># age terms, used from attempt 2 on</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">with</span> numpyro.plate(<span class="st">"age_term"</span>, Z.shape[<span class="dv">1</span>]):</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>            gamma <span class="op">=</span> numpyro.sample(<span class="st">"gamma"</span>, dist.Normal(<span class="fl">0.0</span>, g))</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>        eta <span class="op">=</span> eta <span class="op">+</span> Z <span class="op">@</span> gamma</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> numpyro.plate(<span class="st">"person"</span>, x.shape[<span class="dv">0</span>]):</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>        mu <span class="op">=</span> numpyro.deterministic(<span class="st">"mu"</span>, eta)</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>        numpyro.sample(<span class="st">"weight"</span>, dist.Normal(mu, sigma), obs<span class="op">=</span>weight)</span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fit(model, seed, height, <span class="op">**</span>data):</span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>    mcmc <span class="op">=</span> MCMC(NUTS(model), num_warmup<span class="op">=</span><span class="dv">1000</span>, num_samples<span class="op">=</span><span class="dv">1000</span>, num_chains<span class="op">=</span><span class="dv">4</span>, progress_bar<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>    mcmc.run(jax.random.PRNGKey(seed), extra_fields<span class="op">=</span>(<span class="st">"diverging"</span>, <span class="st">"energy"</span>), <span class="op">**</span>data)</span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>    args <span class="op">=</span> {k: v <span class="cf">for</span> k, v <span class="kw">in</span> data.items() <span class="cf">if</span> k <span class="op">!=</span> <span class="st">"weight"</span>}</span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>    prior <span class="op">=</span> Predictive(model, num_samples<span class="op">=</span><span class="dv">1000</span>)(jax.random.PRNGKey(seed <span class="op">+</span> <span class="dv">100</span>), <span class="op">**</span>args)</span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>    ppc <span class="op">=</span> Predictive(model, mcmc.get_samples())(jax.random.PRNGKey(seed <span class="op">+</span> <span class="dv">200</span>), <span class="op">**</span>args)</span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>    dt <span class="op">=</span> az.from_numpyro(</span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>        mcmc,</span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>        prior<span class="op">=</span>{k: np.asarray(v)[<span class="va">None</span>] <span class="cf">for</span> k, v <span class="kw">in</span> prior.items()},   <span class="co"># "weight" becomes the prior predictive</span></span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>        posterior_predictive<span class="op">=</span>{<span class="st">"weight"</span>: np.asarray(ppc[<span class="st">"weight"</span>]).reshape(<span class="dv">4</span>, <span class="dv">1000</span>, <span class="op">-</span><span class="dv">1</span>)},</span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>        constant_data<span class="op">=</span>{<span class="st">"height"</span>: height},</span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a>        coords<span class="op">=</span>{<span class="st">"sex"</span>: [<span class="st">"women"</span>, <span class="st">"men"</span>]},</span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>        dims<span class="op">=</span>{<span class="st">"weight"</span>: [<span class="st">"person"</span>], <span class="st">"mu"</span>: [<span class="st">"person"</span>], <span class="st">"height"</span>: [<span class="st">"person"</span>], <span class="st">"alpha"</span>: [<span class="st">"sex"</span>]},</span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>        log_likelihood<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> mcmc, dt</span>
+<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ebfmi(mcmc):</span>
+<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a>    e <span class="op">=</span> np.asarray(mcmc.get_extra_fields(group_by_chain<span class="op">=</span><span class="va">True</span>)[<span class="st">"energy"</span>])</span>
+<span id="cb12-43"><a href="#cb12-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.mean(np.diff(e, axis<span class="op">=</span><span class="dv">1</span>) <span class="op">**</span> <span class="dv">2</span>, axis<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> np.var(e, axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb12-44"><a href="#cb12-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-45"><a href="#cb12-45" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> diagnostics(mcmc, dt, names):</span>
+<span id="cb12-46"><a href="#cb12-46" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> az.summary(dt, var_names<span class="op">=</span>names)</span>
+<span id="cb12-47"><a href="#cb12-47" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"max R-hat </span><span class="sc">{</span>s[<span class="st">'r_hat'</span>]<span class="sc">.</span>astype(<span class="bu">float</span>)<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.3f}</span><span class="ss">, min bulk ESS </span><span class="sc">{</span>s[<span class="st">'ess_bulk'</span>]<span class="sc">.</span>astype(<span class="bu">float</span>)<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:.0f}</span><span class="ss">, "</span></span>
+<span id="cb12-48"><a href="#cb12-48" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"min tail ESS </span><span class="sc">{</span>s[<span class="st">'ess_tail'</span>]<span class="sc">.</span>astype(<span class="bu">float</span>)<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:.0f}</span><span class="ss">, "</span></span>
+<span id="cb12-49"><a href="#cb12-49" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"divergences </span><span class="sc">{</span><span class="bu">int</span>(mcmc.get_extra_fields()[<span class="st">'diverging'</span>].<span class="bu">sum</span>())<span class="sc">}</span><span class="ss">, min E-BFMI </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">min</span>(ebfmi(mcmc))<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb12-50"><a href="#cb12-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-51"><a href="#cb12-51" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> diagnostic_plots(name, dt, names):</span>
+<span id="cb12-52"><a href="#cb12-52" aria-hidden="true" tabindex="-1"></a>    show(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">-rank"</span>, <span class="kw">lambda</span>: az.plot_rank(dt, var_names<span class="op">=</span>names, method<span class="op">=</span><span class="st">"envelope"</span>),</span>
+<span id="cb12-53"><a href="#cb12-53" aria-hidden="true" tabindex="-1"></a>         <span class="st">"Rank plots per chain with 95</span><span class="sc">% e</span><span class="st">nvelopes"</span>)</span>
+<span id="cb12-54"><a href="#cb12-54" aria-hidden="true" tabindex="-1"></a>    show(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">-conv"</span>, <span class="kw">lambda</span>: az.plot_convergence_dist(dt, var_names<span class="op">=</span>names),</span>
+<span id="cb12-55"><a href="#cb12-55" aria-hidden="true" tabindex="-1"></a>         <span class="st">"Distribution of R-hat, bulk ESS and tail ESS"</span>)</span>
+<span id="cb12-56"><a href="#cb12-56" aria-hidden="true" tabindex="-1"></a>    show(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">-energy"</span>, <span class="kw">lambda</span>: az.plot_energy(dt), <span class="st">"Energy plot and E-BFMI per chain"</span>)</span>
+<span id="cb12-57"><a href="#cb12-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-58"><a href="#cb12-58" aria-hidden="true" tabindex="-1"></a>adults <span class="op">=</span> df.<span class="bu">filter</span>(pl.col(<span class="st">"adult"</span>))</span>
+<span id="cb12-59"><a href="#cb12-59" aria-hidden="true" tabindex="-1"></a>h_ad, w_ad <span class="op">=</span> adults[<span class="st">"height"</span>].to_numpy(), adults[<span class="st">"weight"</span>].to_numpy()</span>
+<span id="cb12-60"><a href="#cb12-60" aria-hidden="true" tabindex="-1"></a>s_ad, a_ad <span class="op">=</span> adults[<span class="st">"male"</span>].to_numpy(), adults[<span class="st">"age"</span>].to_numpy()</span>
+<span id="cb12-61"><a href="#cb12-61" aria-hidden="true" tabindex="-1"></a>h_bar <span class="op">=</span> h_ad.mean()</span>
+<span id="cb12-62"><a href="#cb12-62" aria-hidden="true" tabindex="-1"></a>x_ad <span class="op">=</span> h_ad <span class="op">-</span> h_bar</span>
+<span id="cb12-63"><a href="#cb12-63" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(adults)<span class="sc">}</span><span class="ss"> adults, average height </span><span class="sc">{</span>h_bar<span class="sc">:.1f}</span><span class="ss"> cm"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>352 adults, average height 154.6 cm</code></pre>
 </div>
@@ -758,41 +761,60 @@ p(\mathbf w, \alpha, \beta, \sigma) = \prod_{s}\mathrm{Normal}(\alpha_s \mid 55,
 </section>
 <section id="prior-predictive-check" class="level3">
 <h3 class="anchored" data-anchor-id="prior-predictive-check">Prior predictive check</h3>
-<p>What do these priors claim before they see a single weight? I simulate weights from the prior across the observed range of adult heights and plot the 50% and 95% bands. As references, the dashed lines mark 25 kg, lighter than almost any healthy adult, and 150 kg, far heavier than anyone in a foraging population. The observed weights stay out of this plot: the references come from what I know, not from the data.</p>
-<div id="bf0708f0" class="cell" data-execution_count="9">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> prior_check(name, model, height, refs, alt, <span class="op">**</span>args):</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    draws <span class="op">=</span> Predictive(model, num_samples<span class="op">=</span><span class="dv">1000</span>)(jax.random.PRNGKey(SEED), <span class="op">**</span>args)</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    dt <span class="op">=</span> az.from_dict({</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>        <span class="st">"prior_predictive"</span>: {<span class="st">"weight"</span>: np.asarray(draws[<span class="st">"weight"</span>])[<span class="va">None</span>]},</span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>        <span class="st">"observed_data"</span>: {<span class="st">"weight"</span>: np.zeros(<span class="bu">len</span>(height))},          <span class="co"># required by plot_lm, never drawn</span></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">"constant_data"</span>: {<span class="st">"height"</span>: height},</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    }, dims<span class="op">=</span>{<span class="st">"weight"</span>: [<span class="st">"person"</span>], <span class="st">"height"</span>: [<span class="st">"person"</span>]})</span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> make():</span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>        pc <span class="op">=</span> az.plot_lm(dt, x<span class="op">=</span><span class="st">"height"</span>, y<span class="op">=</span><span class="st">"weight"</span>, group<span class="op">=</span><span class="st">"prior_predictive"</span>, ci_kind<span class="op">=</span><span class="st">"eti"</span>, ci_prob<span class="op">=</span>(<span class="fl">0.5</span>, <span class="fl">0.95</span>),</span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>                        visuals<span class="op">=</span>{<span class="st">"observed_scatter"</span>: <span class="va">False</span>})</span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>        az.add_lines(pc, refs, orientation<span class="op">=</span><span class="st">"horizontal"</span>)</span>
-<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    show(name, make, alt)</span>
-<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.asarray(draws[<span class="st">"weight"</span>])</span>
-<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>pw <span class="op">=</span> prior_check(<span class="st">"prior-pred-1"</span>, line, h_ad, [<span class="dv">25</span>, <span class="dv">150</span>], <span class="st">"Prior predictive bands of adult weight across height"</span>,</span>
-<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>                 x<span class="op">=</span>x_ad, sex<span class="op">=</span>s_ad)</span>
-<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"share of simulated adult weights below 25 kg: </span><span class="sc">{</span>np<span class="sc">.</span>mean(pw <span class="op">&lt;</span> <span class="dv">25</span>)<span class="sc">:.2%}</span><span class="ss">, above 150 kg: </span><span class="sc">{</span>np<span class="sc">.</span>mean(pw <span class="op">&gt;</span> <span class="dv">150</span>)<span class="sc">:.2%}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>What do these priors claim before they see a single weight? I look at it two ways, and in both each line is one draw from the prior, one joint choice of all the parameters. Bands would average those lines away, and an implausible shape in a single line is exactly what this check is for. The first plot shows the distribution of simulated weights for 50 prior draws. The second shows the expected weight over an evenly spaced grid of heights, for 50 prior draws, holding sex at women and age at 40. As references, the dashed lines mark 25 kg, lighter than almost any healthy adult, and 150 kg, far heavier than anyone in a foraging population. The observed weights stay out of this plot: the references come from what I know, not from the data.</p>
+<div id="ddadf52c" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> prior_check(name, model, refs, alt, grid, grid_args, expected<span class="op">=</span><span class="kw">lambda</span> d: d[<span class="st">"mu"</span>], <span class="op">**</span>args):</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Prior predictive check, one line per prior draw: outcome distribution, then expected outcome over a grid."""</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    draws <span class="op">=</span> Predictive(model, num_samples<span class="op">=</span><span class="dv">1000</span>)(jax.random.PRNGKey(SEED), <span class="op">**</span>args)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    dt <span class="op">=</span> az.from_dict({<span class="st">"prior_predictive"</span>: {<span class="st">"weight"</span>: np.asarray(draws[<span class="st">"weight"</span>])[<span class="va">None</span>]}},</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>                      dims<span class="op">=</span>{<span class="st">"weight"</span>: [<span class="st">"person"</span>]})</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> dist_plot():</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>        pc <span class="op">=</span> az.plot_ppc_dist(dt, group<span class="op">=</span><span class="st">"prior_predictive"</span>, kind<span class="op">=</span><span class="st">"ecdf"</span>, num_samples<span class="op">=</span><span class="dv">50</span>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>        az.add_lines(pc, refs)</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    show(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">-dist"</span>, dist_plot, <span class="ss">f"</span><span class="sc">{</span>alt<span class="sc">}</span><span class="ss">: distribution of simulated weights, one line per prior draw"</span>)</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    curve_draws <span class="op">=</span> Predictive(model, num_samples<span class="op">=</span><span class="dv">50</span>)(jax.random.PRNGKey(SEED <span class="op">+</span> <span class="dv">50</span>), <span class="op">**</span>grid_args)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    curves <span class="op">=</span> az.from_dict({<span class="st">"prior"</span>: {<span class="st">"weight"</span>: np.asarray(expected(curve_draws))[<span class="va">None</span>]}},   <span class="co"># add a chain dimension</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>                          coords<span class="op">=</span>{<span class="st">"height"</span>: grid}, dims<span class="op">=</span>{<span class="st">"weight"</span>: [<span class="st">"height"</span>]})</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> curve_plot():</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>        pc <span class="op">=</span> az.plot_parallel(curves, group<span class="op">=</span><span class="st">"prior"</span>, var_names<span class="op">=</span>[<span class="st">"weight"</span>], labeller<span class="op">=</span>NoVarLabeller(),</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>                              visuals<span class="op">=</span>{<span class="st">"line"</span>: {<span class="st">"alpha"</span>: <span class="fl">0.4</span>}}, figure_kwargs<span class="op">=</span>{<span class="st">"figsize"</span>: (<span class="dv">9</span>, <span class="dv">4</span>)})</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>        az.add_lines(pc, refs, orientation<span class="op">=</span><span class="st">"horizontal"</span>)</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>    show(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">-curves"</span>, curve_plot, <span class="ss">f"</span><span class="sc">{</span>alt<span class="sc">}</span><span class="ss">: expected weight over a height grid, one line per prior draw"</span>)</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.asarray(draws[<span class="st">"weight"</span>])</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> grid_args(grid, centre, n_age<span class="op">=</span><span class="dv">0</span>):</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Model arguments for the height grid, with sex at women and age at 40 (every age term zero)."""</span></span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>    args <span class="op">=</span> {<span class="st">"x"</span>: centre(grid), <span class="st">"sex"</span>: np.zeros(<span class="bu">len</span>(grid), dtype<span class="op">=</span><span class="bu">int</span>)}</span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> n_age:</span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>        args[<span class="st">"Z"</span>] <span class="op">=</span> np.zeros((<span class="bu">len</span>(grid), n_age))</span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> args</span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a>grid_ad <span class="op">=</span> np.arange(<span class="dv">135</span>, <span class="dv">181</span>, <span class="dv">3</span>)               <span class="co"># evenly spaced, 3 cm apart</span></span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a>pw <span class="op">=</span> prior_check(<span class="st">"prior-pred-1"</span>, line, [<span class="dv">25</span>, <span class="dv">150</span>], <span class="st">"Prior predictive check for adults"</span>, grid_ad,</span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>                 grid_args(grid_ad, <span class="kw">lambda</span> h: h <span class="op">-</span> h_bar), x<span class="op">=</span>x_ad, sex<span class="op">=</span>s_ad)</span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"share of simulated adult weights below 25 kg: </span><span class="sc">{</span>np<span class="sc">.</span>mean(pw <span class="op">&lt;</span> <span class="dv">25</span>)<span class="sc">:.2%}</span><span class="ss">, above 150 kg: </span><span class="sc">{</span>np<span class="sc">.</span>mean(pw <span class="op">&gt;</span> <span class="dv">150</span>)<span class="sc">:.2%}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
-<div class="az-fig"><img class="fig-light" src="figures/prior-pred-1-light.png" alt="Prior predictive bands of adult weight across height"><img class="fig-dark" src="figures/prior-pred-1-dark.png" alt="Prior predictive bands of adult weight across height"></div>
+<div class="az-fig"><img class="fig-light" src="figures/prior-pred-1-dist-light.png" alt="Prior predictive check for adults: distribution of simulated weights, one line per prior draw"><img class="fig-dark" src="figures/prior-pred-1-dist-dark.png" alt="Prior predictive check for adults: distribution of simulated weights, one line per prior draw"></div>
+</div>
+<div class="cell-output cell-output-display">
+<div class="az-fig"><img class="fig-light" src="figures/prior-pred-1-curves-light.png" alt="Prior predictive check for adults: expected weight over a height grid, one line per prior draw"><img class="fig-dark" src="figures/prior-pred-1-curves-dark.png" alt="Prior predictive check for adults: expected weight over a height grid, one line per prior draw"></div>
 </div>
 <div class="cell-output cell-output-stdout">
 <pre><code>share of simulated adult weights below 25 kg: 2.54%, above 150 kg: 0.00%</code></pre>
 </div>
 </div>
 <div class="plot-caption">
-<p>Prior predictive check for adults: 50% and 95% bands of simulated weight across the observed adult heights, with reference lines at 25 kg and 150 kg.</p>
+<p>Prior predictive check for adults: the distribution (ECDF) of simulated adult weights, one line per prior draw, with reference lines at 25 kg and 150 kg.</p>
 </div>
-<p>The bands rise with height and stay between the references. A small share of simulated adults falls below 25 kg, none come near 150 kg. The prior rules out the impossible without pretending to know the answer.</p>
+<div class="plot-caption">
+<p>Expected weight of a 40-year-old woman over an evenly spaced grid of heights from 135 to 180 cm (on the horizontal axis), one line per prior draw, with the same reference lines.</p>
+</div>
+<p>Every line rises with height, some steeply and some barely, and the curves stay between the references. A small share of simulated adults falls below 25 kg, none come near 150 kg. The prior rules out the impossible without pretending to know the answer.</p>
 </section>
 <section id="fitting-simulated-data-first" class="level3">
 <h3 class="anchored" data-anchor-id="fitting-simulated-data-first">Fitting simulated data first</h3>
 <p>Before the real data, I check that the model can recover parameters it generated itself. I fix one set of plausible values, simulate a data set of the same size from it, and fit. The rank plots come first, because even a fit to simulated data has to pass its diagnostics.</p>
-<div id="a7b7cfba" class="cell" data-execution_count="10">
+<div id="49792a26" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>true <span class="op">=</span> {<span class="st">"alpha"</span>: np.array([<span class="fl">44.0</span>, <span class="fl">46.0</span>]), <span class="st">"beta"</span>: <span class="fl">0.6</span>, <span class="st">"sigma"</span>: <span class="fl">4.0</span>}</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> Predictive(line, params<span class="op">=</span>true, num_samples<span class="op">=</span><span class="dv">1</span>)(jax.random.PRNGKey(SEED <span class="op">+</span> <span class="dv">1</span>), x<span class="op">=</span>x_ad, sex<span class="op">=</span>s_ad)[<span class="st">"weight"</span>][<span class="dv">0</span>]</span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>fit_sim, dt_sim <span class="op">=</span> fit(line, SEED <span class="op">+</span> <span class="dv">2</span>, h_ad, x<span class="op">=</span>x_ad, sex<span class="op">=</span>s_ad, weight<span class="op">=</span>np.asarray(sim))</span>
@@ -809,7 +831,7 @@ p(\mathbf w, \alpha, \beta, \sigma) = \prod_{s}\mathrm{Normal}(\alpha_s \mid 55,
 <div class="plot-caption">
 <p>Rank plots for the fit to simulated data. Each line is one chain; all four stay inside the grey envelope for every parameter.</p>
 </div>
-<div id="4d902197" class="cell" data-execution_count="11">
+<div id="2edce552" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> recovery():</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    pc <span class="op">=</span> az.plot_dist(dt_sim, var_names<span class="op">=</span>[<span class="st">"alpha"</span>, <span class="st">"beta"</span>, <span class="st">"sigma"</span>], ci_kind<span class="op">=</span><span class="st">"eti"</span>, ci_prob<span class="op">=</span><span class="fl">0.95</span>)</span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    az.add_lines(pc, {<span class="st">"alpha"</span>: xr.DataArray(true[<span class="st">"alpha"</span>], dims<span class="op">=</span><span class="st">"sex"</span>, coords<span class="op">=</span>{<span class="st">"sex"</span>: [<span class="st">"women"</span>, <span class="st">"men"</span>]}),</span>
@@ -827,14 +849,14 @@ p(\mathbf w, \alpha, \beta, \sigma) = \prod_{s}\mathrm{Normal}(\alpha_s \mid 55,
 </section>
 <section id="fitting-the-adults" class="level3">
 <h3 class="anchored" data-anchor-id="fitting-the-adults">Fitting the adults</h3>
-<div id="0d2eb1d9" class="cell" data-execution_count="12">
+<div id="7066e12c" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>fit1, dt1 <span class="op">=</span> fit(line, SEED <span class="op">+</span> <span class="dv">3</span>, h_ad, x<span class="op">=</span>x_ad, sex<span class="op">=</span>s_ad, weight<span class="op">=</span>w_ad)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="computational-diagnostics" class="level3">
 <h3 class="anchored" data-anchor-id="computational-diagnostics">Computational diagnostics</h3>
 <p>Nothing gets interpreted until the sampler has passed its checks: rank-normalised <span class="math inline">\widehat R</span> below 1.01, bulk and tail effective sample sizes above 400, no divergent transitions and an E-BFMI above 0.3 <span class="citation" data-cites="vehtari2021rhat">(<a href="#ref-vehtari2021rhat" role="doc-biblioref">Vehtari et al. 2021</a>)</span>. Numbers alone don’t count as a pass, so the plots come with them.</p>
-<div id="ba0972f9" class="cell" data-execution_count="13">
+<div id="975381f4" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>diagnostics(fit1, dt1, [<span class="st">"alpha"</span>, <span class="st">"beta"</span>, <span class="st">"sigma"</span>])</span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>diagnostic_plots(<span class="st">"fit1"</span>, dt1, [<span class="st">"alpha"</span>, <span class="st">"beta"</span>, <span class="st">"sigma"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -858,7 +880,7 @@ p(\mathbf w, \alpha, \beta, \sigma) = \prod_{s}\mathrm{Normal}(\alpha_s \mid 55,
 <section id="posterior-retrodictive-check" class="level3">
 <h3 class="anchored" data-anchor-id="posterior-retrodictive-check">Posterior retrodictive check</h3>
 <p>The posterior retrodictive check (more often called a posterior predictive check) asks whether data simulated from the fitted model look like the data we have <span class="citation" data-cites="gabry2019visualization">(<a href="#ref-gabry2019visualization" role="doc-biblioref">Gabry et al. 2019</a>)</span>. The first view is the predictive distribution of weight across height, with the observed adults on top. The darker band holds 50% of the predicted weights, the lighter band 95%.</p>
-<div id="457bef75" class="cell" data-execution_count="14">
+<div id="618a74b9" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> bands(dt):</span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">lambda</span>: az.plot_lm(dt, x<span class="op">=</span><span class="st">"height"</span>, y<span class="op">=</span><span class="st">"weight"</span>, ci_kind<span class="op">=</span><span class="st">"eti"</span>, ci_prob<span class="op">=</span>(<span class="fl">0.5</span>, <span class="fl">0.95</span>))</span>
 <span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -871,7 +893,7 @@ p(\mathbf w, \alpha, \beta, \sigma) = \prod_{s}\mathrm{Normal}(\alpha_s \mid 55,
 <p>Posterior predictive check for attempt 1: 50% and 95% predictive bands of weight across height, with the observed adults as grey points.</p>
 </div>
 <p>The bands follow the cloud and contain about the right share of points. The LOO-PIT check looks at each person in turn: the probability, under a model fitted without that person, of a weight below the one observed <span class="citation" data-cites="vehtari2017loo">(<a href="#ref-vehtari2017loo" role="doc-biblioref">Vehtari et al. 2017</a>)</span>. If the model is calibrated, these values are uniform, and ArviZ plots how far their empirical CDF strays from the uniform one, highlighting any stretch where the departure is larger than chance would explain.</p>
-<div id="087f9c4a" class="cell" data-execution_count="15">
+<div id="b5e0e124" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>show(<span class="st">"pit-1"</span>, <span class="kw">lambda</span>: az.plot_loo_pit(dt1), <span class="st">"LOO-PIT ECDF difference for attempt 1"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div class="az-fig"><img class="fig-light" src="figures/pit-1-light.png" alt="LOO-PIT ECDF difference for attempt 1"><img class="fig-dark" src="figures/pit-1-dark.png" alt="LOO-PIT ECDF difference for attempt 1"></div>
@@ -882,7 +904,7 @@ p(\mathbf w, \alpha, \beta, \sigma) = \prod_{s}\mathrm{Normal}(\alpha_s \mid 55,
 </div>
 <p>The curve wanders around zero. On average, the model is well calibrated.</p>
 <p>The causal graph suggests a sharper check, though. Attempt 1 assumes age doesn’t affect adult height, and if that’s wrong, the model will misjudge weight for some age groups. I put each age group’s weights, observed and simulated, into their own variables and compare their means.</p>
-<div id="225f3420" class="cell" data-execution_count="16">
+<div id="765331fc" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>GROUPS_ADULT <span class="op">=</span> {<span class="st">"age 18-39"</span>: a_ad <span class="op">&lt;</span> <span class="dv">40</span>, <span class="st">"age 40-59"</span>: (a_ad <span class="op">&gt;=</span> <span class="dv">40</span>) <span class="op">&amp;</span> (a_ad <span class="op">&lt;</span> <span class="dv">60</span>), <span class="st">"age 60+"</span>: a_ad <span class="op">&gt;=</span> <span class="dv">60</span>}</span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> by_group(dt, groups):</span>
@@ -927,7 +949,7 @@ correlation of age and height among adults: -0.10</code></pre>
 \mu_i = \alpha_{s_i} + \beta\,(h_i - \bar h) + \gamma_1 a_i + \gamma_2 a_i^2, \qquad \gamma_1, \gamma_2 \sim \mathrm{Normal}(0, 2).
 </span></p>
 <p>Now <span class="math inline">\alpha_s</span> is the expected weight of a 40-year-old of average height. A prior sd of 2 kg per decade allows an adult to gain or lose a few kilograms per decade, which covers anything I’d consider plausible, without favouring a direction. Attempt 1 is the special case <span class="math inline">\gamma = 0</span>. The model graph gains the age covariate and its coefficients:</p>
-<div id="db061000" class="cell dag" data-execution_count="17">
+<div id="e61ab2d5" class="cell dag" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>draw_model(age<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
@@ -937,7 +959,7 @@ correlation of age and height among adults: -0.10</code></pre>
 </div>
 </div>
 </div>
-<div id="5a406a73" class="cell" data-execution_count="18">
+<div id="d302a9b6" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>z_ad <span class="op">=</span> (a_ad <span class="op">-</span> <span class="dv">40</span>) <span class="op">/</span> <span class="dv">10</span></span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>Z_ad <span class="op">=</span> np.c_[z_ad, z_ad <span class="op">**</span> <span class="dv">2</span>]</span>
 <span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>fit2, dt2 <span class="op">=</span> fit(line, SEED <span class="op">+</span> <span class="dv">4</span>, h_ad, x<span class="op">=</span>x_ad, sex<span class="op">=</span>s_ad, Z<span class="op">=</span>Z_ad, weight<span class="op">=</span>w_ad)</span>
@@ -959,7 +981,7 @@ correlation of age and height among adults: -0.10</code></pre>
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="f50a6a90" class="cell" data-execution_count="19">
+<div id="d7d81889" class="cell" data-execution_count="19">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>diagnostic_plots(<span class="st">"fit2"</span>, dt2, [<span class="st">"alpha"</span>, <span class="st">"beta"</span>, <span class="st">"sigma"</span>, <span class="st">"gamma"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div class="az-fig"><img class="fig-light" src="figures/fit2-rank-light.png" alt="Rank plots per chain with 95% envelopes"><img class="fig-dark" src="figures/fit2-rank-dark.png" alt="Rank plots per chain with 95% envelopes"></div>
@@ -975,7 +997,7 @@ correlation of age and height among adults: -0.10</code></pre>
 </div>
 </div>
 <p>Does adjusting for age remove the tension?</p>
-<div id="3f685a8f" class="cell" data-execution_count="20">
+<div id="c05d4fbf" class="cell" data-execution_count="20">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>show(<span class="st">"tstat-age-2"</span>, <span class="kw">lambda</span>: az.plot_ppc_tstat(by_group(dt2, GROUPS_ADULT), t_stat<span class="op">=</span><span class="st">"mean"</span>),</span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>     <span class="st">"Mean weight by age group, observed against simulated, under attempt 2"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
@@ -986,7 +1008,7 @@ correlation of age and height among adults: -0.10</code></pre>
 <p>Mean weight by adult age group under attempt 2: the observed means now sit inside the simulated distributions for every age group.</p>
 </div>
 <p>It does. Both models predict the same weights for the same 352 adults, so PSIS-LOO can compare them directly <span class="citation" data-cites="vehtari2017loo">(<a href="#ref-vehtari2017loo" role="doc-biblioref">Vehtari et al. 2017</a>)</span>.</p>
-<div id="15490d37" class="cell" data-execution_count="21">
+<div id="5a9ce4d9" class="cell" data-execution_count="21">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> elpd_diff(dt_new, dt_old):</span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> np.asarray(az.loo(dt_new, pointwise<span class="op">=</span><span class="va">True</span>).elpd_i <span class="op">-</span> az.loo(dt_old, pointwise<span class="op">=</span><span class="va">True</span>).elpd_i).ravel()</span>
 <span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(d.<span class="bu">sum</span>()), <span class="bu">float</span>(np.sqrt(d.size <span class="op">*</span> d.var()))</span>
@@ -1011,7 +1033,7 @@ correlation of age and height among adults: -0.10</code></pre>
 <section id="sensitivity-to-the-prior" class="level3">
 <h3 class="anchored" data-anchor-id="sensitivity-to-the-prior">Sensitivity to the prior</h3>
 <p>How much do the conclusions depend on the priors? Power-scaling sensitivity <span class="citation" data-cites="kallioinen2024psense">(<a href="#ref-kallioinen2024psense" role="doc-biblioref">Kallioinen et al. 2024</a>)</span> raises the prior and the likelihood to powers slightly above and below one and watches how much the posterior moves. It needs the log prior of every draw, which I compute from the same distributions as the model.</p>
-<div id="1a533f36" class="cell" data-execution_count="22">
+<div id="14f53537" class="cell" data-execution_count="22">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> add_log_prior(dt, terms):</span>
 <span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> dt.posterior</span>
 <span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>    lp <span class="op">=</span> <span class="bu">sum</span>(np.asarray(d.log_prob(np.asarray(p[name]))).reshape(<span class="bu">len</span>(p.chain), <span class="bu">len</span>(p.draw), <span class="op">-</span><span class="dv">1</span>).<span class="bu">sum</span>(<span class="op">-</span><span class="dv">1</span>)</span>
@@ -1049,7 +1071,7 @@ correlation of age and height among adults: -0.10</code></pre>
 <section id="inferences-for-adults" class="level3">
 <h3 class="anchored" data-anchor-id="inferences-for-adults">Inferences for adults</h3>
 <p>The causal effect is <span class="math inline">\beta</span>, and the direct effect of sex at a fixed height and age is <span class="math inline">\alpha_\text{men} - \alpha_\text{women}</span>. I compute the contrast from every posterior draw and store it next to the parameters.</p>
-<div id="e9c18dec" class="cell" data-execution_count="23">
+<div id="0d06c3a9" class="cell" data-execution_count="23">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>post2 <span class="op">=</span> dt2.posterior</span>
 <span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>post2[<span class="st">"men_minus_women"</span>] <span class="op">=</span> post2[<span class="st">"alpha"</span>].sel(sex<span class="op">=</span><span class="st">"men"</span>) <span class="op">-</span> post2[<span class="st">"alpha"</span>].sel(sex<span class="op">=</span><span class="st">"women"</span>)</span>
 <span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>b2_lo, b2_med, b2_hi <span class="op">=</span> np.quantile(np.asarray(post2[<span class="st">"beta"</span>]).ravel(), [<span class="fl">0.025</span>, <span class="fl">0.5</span>, <span class="fl">0.975</span>])</span>
@@ -1077,28 +1099,35 @@ correlation of age and height among adults: -0.10</code></pre>
 <p>with <span class="math inline">a_i = (\max(\text{age}_i, 18) - 40)/10</span> for the adult years and <span class="math inline">c_i = (\min(\text{age}_i, 18) - 18)/10</span> for childhood, which is zero for adults. <span class="math inline">\alpha_s</span> keeps its meaning, the expected weight of a 40-year-old of average adult height, and the priors are unchanged, with the same <span class="math inline">\mathrm{Normal}(0, 2)</span> for <span class="math inline">\gamma_3</span>.</p>
 <section id="attempt-3-the-same-straight-line-for-everyone" class="level3">
 <h3 class="anchored" data-anchor-id="attempt-3-the-same-straight-line-for-everyone">Attempt 3: the same straight line for everyone</h3>
-<div id="2a0e982f" class="cell" data-execution_count="24">
+<div id="038a49f0" class="cell" data-execution_count="24">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>h_all, w_all <span class="op">=</span> df[<span class="st">"height"</span>].to_numpy(), df[<span class="st">"weight"</span>].to_numpy()</span>
 <span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>a_all <span class="op">=</span> (np.maximum(age, <span class="dv">18</span>) <span class="op">-</span> <span class="dv">40</span>) <span class="op">/</span> <span class="dv">10</span></span>
 <span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>c_all <span class="op">=</span> (np.minimum(age, <span class="dv">18</span>) <span class="op">-</span> <span class="dv">18</span>) <span class="op">/</span> <span class="dv">10</span></span>
 <span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>Z_all <span class="op">=</span> np.c_[a_all, a_all <span class="op">**</span> <span class="dv">2</span>, c_all]</span>
 <span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>x_all <span class="op">=</span> h_all <span class="op">-</span> h_bar</span>
 <span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>pw3 <span class="op">=</span> prior_check(<span class="st">"prior-pred-3"</span>, line, h_all, [<span class="dv">2</span>, <span class="dv">150</span>], <span class="st">"Prior predictive bands for the straight line on everyone"</span>,</span>
-<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>                  x<span class="op">=</span>x_all, sex<span class="op">=</span>male, Z<span class="op">=</span>Z_all)</span>
-<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"share of simulated weights below 0 kg: </span><span class="sc">{</span>np<span class="sc">.</span>mean(pw3 <span class="op">&lt;</span> <span class="dv">0</span>)<span class="sc">:.1%}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>grid_all <span class="op">=</span> np.arange(<span class="dv">60</span>, <span class="dv">181</span>, <span class="dv">6</span>)               <span class="co"># evenly spaced, 6 cm apart</span></span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>pw3 <span class="op">=</span> prior_check(<span class="st">"prior-pred-3"</span>, line, [<span class="dv">2</span>, <span class="dv">150</span>], <span class="st">"Prior predictive check for the straight line on everyone"</span>,</span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a>                  grid_all, grid_args(grid_all, <span class="kw">lambda</span> h: h <span class="op">-</span> h_bar, n_age<span class="op">=</span><span class="dv">3</span>), x<span class="op">=</span>x_all, sex<span class="op">=</span>male, Z<span class="op">=</span>Z_all)</span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"share of simulated weights below 0 kg: </span><span class="sc">{</span>np<span class="sc">.</span>mean(pw3 <span class="op">&lt;</span> <span class="dv">0</span>)<span class="sc">:.1%}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
-<div class="az-fig"><img class="fig-light" src="figures/prior-pred-3-light.png" alt="Prior predictive bands for the straight line on everyone"><img class="fig-dark" src="figures/prior-pred-3-dark.png" alt="Prior predictive bands for the straight line on everyone"></div>
+<div class="az-fig"><img class="fig-light" src="figures/prior-pred-3-dist-light.png" alt="Prior predictive check for the straight line on everyone: distribution of simulated weights, one line per prior draw"><img class="fig-dark" src="figures/prior-pred-3-dist-dark.png" alt="Prior predictive check for the straight line on everyone: distribution of simulated weights, one line per prior draw"></div>
+</div>
+<div class="cell-output cell-output-display">
+<div class="az-fig"><img class="fig-light" src="figures/prior-pred-3-curves-light.png" alt="Prior predictive check for the straight line on everyone: expected weight over a height grid, one line per prior draw"><img class="fig-dark" src="figures/prior-pred-3-curves-dark.png" alt="Prior predictive check for the straight line on everyone: expected weight over a height grid, one line per prior draw"></div>
 </div>
 <div class="cell-output cell-output-stdout">
 <pre><code>share of simulated weights below 0 kg: 10.2%</code></pre>
 </div>
 </div>
 <div class="plot-caption">
-<p>Prior predictive check for the straight line on everyone: 50% and 95% bands of simulated weight across all heights, with references at 2 kg, a small newborn, and 150 kg.</p>
+<p>Prior predictive check for the straight line on everyone: the distribution of simulated weights, one line per prior draw, with references at 2 kg, a small newborn, and 150 kg.</p>
+</div>
+<div class="plot-caption">
+<p>Expected weight over an evenly spaced grid of heights from 60 to 180 cm, one line per prior draw, with sex at women, age at 40 and the same references.</p>
 </div>
 <p>The prior already shows a problem: a straight line through the adults reaches below zero kilograms for the smallest children. The prior is weakly informative about the line, not about its shape, and a line can’t bend. I’ll fit it anyway, to see how the data push back.</p>
-<div id="8a41b517" class="cell" data-execution_count="25">
+<div id="5a1f2072" class="cell" data-execution_count="25">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>fit3, dt3 <span class="op">=</span> fit(line, SEED <span class="op">+</span> <span class="dv">5</span>, h_all, x<span class="op">=</span>x_all, sex<span class="op">=</span>male, Z<span class="op">=</span>Z_all, weight<span class="op">=</span>w_all)</span>
 <span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>diagnostics(fit3, dt3, [<span class="st">"alpha"</span>, <span class="st">"beta"</span>, <span class="st">"sigma"</span>, <span class="st">"gamma"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -1117,7 +1146,7 @@ correlation of age and height among adults: -0.10</code></pre>
 </div>
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="8e1c4424" class="cell" data-execution_count="26">
+<div id="e129cbf3" class="cell" data-execution_count="26">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>diagnostic_plots(<span class="st">"fit3"</span>, dt3, [<span class="st">"alpha"</span>, <span class="st">"beta"</span>, <span class="st">"sigma"</span>, <span class="st">"gamma"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div class="az-fig"><img class="fig-light" src="figures/fit3-rank-light.png" alt="Rank plots per chain with 95% envelopes"><img class="fig-dark" src="figures/fit3-rank-dark.png" alt="Rank plots per chain with 95% envelopes"></div>
@@ -1133,7 +1162,7 @@ correlation of age and height among adults: -0.10</code></pre>
 </div>
 </div>
 <p>The sampler is happy. The retrodictive check is not.</p>
-<div id="3c92a923" class="cell" data-execution_count="27">
+<div id="c0560964" class="cell" data-execution_count="27">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>show(<span class="st">"ppc-3"</span>, bands(dt3), <span class="st">"Posterior predictive bands for the straight line on everyone"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div class="az-fig"><img class="fig-light" src="figures/ppc-3-light.png" alt="Posterior predictive bands for the straight line on everyone"><img class="fig-dark" src="figures/ppc-3-dark.png" alt="Posterior predictive bands for the straight line on everyone"></div>
@@ -1143,7 +1172,7 @@ correlation of age and height among adults: -0.10</code></pre>
 <p>Posterior predictive check for the straight line fitted to everyone: the bands are as wide for toddlers as for adults.</p>
 </div>
 <p>The age terms let the predictions bend a little, but the spread can’t: a single <span class="math inline">\sigma</span> of about 4.6 kg is far too much for a 10 kg toddler and about right for a 50 kg adult, so the bands are too wide at the bottom. That’s retrodictive tension, and the mechanism is plain physics. Weight scales with volume, so it grows multiplicatively with height: roughly <span class="math inline">w \propto h^{\beta}</span>, with <span class="math inline">\beta</span> near 3 for bodies that keep their shape. The spread scales too, since heavy people vary by more kilograms than light ones. Both say the same thing: model log weight, not weight.</p>
-<div id="26ed41c1" class="cell" data-execution_count="28">
+<div id="17ab4fdf" class="cell" data-execution_count="28">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>show(<span class="st">"pit-3"</span>, <span class="kw">lambda</span>: az.plot_loo_pit(dt3), <span class="st">"LOO-PIT ECDF difference for the straight line on everyone"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div class="az-fig"><img class="fig-light" src="figures/pit-3-light.png" alt="LOO-PIT ECDF difference for the straight line on everyone"><img class="fig-dark" src="figures/pit-3-dark.png" alt="LOO-PIT ECDF difference for the straight line on everyone"></div>
@@ -1167,7 +1196,7 @@ correlation of age and height among adults: -0.10</code></pre>
 <li><strong>Spread</strong>: people of the same height, sex and age differ in weight by less than 30% with 95% probability.</li>
 <li><strong>Age terms</strong>: a few percent per decade for adults, and up to about half per decade for children.</li>
 </ul>
-<div id="af251589" class="cell" data-execution_count="29">
+<div id="446c35f6" class="cell" data-execution_count="29">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>elicit(<span class="st">"priors-log"</span>, [(pz.Normal, np.log(<span class="dv">35</span>), np.log(<span class="dv">75</span>)), (pz.LogNormal, <span class="dv">1</span>, <span class="dv">4</span>), (pz.HalfNormal, <span class="dv">0</span>, <span class="fl">0.3</span>)],</span>
 <span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>       <span class="st">"Maximum-entropy priors for the log-log model"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
@@ -1183,7 +1212,7 @@ HalfNormal(sigma=0.153)</code></pre>
 <p>The maximum-entropy priors for the log-log model: log weight at average height (top), the elasticity (middle) and the relative spread (bottom).</p>
 </div>
 <p>Rounded, that’s <span class="math inline">\alpha_s \sim \mathrm{Normal}(3.9, 0.2)</span>, <span class="math inline">\beta \sim \mathrm{LogNormal}(0.8, 0.33)</span> and <span class="math inline">\sigma \sim \mathrm{HalfNormal}(0.15)</span>, with <span class="math inline">\gamma_1, \gamma_2 \sim \mathrm{Normal}(0, 0.1)</span> and <span class="math inline">\gamma_3 \sim \mathrm{Normal}(0, 0.25)</span>.</p>
-<div id="dbaadcb0" class="cell dag" data-execution_count="30">
+<div id="e968399c" class="cell dag" data-execution_count="30">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>draw_model(age<span class="op">=</span><span class="va">True</span>, h_label<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="er">\</span><span class="vs">log h_i</span><span class="dv">$</span><span class="vs">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
@@ -1193,32 +1222,42 @@ HalfNormal(sigma=0.153)</code></pre>
 </div>
 </div>
 </div>
-<div id="6d35f5f8" class="cell" data-execution_count="31">
+<div id="00d22427" class="cell" data-execution_count="31">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> loglog(x, sex, Z, weight<span class="op">=</span><span class="va">None</span>):</span>
-<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>    alpha <span class="op">=</span> numpyro.sample(<span class="st">"alpha"</span>, dist.Normal(<span class="fl">3.9</span>, <span class="fl">0.2</span>).expand([<span class="dv">2</span>]))</span>
-<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>    beta <span class="op">=</span> numpyro.sample(<span class="st">"beta"</span>, dist.LogNormal(<span class="fl">0.8</span>, <span class="fl">0.33</span>))</span>
-<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>    sigma <span class="op">=</span> numpyro.sample(<span class="st">"sigma"</span>, dist.HalfNormal(<span class="fl">0.15</span>))</span>
-<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>    gamma <span class="op">=</span> numpyro.sample(<span class="st">"gamma"</span>, dist.Normal(<span class="fl">0.0</span>, jnp.array([<span class="fl">0.1</span>, <span class="fl">0.1</span>, <span class="fl">0.25</span>])))</span>
-<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>    mu <span class="op">=</span> numpyro.deterministic(<span class="st">"mu"</span>, alpha[sex] <span class="op">+</span> beta <span class="op">*</span> x <span class="op">+</span> Z <span class="op">@</span> gamma)</span>
-<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> numpyro.plate(<span class="st">"person"</span>, x.shape[<span class="dv">0</span>]):</span>
-<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>        numpyro.sample(<span class="st">"weight"</span>, dist.LogNormal(mu, sigma), obs<span class="op">=</span>weight)</span>
-<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a>lx_all <span class="op">=</span> np.log(h_all) <span class="op">-</span> np.log(h_bar)</span>
-<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a>pw4 <span class="op">=</span> prior_check(<span class="st">"prior-pred-4"</span>, loglog, h_all, [<span class="dv">2</span>, <span class="dv">150</span>], <span class="st">"Prior predictive bands for the log-log model"</span>,</span>
-<span id="cb46-12"><a href="#cb46-12" aria-hidden="true" tabindex="-1"></a>                  x<span class="op">=</span>lx_all, sex<span class="op">=</span>male, Z<span class="op">=</span>Z_all)</span>
-<span id="cb46-13"><a href="#cb46-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"share of simulated weights below 2 kg: </span><span class="sc">{</span>np<span class="sc">.</span>mean(pw4 <span class="op">&lt;</span> <span class="dv">2</span>)<span class="sc">:.1%}</span><span class="ss">, above 150 kg: </span><span class="sc">{</span>np<span class="sc">.</span>mean(pw4 <span class="op">&gt;</span> <span class="dv">150</span>)<span class="sc">:.1%}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> numpyro.plate(<span class="st">"sex"</span>, <span class="dv">2</span>):</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>        alpha <span class="op">=</span> numpyro.sample(<span class="st">"alpha"</span>, dist.Normal(<span class="fl">3.9</span>, <span class="fl">0.2</span>))</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>    beta <span class="op">=</span> numpyro.sample(<span class="st">"beta"</span>, dist.LogNormal(<span class="fl">0.8</span>, <span class="fl">0.33</span>))</span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>    sigma <span class="op">=</span> numpyro.sample(<span class="st">"sigma"</span>, dist.HalfNormal(<span class="fl">0.15</span>))</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> numpyro.plate(<span class="st">"age_term"</span>, Z.shape[<span class="dv">1</span>]):        <span class="co"># each age term has its own prior scale</span></span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a>        gamma <span class="op">=</span> numpyro.sample(<span class="st">"gamma"</span>, dist.Normal(<span class="fl">0.0</span>, jnp.array([<span class="fl">0.1</span>, <span class="fl">0.1</span>, <span class="fl">0.25</span>])))</span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> numpyro.plate(<span class="st">"person"</span>, x.shape[<span class="dv">0</span>]):</span>
+<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a>        mu <span class="op">=</span> numpyro.deterministic(<span class="st">"mu"</span>, alpha[sex] <span class="op">+</span> beta <span class="op">*</span> x <span class="op">+</span> Z <span class="op">@</span> gamma)</span>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a>        numpyro.sample(<span class="st">"weight"</span>, dist.LogNormal(mu, sigma), obs<span class="op">=</span>weight)</span>
+<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-12"><a href="#cb46-12" aria-hidden="true" tabindex="-1"></a>lx_all <span class="op">=</span> np.log(h_all) <span class="op">-</span> np.log(h_bar)</span>
+<span id="cb46-13"><a href="#cb46-13" aria-hidden="true" tabindex="-1"></a>pw4 <span class="op">=</span> prior_check(<span class="st">"prior-pred-4"</span>, loglog, [<span class="dv">2</span>, <span class="dv">150</span>], <span class="st">"Prior predictive check for the log-log model"</span>, grid_all,</span>
+<span id="cb46-14"><a href="#cb46-14" aria-hidden="true" tabindex="-1"></a>                  grid_args(grid_all, <span class="kw">lambda</span> h: np.log(h) <span class="op">-</span> np.log(h_bar), n_age<span class="op">=</span><span class="dv">3</span>),</span>
+<span id="cb46-15"><a href="#cb46-15" aria-hidden="true" tabindex="-1"></a>                  expected<span class="op">=</span><span class="kw">lambda</span> d: np.exp(d[<span class="st">"mu"</span>] <span class="op">+</span> d[<span class="st">"sigma"</span>][:, <span class="va">None</span>] <span class="op">**</span> <span class="dv">2</span> <span class="op">/</span> <span class="dv">2</span>),   <span class="co"># LogNormal mean</span></span>
+<span id="cb46-16"><a href="#cb46-16" aria-hidden="true" tabindex="-1"></a>                  x<span class="op">=</span>lx_all, sex<span class="op">=</span>male, Z<span class="op">=</span>Z_all)</span>
+<span id="cb46-17"><a href="#cb46-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"share of simulated weights below 2 kg: </span><span class="sc">{</span>np<span class="sc">.</span>mean(pw4 <span class="op">&lt;</span> <span class="dv">2</span>)<span class="sc">:.1%}</span><span class="ss">, above 150 kg: </span><span class="sc">{</span>np<span class="sc">.</span>mean(pw4 <span class="op">&gt;</span> <span class="dv">150</span>)<span class="sc">:.1%}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
-<div class="az-fig"><img class="fig-light" src="figures/prior-pred-4-light.png" alt="Prior predictive bands for the log-log model"><img class="fig-dark" src="figures/prior-pred-4-dark.png" alt="Prior predictive bands for the log-log model"></div>
+<div class="az-fig"><img class="fig-light" src="figures/prior-pred-4-dist-light.png" alt="Prior predictive check for the log-log model: distribution of simulated weights, one line per prior draw"><img class="fig-dark" src="figures/prior-pred-4-dist-dark.png" alt="Prior predictive check for the log-log model: distribution of simulated weights, one line per prior draw"></div>
+</div>
+<div class="cell-output cell-output-display">
+<div class="az-fig"><img class="fig-light" src="figures/prior-pred-4-curves-light.png" alt="Prior predictive check for the log-log model: expected weight over a height grid, one line per prior draw"><img class="fig-dark" src="figures/prior-pred-4-curves-dark.png" alt="Prior predictive check for the log-log model: expected weight over a height grid, one line per prior draw"></div>
 </div>
 <div class="cell-output cell-output-stdout">
 <pre><code>share of simulated weights below 2 kg: 0.8%, above 150 kg: 1.2%</code></pre>
 </div>
 </div>
 <div class="plot-caption">
-<p>Prior predictive check for attempt 4: 50% and 95% bands of simulated weight across all heights, with references at 2 kg and 150 kg.</p>
+<p>Prior predictive check for attempt 4: the distribution of simulated weights, one line per prior draw, with references at 2 kg and 150 kg.</p>
 </div>
-<p>The prior bands curve upwards, stay positive by construction and widen with height, and they sit between the references across the whole range.</p>
-<div id="87427b9f" class="cell" data-execution_count="32">
+<div class="plot-caption">
+<p>Expected weight over the same height grid, one line per prior draw. On the original scale the expected weight is <span class="math inline">\exp(\mu + \sigma^2/2)</span>, the mean of the LogNormal.</p>
+</div>
+<p>Every prior curve bends upwards and stays positive by construction, and the curves sit between the references across the whole range.</p>
+<div id="8e79daab" class="cell" data-execution_count="32">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>fit4, dt4 <span class="op">=</span> fit(loglog, SEED <span class="op">+</span> <span class="dv">6</span>, h_all, x<span class="op">=</span>lx_all, sex<span class="op">=</span>male, Z<span class="op">=</span>Z_all, weight<span class="op">=</span>w_all)</span>
 <span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>diagnostics(fit4, dt4, [<span class="st">"alpha"</span>, <span class="st">"beta"</span>, <span class="st">"sigma"</span>, <span class="st">"gamma"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -1237,7 +1276,7 @@ HalfNormal(sigma=0.153)</code></pre>
 </div>
 <div id="callout-3" class="callout-3-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="d14f70c9" class="cell" data-execution_count="33">
+<div id="96bc0605" class="cell" data-execution_count="33">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>diagnostic_plots(<span class="st">"fit4"</span>, dt4, [<span class="st">"alpha"</span>, <span class="st">"beta"</span>, <span class="st">"sigma"</span>, <span class="st">"gamma"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div class="az-fig"><img class="fig-light" src="figures/fit4-rank-light.png" alt="Rank plots per chain with 95% envelopes"><img class="fig-dark" src="figures/fit4-rank-dark.png" alt="Rank plots per chain with 95% envelopes"></div>
@@ -1252,7 +1291,7 @@ HalfNormal(sigma=0.153)</code></pre>
 </div>
 </div>
 </div>
-<div id="099b97f9" class="cell" data-execution_count="34">
+<div id="67671d30" class="cell" data-execution_count="34">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>show(<span class="st">"ppc-4"</span>, bands(dt4), <span class="st">"Posterior predictive bands for the log-log model"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div class="az-fig"><img class="fig-light" src="figures/ppc-4-light.png" alt="Posterior predictive bands for the log-log model"><img class="fig-dark" src="figures/ppc-4-dark.png" alt="Posterior predictive bands for the log-log model"></div>
@@ -1262,7 +1301,7 @@ HalfNormal(sigma=0.153)</code></pre>
 <p>Posterior predictive check for attempt 4: the bands curve with the data, narrow for toddlers and wider for adults.</p>
 </div>
 <p>The bands now curve with the cloud and scale with it, narrow for toddlers and wider for adults.</p>
-<div id="871292ea" class="cell" data-execution_count="35">
+<div id="ebc26897" class="cell" data-execution_count="35">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>show(<span class="st">"pit-4"</span>, <span class="kw">lambda</span>: az.plot_loo_pit(dt4), <span class="st">"LOO-PIT ECDF difference for the log-log model"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div class="az-fig"><img class="fig-light" src="figures/pit-4-light.png" alt="LOO-PIT ECDF difference for the log-log model"><img class="fig-dark" src="figures/pit-4-dark.png" alt="LOO-PIT ECDF difference for the log-log model"></div>
@@ -1272,7 +1311,7 @@ HalfNormal(sigma=0.153)</code></pre>
 <p>LOO-PIT for attempt 4: empirical CDF of the LOO-PIT values minus the uniform CDF.</p>
 </div>
 <p>The LOO-PIT curve stays closer to zero. Here is the comparison with the straight line:</p>
-<div id="354bb6ab" class="cell" data-execution_count="36">
+<div id="6cf78732" class="cell" data-execution_count="36">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>elpd34, se34 <span class="op">=</span> elpd_diff(dt4, dt3)</span>
 <span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>k4 <span class="op">=</span> <span class="bu">float</span>(np.<span class="bu">max</span>(az.loo(dt4, pointwise<span class="op">=</span><span class="va">True</span>).pareto_k))</span>
 <span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"ELPD gain of attempt 4 over attempt 3: </span><span class="sc">{</span>elpd34<span class="sc">:.1f}</span><span class="ss"> (se </span><span class="sc">{</span>se34<span class="sc">:.1f}</span><span class="ss">); max Pareto k </span><span class="sc">{</span>k4<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
@@ -1290,7 +1329,7 @@ HalfNormal(sigma=0.153)</code></pre>
 </div>
 <p>The log-log model is better by 181 points of ELPD with a standard error of 16, and the largest Pareto <span class="math inline">k</span> is 0.38, so the estimate is reliable. The score agrees with the checks and with the physics, so attempt 4 is the model I’ll keep for everyone.</p>
 <p>One more check, by age group, since age carries so much of the story for children:</p>
-<div id="ff2f487e" class="cell" data-execution_count="37">
+<div id="da756d3f" class="cell" data-execution_count="37">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>GROUPS_ALL <span class="op">=</span> {<span class="st">"age 0-11"</span>: age <span class="op">&lt;</span> <span class="dv">12</span>, <span class="st">"age 12-17"</span>: (age <span class="op">&gt;=</span> <span class="dv">12</span>) <span class="op">&amp;</span> (age <span class="op">&lt;</span> <span class="dv">18</span>), <span class="st">"age 18-59"</span>: (age <span class="op">&gt;=</span> <span class="dv">18</span>) <span class="op">&amp;</span> (age <span class="op">&lt;</span> <span class="dv">60</span>),</span>
 <span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>              <span class="st">"age 60+"</span>: age <span class="op">&gt;=</span> <span class="dv">60</span>}</span>
 <span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>show(<span class="st">"tstat-age-4"</span>, <span class="kw">lambda</span>: az.plot_ppc_tstat(by_group(dt4, GROUPS_ALL), t_stat<span class="op">=</span><span class="st">"mean"</span>),</span>
@@ -1311,7 +1350,7 @@ HalfNormal(sigma=0.153)</code></pre>
 </section>
 <section id="sensitivity-to-the-prior-1" class="level3">
 <h3 class="anchored" data-anchor-id="sensitivity-to-the-prior-1">Sensitivity to the prior</h3>
-<div id="a2ea0716" class="cell" data-execution_count="39">
+<div id="1a2a1f03" class="cell" data-execution_count="39">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>dt4 <span class="op">=</span> add_log_prior(dt4, {<span class="st">"alpha"</span>: dist.Normal(<span class="fl">3.9</span>, <span class="fl">0.2</span>), <span class="st">"beta"</span>: dist.LogNormal(<span class="fl">0.8</span>, <span class="fl">0.33</span>),</span>
 <span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>                          <span class="st">"sigma"</span>: dist.HalfNormal(<span class="fl">0.15</span>), <span class="st">"gamma"</span>: dist.Normal(<span class="fl">0.0</span>, jnp.array([<span class="fl">0.1</span>, <span class="fl">0.1</span>, <span class="fl">0.25</span>]))})</span>
 <span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a>ps4 <span class="op">=</span> sensitivity(<span class="st">"psense-4"</span>, dt4, [<span class="st">"alpha"</span>, <span class="st">"beta"</span>, <span class="st">"sigma"</span>, <span class="st">"gamma"</span>])</span>
@@ -1332,7 +1371,7 @@ HalfNormal(sigma=0.153)</code></pre>
 <section id="what-the-model-says" class="level2">
 <h2 class="anchored" data-anchor-id="what-the-model-says">What the model says</h2>
 <p>The quantities worth reporting from attempt 4 are the elasticity <span class="math inline">\beta</span>, what it means in kilograms per centimetre for an adult of average height, and the direct effect of sex. I compute the last two from every posterior draw and store them next to the parameters. For a 40-year-old woman of average adult height, the slope of the curve is <span class="math inline">\beta\, w / h</span> at that point.</p>
-<div id="e517235b" class="cell" data-execution_count="40">
+<div id="96d15956" class="cell" data-execution_count="40">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>post4 <span class="op">=</span> dt4.posterior</span>
 <span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a>post4[<span class="st">"kg_per_cm_adult"</span>] <span class="op">=</span> post4[<span class="st">"beta"</span>] <span class="op">*</span> np.exp(post4[<span class="st">"alpha"</span>].sel(sex<span class="op">=</span><span class="st">"women"</span>)) <span class="op">/</span> h_bar</span>
 <span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>post4[<span class="st">"men_vs_women_pct"</span>] <span class="op">=</span> <span class="dv">100</span> <span class="op">*</span> (np.exp(post4[<span class="st">"alpha"</span>].sel(sex<span class="op">=</span><span class="st">"men"</span>) <span class="op">-</span> post4[<span class="st">"alpha"</span>].sel(sex<span class="op">=</span><span class="st">"women"</span>)) <span class="op">-</span> <span class="dv">1</span>)</span>
@@ -1436,7 +1475,7 @@ HalfNormal(sigma=0.153)</code></pre>
 </section>
 <section id="computing-environment" class="level2">
 <h2 class="anchored" data-anchor-id="computing-environment">Computing environment</h2>
-<div id="f8997fd7" class="cell" data-execution_count="41">
+<div id="bb58aa5c" class="cell" data-execution_count="41">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> arviz_plots, preliz</span>
 <span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"numpyro </span><span class="sc">{</span>numpyro<span class="sc">.</span>__version__<span class="sc">}</span><span class="ss">, jax </span><span class="sc">{</span>jax<span class="sc">.</span>__version__<span class="sc">}</span><span class="ss">, arviz </span><span class="sc">{</span>az<span class="sc">.</span>__version__<span class="sc">}</span><span class="ss">, arviz-plots </span><span class="sc">{</span>arviz_plots<span class="sc">.</span>__version__<span class="sc">}</span><span class="ss">, "</span></span>
 <span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"preliz </span><span class="sc">{</span>preliz<span class="sc">.</span>__version__<span class="sc">}</span><span class="ss">, polars </span><span class="sc">{</span>pl<span class="sc">.</span>__version__<span class="sc">}</span><span class="ss">, graphviz </span><span class="sc">{</span>graphviz<span class="sc">.</span>__version__<span class="sc">}</span><span class="ss">, daft </span><span class="sc">{</span>daft<span class="sc">.</span>__version__<span class="sc">}</span><span class="ss">; "</span></span>
