@@ -457,3 +457,23 @@ body:not(.mock-body) #quarto-content.page-layout-article > #quarto-margin-sideba
   border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); padding: 16px 12px 8px; margin: 20px 0 28px; overflow: hidden;
 }
 #quarto-document-content .js-plotly-plot .plotly .main-svg { background: transparent !important; }
+
+/* "Save as PDF" button on posts */
+#title-block-header .quarto-title-meta { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.pdf-btn { flex: 0 0 auto; width: auto; margin-left: auto; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 500 14px Inter, sans-serif; cursor: pointer; transition: background 150ms ease, border-color 150ms ease; }
+.pdf-btn:hover { background: var(--tint); border-color: var(--muted); }
+
+/* print / PDF layout for posts */
+@media print {
+  @page { margin: 18mm 16mm; }
+  :root { --bg:#FFFFFF; --surface:#FFFFFF; --ink:#111111; --body:#222222; --muted:#555555; --rule:#DDDDDD; --line:#BBBBBB; --post:#1E3A8A; --prior:#0284C7; }
+  html, body { background: #FFFFFF !important; }
+  .site-header, .site-footer, #quarto-margin-sidebar, .post-end, .pdf-btn, .code-copy-button, #quarto-back-to-top, .quarto-alternate-formats { display: none !important; }
+  body:not(.mock-body) #quarto-content.page-columns.page-layout-article { display: block; padding: 0; max-width: none; }
+  #quarto-document-content { font-size: 11pt; line-height: 1.55; }
+  h1.title { font-size: 26pt; animation: none; }
+  #quarto-document-content h2 { break-after: avoid; }
+  #quarto-document-content pre, #quarto-document-content pre code { white-space: pre-wrap !important; word-break: break-word; font-size: 8.5pt; }
+  #quarto-document-content figure, #quarto-document-content .cell-output-display, #quarto-document-content table, .tldr { break-inside: avoid; }
+  #quarto-document-content a { color: inherit; text-decoration: none; }
+}
